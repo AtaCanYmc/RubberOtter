@@ -39,6 +39,16 @@ The web control PWA and Capacitor 8 mobile apps (Android/iOS) have moved to the 
 - Control PWA Repository: https://github.com/AtaCanYmc/RubberDeck
 - RubberOtter Caterina Web Serial Flasher: https://atacanymc.github.io/RubberOtter/
 
+### RubberOtter vs. RubberOrca
+
+| Feature | RubberOtter (Classic ATmega32U4 Edition) | [RubberOrca](https://github.com/AtaCanYmc/RubberOrca) (ESP32-S3 Edition) |
+| :--- | :--- | :--- |
+| **MCU / Radio** | ATmega32U4 + external HM-10 / ESP32 UART bridge | Single-chip ESP32-S3 (native USB + BLE 5.0) |
+| **Max Frame Payload** | `384 B` | `1024 B` |
+| **BLE Security** | Unpaired GATT `0xFFE0`/`0xFFE1` | BLE Passkey pairing |
+| **Macro Storage** | EEPROM (`m0`–`m5`) | NVS + LittleFS |
+| **Browser Flasher** | Caterina 1200 bps AVR109 (`site/`) | ESP32-S3 Web Serial |
+
 ## Repository Layout
 
 | Directory | Scope | Primary Technologies | Documentation |
