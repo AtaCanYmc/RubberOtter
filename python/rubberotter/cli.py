@@ -133,7 +133,7 @@ def handle_macro(args):
         if not args.slot or not args.body:
             print(colorize("[!] Usage: rubberotter macro save mX \"<body_command>\"", Colors.FAIL))
             sys.exit(1)
-        cmd = f'macro save {args.slot} "{args.body}"'
+        cmd = f"macro define {args.slot} {{ {args.body} }}"
     elif args.action == "run":
         if not args.slot:
             print(colorize("[!] Usage: rubberotter macro run mX", Colors.FAIL))
@@ -235,14 +235,11 @@ def handle_shell(args):
 
 
 def handle_serve(args):
-    """Launches the Rubber Otter Web App Dashboard."""
-    try:
-        from .web.server import run_server
-        web_p = getattr(args, "web_port", 8080)
-        run_server(host=args.host, port=web_p, debug=args.debug)
-    except ImportError as e:
-        print(colorize(f"[!] Failed to launch Web Server: {e}", Colors.FAIL))
-        sys.exit(1)
+    """Redirects to the standalone RubberDeck Control PWA."""
+    import webbrowser
+    url = "https://atacanymc.github.io/RubberDeck/"
+    print(colorize(f"[*] The local web dashboard has moved to RubberDeck: {url}", Colors.CYAN))
+    webbrowser.open(url)
 
 
 def handle_mcp(args):

@@ -408,7 +408,7 @@ class RubberOtter:
 
     def macro_save(self, slot: str, body_command: str) -> Dict[str, Any]:
         """Saves command sequence into persistent EEPROM macro slot (e.g., m0..m5)."""
-        return self.send(f'macro save {slot} "{body_command}"')
+        return self.send(f"macro define {slot} {{ {body_command} }}")
 
     def macro_run(self, slot: str) -> Dict[str, Any]:
         """Executes persistent EEPROM macro slot (e.g., m0..m5)."""
