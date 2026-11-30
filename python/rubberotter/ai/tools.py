@@ -6,12 +6,11 @@ OpenAI Function Calling, Anthropic Claude Tools, and LangChain/CrewAI agent fram
 
 from __future__ import annotations
 
-import inspect
 from typing import Any, Callable, Dict, List, Optional
 from dataclasses import dataclass, field
 
 from rubberotter.client import RubberOtter
-from rubberotter.protocol import PROTOCOL_SINGLE_BYTE_MAP, KEY_ENTER, KEY_GUI_L, KEY_LEFT_ARROW, KEY_RIGHT_ARROW, KEY_F5
+from rubberotter.protocol import KEY_ENTER, KEY_GUI_L, KEY_LEFT_ARROW, KEY_RIGHT_ARROW, KEY_F5
 
 
 @dataclass

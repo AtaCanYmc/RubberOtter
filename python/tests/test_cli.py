@@ -2,9 +2,8 @@
 Unit tests for RubberOtter CLI parser and subcommand routing.
 """
 
-import sys
 import unittest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
 from rubberotter.cli import main
 
@@ -18,11 +17,17 @@ class TestCLIModule(unittest.TestCase):
         mock_serial.return_value = [{"device": "/dev/cu.usbmodem1", "candidate": True, "board": "Leonardo"}]
         mock_ble.return_value = {"error": None, "devices": []}
 
-        with patch('sys.stdout') as mock_stdout:
+        with patch('sys.stdout'):
             try:
                 main()
             except SystemExit:
                 pass
+
+    @patch('rubberotter.cli.RubberOtter')
+    @patch('sys.argv', ['rubberotter', 'doctor', '--ping'])
+    def test_doctor_ping(self, mock_client):
+        main()
+        mock_client.return_value.connect.assert_called_once_with()
 
 
 if __name__ == "__main__":

@@ -9,7 +9,6 @@ import json
 import os
 import readline
 import sys
-import time
 
 from .client import RubberOtter, RubberOtterConnectionError
 from .scanner import scan_serial_ports, scan_ble_devices
@@ -302,7 +301,10 @@ def handle_mcp(args):
 
 
 def handle_doctor(args):
-    import platform, importlib.util, time
+    import importlib.util
+    import platform
+    import time
+
     print(f"Python: {platform.python_version()}")
     for pkg in ("serial", "bleak"):
         print(f"Package {pkg}: {'ok' if importlib.util.find_spec(pkg) else 'missing'}")
@@ -314,7 +316,14 @@ def handle_doctor(args):
         print(f"Serial ports: error ({ex})")
     if getattr(args, "ping", False):
         t0 = time.perf_counter()
-        client = get_client(args)
+        client = RubberOtter(
+            port=args.port,
+            ble_address=args.ble_address,
+            ble_target=args.target,
+            baud=args.baud,
+            timeout=args.timeout,
+            retries=args.retries,
+        )
         client.connect()
         dt_ms = (time.perf_counter() - t0) * 1000.0
         print(f"Connect/ACK latency: {dt_ms:.1f} ms")

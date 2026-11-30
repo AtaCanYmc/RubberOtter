@@ -6,8 +6,6 @@ Scans connected USB CDC Serial ports and nearby Bluetooth Low Energy (BLE) devic
 import asyncio
 import concurrent.futures
 import glob
-import os
-import sys
 
 # Known USB Vendor/Product IDs for ATmega32U4 microcontrollers
 KNOWN_VID_PID = {
