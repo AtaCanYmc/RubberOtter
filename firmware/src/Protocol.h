@@ -8,4 +8,3 @@ constexpr uint8_t VERSION = 0x01;
 
 constexpr uint16_t RING_BUF_SIZE = 512;
 constexpr uint16_t PAYLOAD_MAX = 384;
-

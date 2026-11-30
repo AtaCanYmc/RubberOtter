@@ -18,35 +18,53 @@ enum KeymapLayout : uint8_t {
 #define ACTIVE_KEYMAP KEYMAP_LAYOUT_US
 #endif
 
-// Translates an ASCII character into the US-HID keycode that produces it on the active host layout.
+// Translates an ASCII character into the US-HID keycode that produces it on the
+// active host layout.
 inline char translateKeymapChar(char c, KeymapLayout layout = ACTIVE_KEYMAP) {
   if (layout == KEYMAP_LAYOUT_TR_Q) {
     switch (c) {
-      case '-': return '/';
-      case '_': return '?';
-      case '/': return '&';
-      case ':': return '>';
-      case ';': return '<';
-      case '"': return '`';
-      default: return c;
+    case '-':
+      return '/';
+    case '_':
+      return '?';
+    case '/':
+      return '&';
+    case ':':
+      return '>';
+    case ';':
+      return '<';
+    case '"':
+      return '`';
+    default:
+      return c;
     }
   }
   if (layout == KEYMAP_LAYOUT_DE) {
     switch (c) {
-      case 'y': return 'z';
-      case 'z': return 'y';
-      case 'Y': return 'Z';
-      case 'Z': return 'Y';
-      case '-': return '/';
-      case '_': return '?';
-      default: return c;
+    case 'y':
+      return 'z';
+    case 'z':
+      return 'y';
+    case 'Y':
+      return 'Z';
+    case 'Z':
+      return 'Y';
+    case '-':
+      return '/';
+    case '_':
+      return '?';
+    default:
+      return c;
     }
   }
   if (layout == KEYMAP_LAYOUT_UK) {
     switch (c) {
-      case '"': return '@';
-      case '@': return '"';
-      default: return c;
+    case '"':
+      return '@';
+    case '@':
+      return '"';
+    default:
+      return c;
     }
   }
   return c;

@@ -3,5 +3,4 @@
 #include <Arduino.h>
 
 void initCommandExecutor();
-void execute_command(const char* payload, uint8_t seq);
-
+void execute_command(const char *payload, uint8_t seq);
