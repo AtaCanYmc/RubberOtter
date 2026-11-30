@@ -8,9 +8,6 @@ on:
       - '.github/workflows/ci-firmware.yml'
   pull_request:
     branches: [ main, master ]
-    paths:
-      - 'firmware/**'
-      - '.github/workflows/ci-firmware.yml'
   workflow_dispatch:
 
 permissions:

@@ -8,9 +8,6 @@ on:
       - '.github/workflows/ci-python.yml'
   pull_request:
     branches: [ main, master ]
-    paths:
-      - 'python/**'
-      - '.github/workflows/ci-python.yml'
   workflow_dispatch:
 
 permissions:

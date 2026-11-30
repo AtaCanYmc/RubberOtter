@@ -31,19 +31,3 @@ updates:
     commit-message:
       prefix: "chore(python-deps)"
       include: "scope"
-
-  # Maintain npm dependencies in /web
-  - package-ecosystem: "npm"
-    directory: "/web"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Europe/Istanbul"
-    open-pull-requests-limit: 10
-    labels:
-      - "dependencies"
-      - "javascript"
-    commit-message:
-      prefix: "chore(web-deps)"
-      include: "scope"
