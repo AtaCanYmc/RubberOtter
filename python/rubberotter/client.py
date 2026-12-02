@@ -5,9 +5,9 @@ Provides Python inline functions and context managers to discover, connect, and 
 
 import asyncio
 import time
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any
 
-from .protocol import build_frame, parse_ack, PayloadTooLargeError
+from .protocol import build_frame, parse_ack
 from .scanner import scan_serial_ports, auto_detect_ble_device, auto_detect_ble_device_async, _run_async
 
 
