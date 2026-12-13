@@ -2,7 +2,10 @@
 Unit tests for RubberOtter CLI parser and subcommand routing.
 """
 
+import io
+import json
 import unittest
+from contextlib import redirect_stdout
 from unittest.mock import patch
 
 from rubberotter.cli import main
@@ -22,6 +25,48 @@ class TestCLIModule(unittest.TestCase):
                 main()
             except SystemExit:
                 pass
+
+    @patch("sys.argv", ["rubberotter", "doctor", "--simulate", "--ping"])
+    def test_cli_doctor_simulate_ping(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main()
+        out = buf.getvalue()
+        self.assertIn("Python:", out)
+        self.assertIn("Connect/ACK latency:", out)
+
+    @patch("sys.argv", ["rubberotter", "mcp", "--list-tools", "--json"])
+    def test_cli_mcp_list_tools_json(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main()
+        tools = json.loads(buf.getvalue())
+        self.assertIsInstance(tools, list)
+        self.assertGreaterEqual(len(tools), 13)
+
+    @patch("sys.argv", ["rubberotter", "mcp", "--config-claude"])
+    def test_cli_mcp_config_claude(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main()
+        self.assertIn("rubberotter.mcp.server", buf.getvalue())
+
+    @patch("sys.argv", ["rubberotter"])
+    def test_cli_no_subcommand_exits_zero(self):
+        buf = io.StringIO()
+        with redirect_stdout(buf), self.assertRaises(SystemExit) as ctx:
+            main()
+        self.assertEqual(ctx.exception.code, 0)
+
+    @patch("sys.argv", ["rubberotter", "scan", "--mode", "ble", "--json", "--scan-timeout", "0.1"])
+    @patch("rubberotter.cli.scan_ble_devices")
+    def test_cli_scan_ble_error_json(self, mock_ble):
+        mock_ble.return_value = {"error": "adapter off", "devices": []}
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            main()
+        data = json.loads(buf.getvalue())
+        self.assertEqual(data["ble_error"], "adapter off")
 
 
 if __name__ == "__main__":

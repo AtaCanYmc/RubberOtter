@@ -300,18 +300,88 @@ void test_safety_disconnect_resets_to_passive(void) {
   TEST_ASSERT_FALSE(safety_is_armed());
 }
 
+void test_packet_parser_exact_max_384_and_zero_len_payload(void) {
+  // Zero-length payload (READ_HDR -> READ_CHECK directly)
+  const uint8_t zero_frame[] = {STX, VERSION, 0x10, 0x00, 0x00, 0x00, ETX};
+  HostFrameResult r0 = parse_wire_frame(zero_frame, sizeof(zero_frame));
+  TEST_ASSERT_TRUE(r0.received);
+  TEST_ASSERT_TRUE(r0.ok);
+  TEST_ASSERT_EQUAL_UINT8(0x10, r0.seq);
+  TEST_ASSERT_EQUAL_STRING("", r0.payload);
+
+  // Exact PAYLOAD_MAX (384 bytes -> big-endian 0x01, 0x80)
+  uint8_t max_frame[7 + PAYLOAD_MAX];
+  max_frame[0] = STX;
+  max_frame[1] = VERSION;
+  max_frame[2] = 0x11;
+  max_frame[3] = static_cast<uint8_t>(PAYLOAD_MAX >> 8);
+  max_frame[4] = static_cast<uint8_t>(PAYLOAD_MAX & 0xFF);
+  memset(max_frame + 5, 'Z', PAYLOAD_MAX);
+  max_frame[5 + PAYLOAD_MAX] = 0; // 384 is even -> XOR of 'Z' * 384 == 0
+  max_frame[6 + PAYLOAD_MAX] = ETX;
+
+  HostFrameResult rmax = parse_wire_frame(max_frame, sizeof(max_frame));
+  TEST_ASSERT_TRUE(rmax.received);
+  TEST_ASSERT_TRUE(rmax.ok);
+  TEST_ASSERT_EQUAL_UINT8(0x11, rmax.seq);
+  TEST_ASSERT_EQUAL_UINT(PAYLOAD_MAX, strlen(rmax.payload));
+}
+
+void test_packet_parser_embedded_stx_etx_and_leading_noise(void) {
+  const uint8_t payload[] = {STX, 'X', ETX};
+  uint8_t chk = calc_payload_xor(payload, sizeof(payload));
+  const uint8_t stream[] = {0x99, 0xAA, 0x00, STX, VERSION, 0x22,
+                            0x00, 0x03, STX,  'X', ETX,     chk,  ETX};
+  HostFrameResult r = parse_wire_frame(stream, sizeof(stream));
+  TEST_ASSERT_TRUE(r.received);
+  TEST_ASSERT_TRUE(r.ok);
+  TEST_ASSERT_EQUAL_UINT8(0x22, r.seq);
+  TEST_ASSERT_EQUAL_UINT8(STX, static_cast<uint8_t>(r.payload[0]));
+  TEST_ASSERT_EQUAL_CHAR('X', r.payload[1]);
+  TEST_ASSERT_EQUAL_UINT8(ETX, static_cast<uint8_t>(r.payload[2]));
+}
+
+void test_safety_estop_latch_resists_disarm_and_reset_to_passive(void) {
+  safety_init_state(false);
+  safety_trigger_estop();
+  safety_disarm();
+  TEST_ASSERT_TRUE(safety_is_estopped());
+  safety_reset_to_passive();
+  TEST_ASSERT_TRUE(safety_is_estopped());
+}
+
+void test_safety_clear_estop_does_not_disarm_armed_state(void) {
+  safety_init_state(false);
+  TEST_ASSERT_TRUE(safety_is_armed());
+  safety_clear_estop();
+  TEST_ASSERT_TRUE(safety_is_armed());
+}
+
+void test_keymap_control_and_special_chars(void) {
+  TEST_ASSERT_EQUAL_CHAR('\0', translateKeymapChar('\0', KEYMAP_LAYOUT_TR_Q));
+  TEST_ASSERT_EQUAL_CHAR('\n', translateKeymapChar('\n', KEYMAP_LAYOUT_DE));
+  TEST_ASSERT_EQUAL_CHAR('\t', translateKeymapChar('\t', KEYMAP_LAYOUT_UK));
+  TEST_ASSERT_EQUAL_CHAR('z', translateKeymapChar('y', KEYMAP_LAYOUT_DE));
+  TEST_ASSERT_EQUAL_CHAR('y', translateKeymapChar('z', KEYMAP_LAYOUT_DE));
+}
+
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_packet_parser_xor_and_framing);
   RUN_TEST(test_packet_parser_rejects_bad_version_oversized_and_bad_xor);
   RUN_TEST(test_packet_parser_recovers_after_corrupt_etx_back_to_back);
+  RUN_TEST(test_packet_parser_exact_max_384_and_zero_len_payload);
+  RUN_TEST(test_packet_parser_embedded_stx_etx_and_leading_noise);
   RUN_TEST(test_ring_buffer_wraparound_bounds);
   RUN_TEST(test_command_executor_chaining);
   RUN_TEST(test_keymap_translation);
+  RUN_TEST(test_keymap_control_and_special_chars);
   RUN_TEST(test_macro_slot_validation);
   RUN_TEST(test_safety_default_passive_and_arm);
   RUN_TEST(test_safety_non_safe_boot_and_disarm);
   RUN_TEST(test_safety_estop_blocks_rearm_until_cleared);
   RUN_TEST(test_safety_disconnect_resets_to_passive);
+  RUN_TEST(test_safety_estop_latch_resists_disarm_and_reset_to_passive);
+  RUN_TEST(test_safety_clear_estop_does_not_disarm_armed_state);
   return UNITY_END();
 }

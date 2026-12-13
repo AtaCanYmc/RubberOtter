@@ -3,9 +3,11 @@ Unit tests for RubberOtter Web Dashboard REST API endpoints and security control
 """
 
 import json
+import threading
 import unittest
 from unittest.mock import patch
 
+from rubberotter.client import RubberOtterConnectionError
 from rubberotter.web.server import create_app
 
 
@@ -141,6 +143,91 @@ class TestWebDashboardAPI(unittest.TestCase):
         # Test /api/macro/list
         res = self.client.get("/api/macro/list", headers=self.auth_headers)
         self.assertEqual(res.status_code, 200)
+
+    def test_non_object_json_body_rejected(self):
+        res = self.client.post(
+            "/api/send",
+            data=json.dumps([1, 2, 3]),
+            content_type="application/json",
+            headers=self.confirm_headers,
+        )
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(json.loads(res.data)["error_code"], "ERR_VALIDATION")
+
+    @patch("rubberotter.web.server.RubberOtter.send")
+    @patch("rubberotter.web.server.RubberOtter.connect")
+    def test_boundary_values_and_oversized_payloads(self, mock_connect, mock_send):
+        mock_send.return_value = {"success": True, "seq": 1, "status": 1, "code": 0}
+
+        # Valid boundaries
+        self.assertEqual(self.client.post("/api/vibrate", json={"duration": 0}, headers=self.confirm_headers).status_code, 200)
+        self.assertEqual(self.client.post("/api/vibrate", json={"duration": 5000}, headers=self.confirm_headers).status_code, 200)
+        self.assertEqual(self.client.post("/api/mouse", json={"action": "move", "dx": -127, "dy": 127}, headers=self.confirm_headers).status_code, 200)
+        self.assertEqual(self.client.post("/api/mouse", json={"action": "wheel", "wheel": -127}, headers=self.confirm_headers).status_code, 200)
+
+        # Out-of-range / invalid boundaries
+        for path, payload in [
+            ("/api/vibrate", {"duration": -1}),
+            ("/api/vibrate", {"duration": 5001}),
+            ("/api/mouse", {"action": "move", "dx": -128, "dy": 0}),
+            ("/api/mouse", {"action": "move", "dx": 0, "dy": 128}),
+            ("/api/mouse", {"action": "wheel", "wheel": 128}),
+            ("/api/mouse", {"action": "drag"}),
+            ("/api/mouse", {"action": "click", "button": "extra"}),
+            ("/api/jiggler", {"action": "start"}),
+            ("/api/combo", {"keys": []}),
+            ("/api/combo", {"keys": [123]}),
+            ("/api/type", {"text": "A" * 385}),
+            ("/api/ble-name", {"name": "N" * 33}),
+            ("/api/macro/save", {"slot": "m0", "body": "B" * 256}),
+        ]:
+            res = self.client.post(path, json=payload, headers=self.confirm_headers)
+            self.assertEqual(res.status_code, 400, f"Expected 400 for {path} {payload}")
+            self.assertEqual(json.loads(res.data)["error_code"], "ERR_VALIDATION")
+
+        self.assertEqual(self.client.get("/api/scan?timeout=0", headers=self.auth_headers).status_code, 400)
+        self.assertEqual(self.client.get("/api/scan?timeout=31", headers=self.auth_headers).status_code, 400)
+
+    @patch("rubberotter.web.server.RubberOtter.connect")
+    def test_connection_and_internal_error_classification(self, mock_connect):
+        mock_connect.side_effect = RubberOtterConnectionError("device missing")
+        res = self.client.post("/api/connect", json={"port": "/dev/ttyNone"}, headers=self.auth_headers)
+        self.assertEqual(res.status_code, 503)
+        self.assertEqual(json.loads(res.data)["error_code"], "ERR_CONNECTION")
+
+        mock_connect.side_effect = None
+        with patch("rubberotter.web.server.RubberOtter.send", side_effect=RuntimeError("internal secret")):
+            res2 = self.client.post("/api/vibrate", json={"duration": 10}, headers=self.confirm_headers)
+            self.assertEqual(res2.status_code, 500)
+            body = json.loads(res2.data)
+            self.assertEqual(body["error_code"], "ERR_INTERNAL")
+            self.assertNotIn("internal secret", body["error"])
+
+    def test_disconnect_idempotent(self):
+        res = self.client.post("/api/disconnect", headers=self.auth_headers)
+        self.assertEqual(res.status_code, 200)
+        self.assertTrue(json.loads(res.data)["success"])
+
+    @patch("rubberotter.web.server.RubberOtter.send")
+    @patch("rubberotter.web.server.RubberOtter.connect")
+    def test_concurrent_requests_thread_safety(self, mock_connect, mock_send):
+        mock_send.return_value = {"success": True, "seq": 1, "status": 1, "code": 0}
+        results = []
+
+        def worker():
+            c = self.app.test_client()
+            r1 = c.get("/api/status", headers=self.auth_headers)
+            r2 = c.post("/api/vibrate", json={"duration": 50}, headers=self.confirm_headers)
+            results.append((r1.status_code, r2.status_code))
+
+        threads = [threading.Thread(target=worker) for _ in range(8)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+
+        self.assertEqual(len(results), 8)
+        self.assertTrue(all(r == (200, 200) for r in results))
 
 
 if __name__ == "__main__":

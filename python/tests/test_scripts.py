@@ -1,0 +1,81 @@
+"""Unit tests for scripts/verify_release.py and scripts/hil_smoke.py."""
+
+import hashlib
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+from rubberotter.simulator import VirtualRubberOtter
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load_script(name: str, rel_path: str):
+    spec = importlib.util.spec_from_file_location(name, REPO_ROOT / rel_path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+verify_release = _load_script("verify_release", "scripts/verify_release.py")
+hil_smoke = _load_script("hil_smoke", "scripts/hil_smoke.py")
+
+
+class TestReleaseAndHilScripts(unittest.TestCase):
+    def test_verify_checksums_valid_and_tampered_and_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            hex_file = base / "firmware-pro_micro_hid.hex"
+            hex_file.write_bytes(b":00000001FF\n")
+            digest = hashlib.sha256(hex_file.read_bytes()).hexdigest()
+
+            chk = base / "SHA256SUMS-firmware.txt"
+            chk.write_text(f"{digest}  firmware-pro_micro_hid.hex\n", encoding="utf-8")
+            self.assertEqual(verify_release.verify_checksums(chk, base), [])
+
+            # Tampered artifact
+            hex_file.write_bytes(b":00000001AA\n")
+            errs = verify_release.verify_checksums(chk, base)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("Checksum mismatch", errs[0])
+
+            # Missing artifact
+            hex_file.unlink()
+            errs = verify_release.verify_checksums(chk, base)
+            self.assertEqual(len(errs), 1)
+            self.assertIn("Missing artifact", errs[0])
+
+            # Malformed line & empty file
+            chk.write_text("malformed_only_one_token\n", encoding="utf-8")
+            self.assertIn("Malformed", verify_release.verify_checksums(chk, base)[0])
+            chk.write_text("# comment only\n\n", encoding="utf-8")
+            self.assertIn("No checksum entries", verify_release.verify_checksums(chk, base)[0])
+
+    def test_hil_smoke_suite_pass_and_misbehaving_device_fail(self):
+        report = hil_smoke.run_hil_suite(VirtualRubberOtter(safe_mode_default=True))
+        self.assertTrue(report["passed"])
+        self.assertEqual(len(report["checks"]), 5)
+
+        # Misbehaving device that allows HID while passive must fail HIL check
+        class UnsafeDevice:
+            connection_type = "mock"
+            connection_target = "mock://unsafe"
+
+            def connect(self):
+                pass
+
+            def disconnect(self):
+                pass
+
+            def send(self, cmd):
+                return {"success": True, "code": 0}
+
+        bad_report = hil_smoke.run_hil_suite(UnsafeDevice())
+        self.assertFalse(bad_report["passed"])
+        failed_names = [c["name"] for c in bad_report["checks"] if not c["passed"]]
+        self.assertIn("passive_blocks_hid", failed_names)
+
+
+if __name__ == "__main__":
+    unittest.main()

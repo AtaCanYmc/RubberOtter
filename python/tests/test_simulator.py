@@ -86,6 +86,66 @@ class TestVirtualRubberOtter(unittest.TestCase):
         self.assertFalse(resp["result"]["isError"])
         self.assertIn({"type": "vibrate", "ms": 75}, sim.event_log)
 
+    def test_simulator_edge_cases_and_invalid_commands(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+
+        # Truncated / missing STX / missing ETX / length mismatch -> code 1
+        for bad in [b"", b"\x02\x01", bytes([STX, VERSION, 1, 0, 5, ord("a"), 0, ETX])]:
+            ack = parse_ack(sim.process_frame(bad))
+            self.assertIsNotNone(ack)
+            self.assertFalse(ack["success"])
+            self.assertEqual(ack["code"], 1)
+
+        # Seq wraparound (255 -> 1, skipping 0)
+        sim._seq = 255
+        r1 = sim.send("enter")
+        r2 = sim.send("tab")
+        self.assertEqual(r1["seq"], 255)
+        self.assertEqual(r2["seq"], 1)
+
+        # no_ack path
+        r_no_ack = sim.send("backspace", no_ack=True)
+        self.assertTrue(r_no_ack["success"])
+        self.assertIn({"type": "key", "key": "backspace"}, sim.event_log)
+
+        # Invalid commands / args -> code 1
+        for bad_cmd in [
+            "",
+            "   ",
+            "unknown_cmd",
+            "delay 0",
+            "delay -5",
+            "delay abc",
+            "vibrate abc",
+            "jiggler invalid",
+            'ble name ""',
+            "macro define m9 {enter}",
+            "macro define m0 no_braces",
+            "macro run m9",
+        ]:
+            res = sim.send(bad_cmd)
+            self.assertFalse(res["success"], f"Expected failure for: {bad_cmd!r}")
+            self.assertEqual(res["code"], 1)
+
+        # Valid ble name + macro body 255-byte truncation
+        self.assertTrue(sim.send('ble name "Otter2"')["success"])
+        self.assertEqual(sim.ble_name, "Otter2")
+        long_body = "x" * 300
+        self.assertTrue(sim.macro_define("m1", long_body)["success"])
+        self.assertEqual(len(sim.macros["m1"]), 255)
+
+        # Disconnect resets ARMED -> PASSIVE and stops jiggler
+        self.assertTrue(sim.jiggler("on")["success"])
+        self.assertTrue(sim.jiggler_active)
+        sim.disconnect()
+        self.assertEqual(sim.safety_state, "PASSIVE")
+        self.assertFalse(sim.jiggler_active)
+
+        # safety disarm does NOT clear ESTOPPED latch
+        self.assertTrue(sim.estop()["success"])
+        self.assertTrue(sim.safety_disarm()["success"])
+        self.assertEqual(sim.safety_state, "ESTOPPED")
+
 
 if __name__ == "__main__":
     unittest.main()
