@@ -48,8 +48,6 @@ def check_version_sync(repo_root: Path = REPO_ROOT) -> list[str]:
     if not m:
         return [f"Invalid semantic version in version.txt: {canonical!r}"]
 
-    major_minor_x = f"{m.group(1)}.{m.group(2)}.x"
-
     # 1. .release-please-manifest.json
     manifest_path = repo_root / ".release-please-manifest.json"
     try:
@@ -101,15 +99,45 @@ def check_version_sync(repo_root: Path = REPO_ROOT) -> list[str]:
         except Exception as exc:
             errors.append(f"Failed to verify docs/api-reference.md freshness: {exc}")
 
-    # 6. SECURITY.md active release line
+    # 6. Release Please-managed support and compatibility versions
     security_text = (repo_root / "SECURITY.md").read_text(encoding="utf-8")
-    if f"v{major_minor_x}" not in security_text or f"`{major_minor_x}`" not in security_text:
-        errors.append(f"SECURITY.md does not list active release line v{major_minor_x} / `{major_minor_x}`")
+    security_lines = security_text.splitlines()
+    if not any(
+        f"v{canonical}" in line and "x-release-please-version" in line
+        for line in security_lines
+    ):
+        errors.append(f"SECURITY.md is missing a Release Please-managed reference to v{canonical}")
+    for component in ("ATmega32U4 Firmware", "Web Serial Flasher Site", "Python SDK, CLI, and MCP"):
+        if not any(
+            component in line and canonical in line and "x-release-please-version" in line
+            for line in security_lines
+        ):
+            errors.append(f"SECURITY.md {component} version is not Release Please-managed")
 
-    # 7. docs/ecosystem-compatibility.md active release line
+    # 7. docs/ecosystem-compatibility.md active release
     compat_text = (repo_root / "docs" / "ecosystem-compatibility.md").read_text(encoding="utf-8")
-    if f"v{major_minor_x}" not in compat_text:
-        errors.append(f"docs/ecosystem-compatibility.md missing compatibility row for v{major_minor_x}")
+    if not any(
+        f"v{canonical}" in line and "x-release-please-version" in line
+        for line in compat_text.splitlines()
+    ):
+        errors.append(
+            f"docs/ecosystem-compatibility.md is missing a Release Please-managed row for v{canonical}"
+        )
+
+    release_config_path = repo_root / "release-please-config.json"
+    try:
+        release_config = json.loads(release_config_path.read_text(encoding="utf-8"))
+        extra_files = release_config.get("packages", {}).get(".", {}).get("extra-files", [])
+        generic_paths = {
+            entry.get("path")
+            for entry in extra_files
+            if isinstance(entry, dict) and entry.get("type") == "generic"
+        }
+        for path in ("SECURITY.md", "docs/ecosystem-compatibility.md"):
+            if path not in generic_paths:
+                errors.append(f"release-please-config.json does not auto-update {path}")
+    except Exception as exc:
+        errors.append(f"Failed to verify release-please-config.json: {exc}")
 
     return errors
 
