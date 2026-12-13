@@ -558,6 +558,45 @@ input:disabled {
   min-width: 0;
 }
 
+.skills-intro {
+  max-width: 60ch;
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+.skills-list {
+  list-style: none;
+  border-block-start: 1px solid var(--border);
+}
+
+.skills-list li {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: 8px 32px;
+  border-block-end: 1px solid var(--border);
+  padding-block: 12px;
+}
+
+.skills-list a {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-block-size: 44px;
+  font-weight: 600;
+}
+
+.skills-list p {
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .skills-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
 /* FLASHER WORKBENCH */
 .workbench-container,
 .specs-container,

@@ -15,6 +15,7 @@
 
 - Web Serial Flasher: https://atacanymc.com.tr/RubberOtter/
 - Documentation Portal: https://atacanymc.com.tr/RubberOtter/docs/
+- Agent Skills: https://atacanymc.com.tr/RubberOtter/#skills
 - Control PWA (RubberDeck): https://atacanymc.github.io/RubberDeck/
 - Repository: https://github.com/AtaCanYmc/RubberOtter
 - Releases: https://github.com/AtaCanYmc/RubberOtter/releases
