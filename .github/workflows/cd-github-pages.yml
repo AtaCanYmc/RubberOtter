@@ -52,8 +52,12 @@ jobs:
       - name: Upload Pages Artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
+          # Earlier attempts can leave their artifact attached to the same run.
+          name: github-pages-${{ github.run_attempt }}
           path: './_pages_dist'
 
       - name: Deploy Artifact to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
