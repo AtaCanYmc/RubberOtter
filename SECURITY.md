@@ -24,6 +24,13 @@ RubberOtter emulates a wired USB Human Interface Device (HID) that accepts comma
 
 Unencrypted BLE pairing on stock HM-10 modules is a known hardware constraint. Physical proximity controls or authenticated ESP32 bridges are required in untrusted RF environments.
 
+## Implemented Security Controls
+
+- **Firmware Safe Defaults & E-Stop (`firmware/src/Safety.h`):** ATmega32U4 boots in `SAFETY_PASSIVE` (`SAFE_MODE_DEFAULT=1`), blocking all HID commands and single-byte shortcuts (`ACK code 4`) until armed via physical Pin 3 (`CONFIRM_PIN`) or `safety arm`. Pin 4 (`ESTOP_PIN`) or `estop` latches `SAFETY_ESTOPPED`, releasing all HID keys and stopping the jiggler immediately. USB Serial disconnect resets `SAFETY_ARMED` back to `SAFETY_PASSIVE`.
+- **Web API Default-Deny Auth (`python/rubberotter/web/server.py`):** Per-app `DeviceSessionManager` (no global mutable state), mandatory `Authorization: Bearer` / `X-API-Key` token (`401 ERR_UNAUTHORIZED`), explicit `X-Confirm-Action: true` confirmation on mutating HID routes (`403 ERR_CONFIRMATION_REQUIRED`), and typed request validation (`400 ERR_VALIDATION`).
+- **MCP Approval Policy & Privacy-Safe Audit Logging (`python/rubberotter/mcp/policy.py`):** Default `confirm` mode gates HID tools (`ERR_APPROVAL_REQUIRED`), `rubberotter_estop` provides an immediate kill-switch (`ERR_ESTOP_ACTIVE`), and `AuditLogger` redacts all sensitive keystroke/payload contents.
+- **Verified Firmware Releases:** Every GitHub Release publishes `SHA256SUMS-firmware.txt`, keyless Sigstore Cosign signature bundle (`SHA256SUMS-firmware.txt.sigstore.json`), GitHub build provenance attestations, and an SPDX SBOM (`rubberotter-sbom.spdx.json`). Verify downloads with `python3 scripts/verify_release.py --cosign`.
+
 ## Reporting a Vulnerability
 
 Do not open public GitHub issues for security vulnerabilities.

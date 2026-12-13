@@ -8,12 +8,17 @@ import asyncio
 import contextlib
 import json
 import os
-import readline
 import sys
 import time
 
+try:
+    import readline
+except ImportError:
+    readline = None
+
 from .client import RubberOtter, RubberOtterConnectionError
 from .scanner import scan_ble_devices, scan_serial_ports
+from .simulator import VirtualRubberOtter
 
 
 class Colors:
@@ -198,8 +203,9 @@ def handle_shell(args):
             return options[state]
         return None
 
-    readline.set_completer(completer)
-    readline.parse_and_bind("tab: complete")
+    if readline is not None:
+        readline.set_completer(completer)
+        readline.parse_and_bind("tab: complete")
 
     seq = 1
     try:
@@ -284,7 +290,10 @@ def handle_mcp(args):
     from .mcp.server import run_stdio_server
     try:
         otter = None
-        if args.port or args.ble_address:
+        if getattr(args, "simulate", False):
+            otter = VirtualRubberOtter(safe_mode_default=False)
+            otter.connect()
+        elif args.port or args.ble_address:
             otter = RubberOtter(
                 port=args.port,
                 ble_address=args.ble_address,
@@ -311,17 +320,20 @@ def handle_doctor(args):
         print(f"Serial ports: error ({ex})")
     if getattr(args, "ping", False):
         t0 = time.perf_counter()
-        client = RubberOtter(
-            port=args.port,
-            ble_address=args.ble_address,
-            use_ble=not bool(args.port),
-            ble_target=args.target,
-            baud=args.baud,
-            timeout=args.timeout,
-            retries=args.retries,
-            raw=args.raw,
-            no_ack=args.no_ack,
-        )
+        if getattr(args, "simulate", False):
+            client = VirtualRubberOtter()
+        else:
+            client = RubberOtter(
+                port=args.port,
+                ble_address=args.ble_address,
+                use_ble=not bool(args.port),
+                ble_target=args.target,
+                baud=args.baud,
+                timeout=args.timeout,
+                retries=args.retries,
+                raw=args.raw,
+                no_ack=args.no_ack,
+            )
         client.connect()
         dt_ms = (time.perf_counter() - t0) * 1000.0
         print(f"Connect/ACK latency: {dt_ms:.1f} ms")
@@ -339,6 +351,7 @@ def main():
     parent_parser.add_argument("--retries", type=int, default=2, help="Number of retry attempts (default: 2)")
     parent_parser.add_argument("--raw", action="store_true", help="Send un-framed raw string payload (for custom/simple MCU sketches)")
     parent_parser.add_argument("--no-ack", action="store_true", help="Transmit payload without waiting for ACK response")
+    parent_parser.add_argument("--simulate", action="store_true", help="Use isolated VirtualRubberOtter simulator (no physical hardware or HID)")
     parent_parser.add_argument("--json", action="store_true", help="Output machine-readable JSON format")
 
     parser = argparse.ArgumentParser(

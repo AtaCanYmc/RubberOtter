@@ -1,0 +1,275 @@
+"""Isolated Virtual Device Simulator for RubberOtter (zero OS HID injection).
+
+Speaks the exact RubberOtter v1 binary wire protocol and mirrors the ATmega32U4
+firmware's SafetyState, EEPROM macro slots, and jiggler state in memory.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .protocol import ETX, PAYLOAD_MAX, STX, VERSION, build_frame, parse_ack
+
+VALID_MACRO_SLOTS = frozenset({f"m{i}" for i in range(6)})
+
+
+class VirtualRubberOtter:
+    """In-memory RubberOtter device simulator compatible with the RubberOtter SDK."""
+
+    def __init__(self, *, safe_mode_default: bool = True, ble_name: str = "Otter") -> None:
+        self.connection_type = "simulator"
+        self.connection_target = "virtual://rubberotter"
+        self._connected = False
+        self._seq = 1
+        self.safety_state = "PASSIVE" if safe_mode_default else "ARMED"
+        self.ble_name = ble_name
+        self.jiggler_active = False
+        self.macros: dict[str, str] = {f"m{i}": "" for i in range(6)}
+        self.event_log: list[dict[str, Any]] = []
+
+    def connect(self) -> None:
+        self._connected = True
+
+    def disconnect(self) -> None:
+        self._connected = False
+        if self.safety_state == "ARMED":
+            self.safety_state = "PASSIVE"
+        self.jiggler_active = False
+
+    def __enter__(self):
+        self.connect()
+        return self
+
+    def __exit__(self, exc_type, exc_val, exc_tb) -> None:
+        self.disconnect()
+
+    @staticmethod
+    def _build_ack(seq: int, ok: bool, code: int) -> bytes:
+        status = 1 if ok else 0
+        return bytes([STX, VERSION, seq & 0xFF, status, code & 0xFF, ETX])
+
+    def process_frame(self, frame: bytes) -> bytes:
+        """Parse a raw RubberOtter v1 binary frame and return a 6-byte ACK frame."""
+        if len(frame) < 7 or frame[0] != STX or frame[-1] != ETX:
+            return self._build_ack(0, False, 1)
+
+        ver = frame[1]
+        seq = frame[2]
+        if ver != VERSION:
+            return self._build_ack(seq, False, 1)
+
+        length = (frame[3] << 8) | frame[4]
+        if length > PAYLOAD_MAX:
+            return self._build_ack(seq, False, 2)
+
+        if len(frame) != 7 + length:
+            return self._build_ack(seq, False, 1)
+
+        payload_bytes = frame[5 : 5 + length]
+        expected_xor = frame[5 + length]
+        computed_xor = 0
+        for b in payload_bytes:
+            computed_xor ^= b
+        if computed_xor != expected_xor:
+            return self._build_ack(seq, False, 3)
+
+        cmd = payload_bytes.decode("utf-8", errors="replace").strip()
+        ok, code = self._execute_command(cmd)
+        return self._build_ack(seq, ok, code)
+
+    def _execute_command(self, cmd: str) -> tuple[bool, int]:
+        if not cmd:
+            return False, 1
+
+        lower = cmd.lower()
+        if lower in {"help", "?"}:
+            self.event_log.append({"type": "help"})
+            return True, 0
+
+        if lower == "safety status":
+            self.event_log.append({"type": "safety_status", "state": self.safety_state})
+            return True, 0
+
+        if lower == "estop":
+            self.safety_state = "ESTOPPED"
+            self.jiggler_active = False
+            self.event_log.append({"type": "estop"})
+            return True, 0
+
+        if lower == "safety disarm":
+            if self.safety_state != "ESTOPPED":
+                self.safety_state = "PASSIVE"
+            self.jiggler_active = False
+            self.event_log.append({"type": "safety_disarm", "state": self.safety_state})
+            return True, 0
+
+        if lower == "safety reset":
+            if self.safety_state == "ESTOPPED":
+                self.safety_state = "PASSIVE"
+            self.event_log.append({"type": "safety_reset", "state": self.safety_state})
+            return True, 0
+
+        if lower == "safety arm":
+            if self.safety_state == "ESTOPPED":
+                return False, 4
+            self.safety_state = "ARMED"
+            self.event_log.append({"type": "safety_arm"})
+            return True, 0
+
+        # Safety gate: block all HID & hardware-mutating commands unless ARMED
+        if self.safety_state != "ARMED":
+            return False, 4
+
+        if cmd.startswith('type "') and cmd.endswith('"'):
+            text = cmd[6:-1]
+            self.event_log.append({"type": "type", "text": text})
+            return True, 0
+
+        if cmd in {"enter", "tab", "backspace"}:
+            self.event_log.append({"type": "key", "key": cmd})
+            return True, 0
+
+        if cmd.startswith(("press ", "hold ", "release ")):
+            self.event_log.append({"type": "modifier", "cmd": cmd})
+            return True, 0
+
+        if cmd.startswith("delay "):
+            try:
+                ms = int(cmd[6:].strip())
+            except ValueError:
+                return False, 1
+            if ms <= 0:
+                return False, 1
+            self.event_log.append({"type": "delay", "ms": ms})
+            return True, 0
+
+        if cmd.startswith("vibrate "):
+            try:
+                ms = int(cmd[8:].strip())
+            except ValueError:
+                return False, 1
+            self.event_log.append({"type": "vibrate", "ms": ms})
+            return True, 0
+
+        if cmd.startswith("media "):
+            self.event_log.append({"type": "media", "action": cmd[6:].strip()})
+            return True, 0
+
+        if cmd.startswith("mouse "):
+            self.event_log.append({"type": "mouse", "cmd": cmd})
+            return True, 0
+
+        if cmd.startswith("jiggler "):
+            sub = cmd[8:].strip()
+            if sub == "on":
+                self.jiggler_active = True
+            elif sub == "off":
+                self.jiggler_active = False
+            elif sub == "toggle":
+                self.jiggler_active = not self.jiggler_active
+            else:
+                return False, 1
+            self.event_log.append({"type": "jiggler", "active": self.jiggler_active})
+            return True, 0
+
+        if cmd.startswith('ble name "') and cmd.endswith('"'):
+            name = cmd[10:-1]
+            if not name:
+                return False, 1
+            self.ble_name = name
+            self.event_log.append({"type": "ble_name", "name": name})
+            return True, 0
+
+        if cmd.startswith("macro define "):
+            rest = cmd[13:].strip()
+            slot = rest[:2]
+            brace_open = rest.find("{")
+            brace_close = rest.rfind("}")
+            if slot in VALID_MACRO_SLOTS and brace_open != -1 and brace_close > brace_open:
+                body = rest[brace_open + 1 : brace_close][:255]
+                self.macros[slot] = body
+                self.event_log.append({"type": "macro_define", "slot": slot, "body": body})
+                return True, 0
+            return False, 1
+
+        if cmd.startswith("macro run "):
+            slot = cmd[10:].strip()
+            if slot in VALID_MACRO_SLOTS:
+                body = self.macros[slot]
+                self.event_log.append({"type": "macro_run", "slot": slot})
+                if body:
+                    self._execute_command(body)
+                return True, 0
+            return False, 1
+
+        return False, 1
+
+    def send(
+        self,
+        cmd: str,
+        seq: int | None = None,
+        raw: bool | None = None,
+        no_ack: bool | None = None,
+    ) -> dict[str, Any]:
+        if seq is None:
+            seq = self._seq
+            self._seq = (self._seq + 1) % 256
+            if self._seq == 0:
+                self._seq = 1
+
+        if no_ack:
+            self._execute_command(cmd.strip())
+            return {"version": VERSION, "seq": seq, "status": 1, "code": 0, "success": True}
+
+        frame = build_frame(seq, cmd.encode("utf-8"))
+        ack_bytes = self.process_frame(frame)
+        parsed = parse_ack(ack_bytes)
+        if parsed is None:
+            return {"version": VERSION, "seq": seq, "status": 0, "code": 1, "success": False}
+        return parsed
+
+    def type(self, text: str) -> dict[str, Any]:
+        escaped = text.replace('"', '\\"')
+        return self.send(f'type "{escaped}"')
+
+    def press(self, key: str) -> dict[str, Any]:
+        return self.send(key)
+
+    def combo(self, *keys: str) -> dict[str, Any]:
+        return self.send(f"press {' '.join(keys)}")
+
+    def mouse_click(self, button: str = "left") -> dict[str, Any]:
+        return self.send(f"mouse click {button}")
+
+    def mouse_move(self, dx: int, dy: int) -> dict[str, Any]:
+        return self.send(f"mouse move {dx} {dy}")
+
+    def mouse_scroll(self, amount: int) -> dict[str, Any]:
+        return self.send(f"mouse scroll {amount}")
+
+    def vibrate(self, ms: int = 100) -> dict[str, Any]:
+        return self.send(f"vibrate {ms}")
+
+    def jiggler(self, action: str = "toggle") -> dict[str, Any]:
+        return self.send(f"jiggler {action}")
+
+    def macro_define(self, slot: str, body: str) -> dict[str, Any]:
+        return self.send(f"macro define {slot} {{{body}}}")
+
+    def macro_run(self, slot: str) -> dict[str, Any]:
+        return self.send(f"macro run {slot}")
+
+    def safety_status(self) -> dict[str, Any]:
+        return self.send("safety status")
+
+    def safety_arm(self) -> dict[str, Any]:
+        return self.send("safety arm")
+
+    def safety_disarm(self) -> dict[str, Any]:
+        return self.send("safety disarm")
+
+    def estop(self) -> dict[str, Any]:
+        return self.send("estop")
+
+    def safety_reset(self) -> dict[str, Any]:
+        return self.send("safety reset")

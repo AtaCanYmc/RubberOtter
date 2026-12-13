@@ -27,24 +27,48 @@ The library encapsulates packet framing, sequence counting, checksum generation,
 
 ## Installation
 
-Install directly in editable development mode:
+Install the core SDK (USB Serial + BLE, no Flask required):
+
+```bash
+pip install rubberotter
+```
+
+Install optional extras as needed:
+
+```bash
+pip install "rubberotter[web]"   # Local Flask diagnostic Web API
+pip install "rubberotter[dev]"   # Development, linting, and full test suite
+```
+
+Or install in editable development mode from source:
 
 ```bash
 cd python
-pip install -e .
-```
-
-Or install dependencies from `requirements.txt`:
-
-```bash
-pip install -r requirements.txt
+pip install -e ".[dev]"
 ```
 
 ### Runtime Requirements
 - Python 3.10 or higher.
-- `bleak >= 0.20.0`
-- `pyserial >= 3.5`
-- `flask >= 3.0.0`
+- Core: `bleak >= 0.20.0`, `pyserial >= 3.5`
+- Optional `[web]`: `flask >= 3.0.0`
+
+## Virtual Device Simulator (No Hardware Required)
+
+Use `VirtualRubberOtter` (or `--simulate` in the CLI) to test SDK, CLI, and MCP workflows in complete isolation with zero OS HID injection:
+
+```python
+from rubberotter import VirtualRubberOtter
+
+with VirtualRubberOtter(safe_mode_default=True) as sim:
+    sim.safety_arm()
+    sim.type("Hello from simulator")
+    print(sim.event_log)
+```
+
+```bash
+rubberotter doctor --simulate --ping
+rubberotter mcp --simulate
+```
 
 ## Quick Start
 
@@ -65,6 +89,12 @@ rubberotter jiggler toggle
 ## Model Context Protocol (MCP) Server
 
 Rubber Otter implements a JSON-RPC 2.0 stdio Model Context Protocol (MCP) server for integration with AI assistants such as Claude Desktop, Cursor, and Antigravity.
+
+### Security & Approval Policy
+
+- **Default approval mode (`confirm`):** Read-only tools (`rubberotter_status`) run without confirmation; all HID-injecting tools require explicit approval (via `approval_callback` or `approved: true`) unless `RUBBEROTTER_MCP_APPROVAL_MODE=allow_all` is set.
+- **Emergency stop:** Calling `rubberotter_estop` immediately blocks all subsequent HID tool calls (`ERR_ESTOP_ACTIVE`) and disarms connected hardware.
+- **Privacy-safe audit logging:** Set `RUBBEROTTER_AUDIT_LOG=/path/to/audit.jsonl` to record structured JSON-lines events containing tool name, tier, decision, and argument lengths — raw keystrokes, text, and commands are never logged.
 
 ### Running the Server
 

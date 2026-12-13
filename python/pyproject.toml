@@ -12,7 +12,7 @@ authors = [{ name = "AtaCanYmc", email = "atacanymc@gmail.com" }]
 license = { text = "Apache-2.0" }
 keywords = ["rubberotter", "arduino", "atmega32u4", "hid", "keyboard", "mouse", "ble", "hm10", "promicro", "leonardo"]
 classifiers = [
-    "Development Status :: 5 - Production/Stable",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -24,7 +24,21 @@ classifiers = [
 dependencies = [
     "pyserial>=3.5",
     "bleak>=0.20.0",
+]
+
+[project.optional-dependencies]
+web = [
     "flask>=3.0.0",
+]
+dev = [
+    "flask>=3.0.0",
+    "ruff>=0.17.0",
+    "build>=1.0.0",
+    "twine>=5.0.0",
+]
+docs = [
+    "mkdocs>=1.6.0",
+    "mkdocs-material>=9.5.0",
 ]
 
 [project.scripts]

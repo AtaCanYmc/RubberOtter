@@ -40,7 +40,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, macos-latest ]
+        os: [ ubuntu-latest, macos-latest, windows-latest ]
         python-version: [ "3.10", "3.11", "3.12", "3.13" ]
 
     steps:
@@ -51,14 +51,11 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
-          cache: 'pip'
-          cache-dependency-path: python/requirements.txt
 
-      - name: Install dependencies
+      - name: Install dependencies (with dev extras)
         run: |
           python -m pip install --upgrade pip setuptools wheel build twine
-          pip install -r requirements.txt
-          pip install -e .
+          pip install -e ".[dev]"
 
       - name: Run Unit & Integration Tests
         run: |
@@ -68,3 +65,34 @@ jobs:
         run: |
           python -m build
           python -m twine check dist/*
+
+      - name: Clean-Environment Wheel & CLI Smoke Test
+        shell: bash
+        run: |
+          python -c '
+          import glob, os, subprocess, sys, tempfile, venv
+
+          wheels = glob.glob("dist/*.whl")
+          assert wheels, "No wheel built in dist/"
+          wheel_path = os.path.abspath(wheels[0])
+
+          with tempfile.TemporaryDirectory() as tmp:
+              venv.create(tmp, with_pip=True)
+              bin_dir = "Scripts" if os.name == "nt" else "bin"
+              py = os.path.join(tmp, bin_dir, "python.exe" if os.name == "nt" else "python")
+              cli = os.path.join(tmp, bin_dir, "rubberotter.exe" if os.name == "nt" else "rubberotter")
+              otter_cli = os.path.join(tmp, bin_dir, "otter-cli.exe" if os.name == "nt" else "otter-cli")
+
+              # 1. Install core wheel WITHOUT Flask and verify SDK + CLI entrypoints
+              subprocess.check_call([py, "-m", "pip", "install", "--no-cache-dir", wheel_path], cwd=tmp)
+              subprocess.check_call([py, "-c", "import rubberotter; from rubberotter import VirtualRubberOtter; s = VirtualRubberOtter(); assert s.safety_state == \"PASSIVE\""], cwd=tmp)
+              subprocess.check_call([cli, "--help"], cwd=tmp)
+              subprocess.check_call([otter_cli, "--help"], cwd=tmp)
+              subprocess.check_call([cli, "mcp", "--list-tools"], cwd=tmp)
+              subprocess.check_call([cli, "doctor"], cwd=tmp)
+
+              # 2. Install optional [web] extra and verify Flask app factory
+              subprocess.check_call([py, "-m", "pip", "install", "--no-cache-dir", f"{wheel_path}[web]"], cwd=tmp)
+              subprocess.check_call([py, "-c", "from rubberotter.web import create_app; app = create_app(api_token=\"smoke\"); assert app is not None"], cwd=tmp)
+              print("Clean-environment wheel & CLI smoke test PASSED.")
+          '

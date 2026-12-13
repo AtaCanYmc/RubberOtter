@@ -1,8 +1,19 @@
 """
-Rubber Otter Web Application Package
-Provides embedded Web Dashboard and REST API server.
+Rubber Otter Web Application Subpackage (optional extra: rubberotter[web]).
 """
 
-from .server import create_app, run_server
+from __future__ import annotations
+
+try:
+    from .server import create_app, run_server
+except ImportError as exc:
+    if exc.name == "flask":
+        def create_app(*args, **kwargs):
+            raise ImportError('Flask is required for the Web API. Install with: pip install "rubberotter[web]"')
+
+        def run_server(*args, **kwargs):
+            raise ImportError('Flask is required for the Web API. Install with: pip install "rubberotter[web]"')
+    else:
+        raise
 
 __all__ = ["create_app", "run_server"]

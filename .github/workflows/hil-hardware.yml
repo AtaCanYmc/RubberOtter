@@ -1,0 +1,59 @@
+name: HIL - Hardware-in-the-Loop Verification
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'scripts/hil_smoke.py'
+      - 'firmware/src/**'
+      - '.github/workflows/hil-hardware.yml'
+  workflow_dispatch:
+    inputs:
+      run_hardware:
+        description: 'Run against physical ATmega32U4 on self-hosted hardware runner'
+        type: boolean
+        default: false
+      serial_port:
+        description: 'Serial port on self-hosted runner (e.g. /dev/ttyACM0)'
+        type: string
+        default: '/dev/ttyACM0'
+
+permissions:
+  contents: read
+
+jobs:
+  simulate-dry-run:
+    name: HIL Harness Dry-Run (VirtualRubberOtter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Install core SDK
+        run: pip install -e ./python
+      - name: Run HIL smoke suite in simulator mode
+        run: python scripts/hil_smoke.py --simulate --json-report hil-sim-report.json
+      - name: Upload simulation report
+        uses: actions/upload-artifact@v7
+        with:
+          name: hil-sim-report
+          path: hil-sim-report.json
+
+  hardware-hil:
+    name: Physical Hardware HIL (self-hosted)
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_hardware == true }}
+    runs-on: [ self-hosted, hardware ]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Run HIL smoke suite on attached ATmega32U4
+        run: |
+          python3 scripts/hil_smoke.py \
+            --port "${{ inputs.serial_port }}" \
+            --json-report hil-hardware-report.json
+      - name: Upload hardware HIL report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: hil-hardware-report
+          path: hil-hardware-report.json

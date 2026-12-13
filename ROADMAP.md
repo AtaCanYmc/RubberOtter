@@ -92,16 +92,16 @@ Current engineering priority is hardening security, reliability, testability, an
 - [x] Enforce CI static analysis quality gate (remove `|| true` on `platformio check`)
 
 ### P1 — High
-- [ ] Isolated Virtual Device Simulator (no OS HID injection)
-- [ ] Expanded native firmware test coverage
-- [ ] Hardware-in-the-loop (HIL) test plan and automation
-- [ ] Windows CI support in `ci-python.yml`
-- [ ] Add missing firmware build targets (`pro_micro_hid_esp32`, `pro_micro_hid_trq`) to CI matrix
-- [ ] Enforce firmware flash/RAM memory budget checks in CI
-- [ ] Split Python dependencies into optional extras in `pyproject.toml`
-- [ ] Clean-environment wheel installation and CLI smoke tests
-- [ ] Cryptographic firmware signing and verification
-- [ ] Automated SBOM generation
+- [x] Isolated Virtual Device Simulator (no OS HID injection)
+- [x] Expanded native firmware test coverage
+- [x] Hardware-in-the-loop (HIL) test plan and automation
+- [x] Windows CI support in `ci-python.yml`
+- [x] Add missing firmware build targets (`pro_micro_hid_esp32`, `pro_micro_hid_trq`) to CI matrix
+- [x] Enforce firmware flash/RAM memory budget checks in CI
+- [x] Split Python dependencies into optional extras in `pyproject.toml`
+- [x] Clean-environment wheel installation and CLI smoke tests
+- [x] Cryptographic firmware signing and verification
+- [x] Automated SBOM generation
 
 ### P2 — Medium
 - [ ] Device Health Dashboard and telemetry diagnostics

@@ -16,11 +16,11 @@ The Rubber Otter ecosystem uses a hybrid communication protocol designed for low
 Every multi-byte command frame follows this strict framing format:
 
 ```text
-+----------+---------+------------+----------+----------+----------+
-| STX      | VERSION | LENGTH     | PAYLOAD  | CHECKSUM | ETX      |
-| (1 Byte) | (1 Byte)| (2 Bytes)  | (N Bytes)| (1 Byte) | (1 Byte) |
-| 0x02     | 0x01    | Little-End | ASCII    | XOR Sum  | 0x03     |
-+----------+---------+------------+----------+----------+----------+
++----------+---------+----------+--------------+----------+----------+----------+
+| STX      | VERSION | SEQ      | LENGTH       | PAYLOAD  | CHECKSUM | ETX      |
+| (1 Byte) | (1 Byte)| (1 Byte) | (2 Bytes)    | (N Bytes)| (1 Byte) | (1 Byte) |
+| 0x02     | 0x01    | 0..255   | Big-Endian   | ASCII    | XOR(pay) | 0x03     |
++----------+---------+----------+--------------+----------+----------+----------+
 ```
 
 ### Field Definitions
@@ -29,18 +29,31 @@ Every multi-byte command frame follows this strict framing format:
 | :--- | :--- | :--- | :--- |
 | **STX** | 1 byte | `0x02` | Start of Transmission marker |
 | **VERSION** | 1 byte | `0x01` | Protocol specification version |
-| **LENGTH** | 2 bytes | `uint16_t` | Little-endian payload byte count ($N \le 384$) |
-| **PAYLOAD** | $N$ bytes | ASCII String | Raw command string (e.g. `type "Hello"\n`) |
-| **CHECKSUM**| 1 byte | `uint8_t` | Cumulative XOR over `VERSION`, `LENGTH` bytes, and `PAYLOAD` bytes |
+| **SEQ** | 1 byte | `uint8_t` | Frame sequence number echoed back in ACK |
+| **LENGTH** | 2 bytes | `uint16_t` | **Big-endian** (`LEN_HI`, `LEN_LO`) payload byte count ($N \le 384$) |
+| **PAYLOAD** | $N$ bytes | ASCII String | Command string (e.g. `type "Hello"`) |
+| **CHECKSUM**| 1 byte | `uint8_t` | Cumulative XOR over **PAYLOAD bytes only** |
 | **ETX** | 1 byte | `0x03` | End of Transmission marker |
+
+### ACK Response Frame (6 Bytes)
+
+```text
+STX (0x02) | VERSION (0x01) | SEQ | STATUS (1=OK, 0=ERR) | CODE | ETX (0x03)
+```
+
+| Error Code | Meaning |
+| :--- | :--- |
+| `0` | Success |
+| `1` | Unknown/empty command, bad version, or invalid arguments |
+| `2` | Payload exceeds `PAYLOAD_MAX` (384 bytes) |
+| `3` | XOR checksum mismatch |
+| `4` | `ERR_SAFETY_BLOCKED` — Device is in `PASSIVE` or `ESTOPPED` state |
 
 ### Checksum Calculation Algorithm
 
 ```python
-def compute_checksum(version: int, length: int, payload: bytes) -> int:
-    chk = version
-    chk ^= (length & 0xFF)
-    chk ^= ((length >> 8) & 0xFF)
+def compute_checksum(payload: bytes) -> int:
+    chk = 0
     for byte in payload:
         chk ^= byte
     return chk
@@ -64,10 +77,11 @@ Commands can be chained using `&&` or `;`.
 | `mouse click <btn>` | `left`, `right`, `middle` | Virtual mouse click |
 | `mouse move <x> <y> [w]` | Delta X, Delta Y, Scroll wheel | Moves cursor or scrolls relative to current position |
 | `jiggler <cmd>` | `start`, `stop`, `toggle`, `status` | Controls non-blocking background mouse jiggler |
-| `macro save <slot> <cmd>`| `m0` - `m5`, command string | Persists macro chain to EEPROM |
+| `macro define <slot> {<cmd>}`| `m0` - `m5`, command string | Persists macro chain to EEPROM |
 | `macro run <slot>` | `m0` - `m5` | Executes saved EEPROM macro |
-| `macro list` | None | Returns contents of all 6 EEPROM macro slots |
-| `ping` | None | Firmware connectivity probe (returns `ACK: pong`) |
+| `safety status` | None | Reports current safety state (`PASSIVE`, `ARMED`, `ESTOPPED`) |
+| `safety arm` / `safety disarm` | None | Arms HID execution or returns device to passive safe state |
+| `estop` / `safety reset` | None | Latches emergency stop (releases all HID keys) or clears latch to `PASSIVE` |
 
 ---
 
