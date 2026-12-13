@@ -54,6 +54,9 @@ otter-cli = "rubberotter.cli:main"
 Homepage = "https://github.com/AtaCanYmc/RubberOtter"
 Documentation = "https://github.com/AtaCanYmc/RubberOtter#readme"
 
+[tool.setuptools.package-data]
+"rubberotter.web" = ["templates/*.html", "static/css/*.css", "static/js/*.js"]
+
 [tool.ruff]
 target-version = "py310"
 

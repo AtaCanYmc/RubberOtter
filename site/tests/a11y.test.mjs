@@ -29,8 +29,8 @@ function contrastRatio(hex1, hex2) {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-function extractCssVar(name) {
-  const m = STYLES_CSS.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
+function extractCssVar(name, css) {
+  const m = css.match(new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`));
   assert.ok(m, `Missing CSS token ${name} in site/styles.css`);
   return m[1];
 }
@@ -49,20 +49,25 @@ test("WCAG 2.2 AA structure: lang, skip link, landmarks, single h1, form labels,
   assert.ok(INDEX_HTML.includes('for="wizBoardSelect"') && INDEX_HTML.includes('id="wizBoardSelect"'), "Missing label for wizBoardSelect");
 });
 
-test("WCAG 2.2 AA color contrast ratios pass >= 4.5:1 for all primary text tokens", () => {
-  const bg = extractCssVar("--bg");
-  const surface = extractCssVar("--surface");
-  const text = extractCssVar("--text");
-  const muted = extractCssVar("--muted");
-  const accent = extractCssVar("--accent");
-  const accentInk = extractCssVar("--accent-ink");
-
-  assert.ok(contrastRatio(text, bg) >= 4.5, "text on bg contrast < 4.5:1");
-  assert.ok(contrastRatio(text, surface) >= 4.5, "text on surface contrast < 4.5:1");
-  assert.ok(contrastRatio(muted, bg) >= 4.5, "muted on bg contrast < 4.5:1");
-  assert.ok(contrastRatio(muted, surface) >= 4.5, "muted on surface contrast < 4.5:1");
-  assert.ok(contrastRatio(accentInk, accent) >= 4.5, "accent-ink on accent contrast < 4.5:1");
-});
+for (const [name, selector] of [["dark", ":root"], ["light", ':root[data-theme="light"]']]) {
+  test(`WCAG 2.2 AA primary text contrast in the ${name} theme`, () => {
+    const start = STYLES_CSS.indexOf(`${selector} {`);
+    assert.ok(start >= 0, `Missing ${name} theme`);
+    const css = STYLES_CSS.slice(start, STYLES_CSS.indexOf("}", start));
+    for (const [foreground, background] of [
+      ["--text", "--bg"],
+      ["--text", "--surface"],
+      ["--muted", "--bg"],
+      ["--muted", "--surface"],
+      ["--accent", "--bg"],
+      ["--accent-ink", "--accent"],
+      ["--accent-ink", "--accent-hover"],
+    ]) {
+      const ratio = contrastRatio(extractCssVar(foreground, css), extractCssVar(background, css));
+      assert.ok(ratio >= 4.5, `${foreground} on ${background} contrast < 4.5:1`);
+    }
+  });
+}
 
 test("Performance & SEO: custom domain atacanymc.com.tr/RubberOtter/, 1200x630 og-card.png, zero Google Fonts, click-to-load YouTube", () => {
   assert.ok(INDEX_HTML.includes('href="https://atacanymc.com.tr/RubberOtter/"'), "Canonical URL must use custom domain");

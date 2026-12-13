@@ -3,6 +3,7 @@
  * and Release Health Dashboard UI controller.
  */
 
+import { setText } from "./i18n.js";
 import { fetchLatestRelease, verifyReleaseFirmware } from "./release-service.js";
 import {
   ATMEGA32U4_MAX_FLASH,
@@ -59,8 +60,8 @@ export function initFlasher({
     logOutput.scrollTop = logOutput.scrollHeight;
   }
 
-  function setStatus(text, progress) {
-    if (statusLine) statusLine.textContent = text;
+  function setStatus(text, progress, values) {
+    setText(statusLine, text, values);
     if (typeof progress === "number") {
       if (progressBar) progressBar.style.width = `${progress}%`;
       if (progressTrack) progressTrack.setAttribute("aria-valuenow", String(progress));
@@ -84,10 +85,10 @@ export function initFlasher({
   function renderReleaseHealth(summary) {
     if (!summary) return;
     if (cosignBadgeEl) {
-      cosignBadgeEl.textContent = summary.hasSigstore ? "COSIGN BUNDLE PRESENT" : "COSIGN CHECK OFFLINE";
+      setText(cosignBadgeEl, summary.hasSigstore ? "COSIGN BUNDLE PRESENT" : "COSIGN CHECK OFFLINE");
     }
     if (sbomBadgeEl) {
-      sbomBadgeEl.textContent = summary.hasSbom ? "SPDX SBOM ATTACHED" : "SBOM ON RELEASE";
+      setText(sbomBadgeEl, summary.hasSbom ? "SPDX SBOM ATTACHED" : "SBOM ON RELEASE");
     }
   }
 
@@ -95,20 +96,18 @@ export function initFlasher({
     if (!verifyPanel) return;
     if (override) {
       verifyPanel.setAttribute("data-state", override.state || "error");
-      if (verifyStatus) verifyStatus.textContent = override.status || "BLOCKED";
+      setText(verifyStatus, override.status || "BLOCKED");
       if (verifySha256) verifySha256.textContent = override.sha256 || "—";
       if (verifyBoard) verifyBoard.textContent = override.board || "—";
-      if (verifySignature) verifySignature.textContent = override.signature || "—";
+      setText(verifySignature, "{detail}", { detail: override.signature || "—" });
       return;
     }
     if (!loadedMeta) {
       verifyPanel.setAttribute("data-state", "idle");
-      if (verifyStatus) verifyStatus.textContent = "NO IMAGE LOADED";
+      setText(verifyStatus, "NO IMAGE LOADED");
       if (verifySha256) verifySha256.textContent = "—";
       if (verifyBoard) verifyBoard.textContent = "—";
-      if (verifySignature) {
-        verifySignature.textContent = "Verify Cosign offline via scripts/verify_release.py --cosign";
-      }
+      setText(verifySignature, "Verify Cosign offline via scripts/verify_release.py --cosign");
       return;
     }
     const boardOk = loadedMeta.boardCheck && loadedMeta.boardCheck.compatible;
@@ -125,7 +124,7 @@ export function initFlasher({
       statusText = "LOCAL IMAGE (UNVERIFIED SIGNATURE)";
     }
     verifyPanel.setAttribute("data-state", state);
-    if (verifyStatus) verifyStatus.textContent = statusText;
+    setText(verifyStatus, statusText);
     if (verifySha256) {
       verifySha256.textContent = loadedMeta.sha256
         ? `${loadedMeta.sha256.slice(0, 16)}…${loadedMeta.sha256.slice(-8)}`
@@ -137,11 +136,11 @@ export function initFlasher({
     if (verifyBoard) verifyBoard.textContent = loadedMeta.boardCheck ? loadedMeta.boardCheck.message : "—";
     if (verifySignature) {
       if (loadedMeta.source === "release") {
-        verifySignature.textContent = loadedMeta.sigstorePresent
-          ? `Sigstore bundle present (${loadedMeta.tagName}) — verify offline: scripts/verify_release.py --cosign`
-          : `Sigstore bundle MISSING on release ${loadedMeta.tagName}`;
+        setText(verifySignature, loadedMeta.sigstorePresent
+          ? "Sigstore bundle present ({tag}) — verify offline: scripts/verify_release.py --cosign"
+          : "Sigstore bundle MISSING on release {tag}", { tag: loadedMeta.tagName });
       } else {
-        verifySignature.textContent = "Local file — compare SHA-256 against SHA256SUMS-firmware.txt";
+        setText(verifySignature, "Local file — compare SHA-256 against SHA256SUMS-firmware.txt");
       }
     }
   }
@@ -181,7 +180,7 @@ export function initFlasher({
         const selected = await nav.serial.requestPort();
         await selected.open({ baudRate: selectedBaud });
         port = selected;
-        setStatus(`CONNECTED @ ${selectedBaud} BAUD`, 0);
+        setStatus("CONNECTED @ {baud} BAUD", 0, { baud: selectedBaud });
         log("OK", `Serial port opened at ${selectedBaud} baud for ${selectedBoard.toUpperCase()}.`);
         refreshButtons();
       } catch (err) {
@@ -257,7 +256,7 @@ export function initFlasher({
       if (!file) {
         firmwareBytes = null;
         loadedMeta = null;
-        if (fileHint) fileHint.textContent = "No firmware loaded. Select a .hex release image.";
+        setText(fileHint, "No firmware loaded. Select a .hex release image.");
         renderVerification();
         refreshButtons();
         return;
@@ -284,7 +283,7 @@ export function initFlasher({
           boardCheck,
         };
         const kb = (parsed.length / 1024).toFixed(1);
-        if (fileHint) fileHint.textContent = `Loaded ${file.name} (${kb} KB binary)`;
+        setText(fileHint, "Loaded {file} ({size} KB binary)", { file: file.name, size: kb });
         log("INFO", `Loaded local ${file.name} (${kb} KB, SHA-256 ${sha256.slice(0, 16)}...).`);
         if (!boardCheck.compatible) {
           log("ERROR", `Board compatibility check failed: ${boardCheck.message}`);
@@ -294,7 +293,7 @@ export function initFlasher({
         firmwareBytes = null;
         loadedMeta = null;
         const msg = err instanceof Error ? err.message : String(err);
-        if (fileHint) fileHint.textContent = `Invalid firmware image: ${msg}`;
+        setText(fileHint, "Invalid firmware image: {detail}", { detail: msg });
         log("ERROR", `Rejected ${file.name}: ${msg}`);
         renderVerification({
           state: "error",
@@ -331,7 +330,7 @@ export function initFlasher({
         firmwareBytes = verified.binary;
         loadedMeta = verified.meta;
         const kb = (firmwareBytes.length / 1024).toFixed(1);
-        if (fileHint) fileHint.textContent = `Verified ${loadedMeta.name} (${kb} KB binary · ${loadedMeta.tagName})`;
+        setText(fileHint, "Verified {file} ({size} KB binary · {tag})", { file: loadedMeta.name, size: kb, tag: loadedMeta.tagName });
         log("OK", `Verified ${loadedMeta.name} (${kb} KB, SHA-256 ${loadedMeta.sha256.slice(0, 16)}...).`);
         if (loadedMeta.sigstorePresent) {
           log("INFO", "Sigstore Cosign bundle present on release. Verify offline: python3 scripts/verify_release.py --cosign");
@@ -367,7 +366,7 @@ export function initFlasher({
         const result = await avr109Flash(
           port,
           firmwareBytes,
-          (pct) => setStatus(`FLASHING ${pct}%`, pct),
+          (pct) => setStatus("FLASHING {progress}%", pct, { progress: pct }),
           log
         );
         if (typeof result?.firstPageAckMs === "number") {

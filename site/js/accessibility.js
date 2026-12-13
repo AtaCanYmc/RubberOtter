@@ -3,6 +3,8 @@
  * and click-to-load YouTube facade (zero third-party cookies on initial paint).
  */
 
+import { setText, translate } from "./i18n.js";
+
 export function wireTablistKeyboard(container, onSelect, doc = document) {
   if (!container) return;
   container.addEventListener("keydown", (e) => {
@@ -47,18 +49,18 @@ export function initHotspots({ doc = document, pcbCard, motionQuery }) {
 
   function showHotspot(el) {
     if (hotspotStatus) {
-      hotspotStatus.textContent = el.dataset.name;
+      setText(hotspotStatus, el.dataset.name);
       hotspotStatus.style.color = "var(--accent)";
     }
-    if (hotspotDetail) hotspotDetail.textContent = el.dataset.detail;
+    setText(hotspotDetail, el.dataset.detail);
   }
 
   function resetHotspot() {
     if (hotspotStatus) {
-      hotspotStatus.textContent = "INSPECT MODULE";
+      setText(hotspotStatus, "INSPECT MODULE");
       hotspotStatus.style.color = "var(--muted)";
     }
-    if (hotspotDetail) hotspotDetail.textContent = DEFAULT_HOTSPOT_DETAIL;
+    setText(hotspotDetail, DEFAULT_HOTSPOT_DETAIL);
   }
 
   doc.querySelectorAll(".hotspot").forEach((el) => {
@@ -78,7 +80,7 @@ export function initCopyButtons({ doc = document, nav = navigator, win = window 
     clearTimeout(copyTimers.get(button));
     button.removeAttribute("data-copied");
     button.removeAttribute("data-failed");
-    let message = ok ? "Copied" : "Copy failed";
+    let message = translate(ok ? "Copied" : "Copy failed");
     if (message === lastAnnouncement) message += "\u00A0";
     lastAnnouncement = message;
     if (tip) tip.textContent = "";
@@ -137,7 +139,9 @@ export function initClickToLoadVideo({ doc = document } = {}) {
     const videoId = btn.dataset.videoId || "ODv8zLot6Ss";
     const iframe = doc.createElement("iframe");
     iframe.setAttribute("src", `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1`);
-    iframe.setAttribute("title", "RubberOtter Platform Walkthrough Video");
+    const title = "RubberOtter Platform Walkthrough Video";
+    iframe.setAttribute("title", translate(title));
+    iframe.setAttribute("data-i18n-title", title);
     iframe.setAttribute(
       "allow",
       "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RubberOtter | ATmega32U4 Wireless USB HID &amp; Web Serial Flasher</title>
+  <title data-i18n>RubberOtter | ATmega32U4 Wireless USB HID &amp; Web Serial Flasher</title>
   <meta name="description" content="Open-source ATmega32U4 + HM-10/ESP32 wireless USB HID platform with verified Caterina 1200 bps Web Serial flasher, Guided Setup Wizard, Python SDK, CLI, and MCP server." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#080c0d" />
@@ -52,27 +52,44 @@
   }
   </script>
 
+  <script src="./js/theme.js"></script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <a class="skip-link mono" href="#main-content">Skip to main content</a>
+  <a class="skip-link mono" href="#main-content" data-i18n>Skip to main content</a>
 
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="#home" class="brand">
         <img src="./logo.svg" alt="" width="24" height="24" class="brand-logo" aria-hidden="true" />
-        <span class="brand-name">RUBBEROTTER</span>
+        <span class="brand-name">RubberOtter</span>
         <span class="mono tag" id="releaseTag">v1.7.0</span><!-- x-release-please-version -->
       </a>
 
-      <nav class="nav-links mono" aria-label="Primary">
-        <a href="#wizard">START</a>
-        <a href="#flasher">FLASHER</a>
-        <a href="#simulator">LAB</a>
-        <a href="#hardware">HARDWARE</a>
-        <a href="#diagnostics">DIAGNOSTICS</a>
-        <a href="#security">SECURITY</a>
-        <a href="./docs/" class="nav-ext">DOCS</a>
+      <div class="preferences">
+        <label><span data-i18n>Language</span>
+          <select data-language>
+            <option value="en" lang="en">English</option>
+            <option value="tr" lang="tr">Türkçe</option>
+          </select>
+        </label>
+        <label><span data-i18n>Theme</span>
+          <select data-theme-control>
+            <option value="system" data-i18n>System</option>
+            <option value="light" data-i18n>Light</option>
+            <option value="dark" data-i18n>Dark</option>
+          </select>
+        </label>
+      </div>
+
+      <nav class="nav-links mono" aria-label="Primary" data-i18n-aria-label>
+        <a href="#wizard" data-i18n>START</a>
+        <a href="#flasher" data-i18n>FLASHER</a>
+        <a href="#simulator" data-i18n>LAB</a>
+        <a href="#hardware" data-i18n>HARDWARE</a>
+        <a href="#diagnostics" data-i18n>DIAGNOSTICS</a>
+        <a href="#security" data-i18n>SECURITY</a>
+        <a href="./docs/" class="nav-ext" data-i18n>DOCS</a>
         <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="nav-ext">
           RUBBERDECK
         </a>
@@ -92,54 +109,53 @@
           <span class="sep" aria-hidden="true">//</span>
           <span>HM-10 BLE 5.0</span>
           <span class="sep" aria-hidden="true">//</span>
-          <span>SHA-256 VERIFIED FLASHER</span>
+          <span>SHA-256</span>
         </p>
 
         <h1 class="hero-title">
-          Wireless HID on<br />
-          <span class="accent">ATmega32U4 silicon.</span>
+          <span data-i18n>Wireless HID.</span><br />
+          <span class="accent">ATmega32U4.</span>
         </h1>
 
         <p class="hero-desc">
-          Open-source ATmega32U4 wireless USB HID platform with hardware safety interlocks, a zero-build Caterina 1200 bps Web Serial flasher, Python SDK, CLI, and MCP server. For live BLE/USB control, open <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="inline-link">RubberDeck</a>.
+          <span data-i18n>Open-source ATmega32U4 wireless USB HID platform with hardware safety interlocks, a zero-build Caterina 1200 bps Web Serial flasher, Python SDK, CLI, and MCP server. For live BLE/USB control, open</span> <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="inline-link">RubberDeck</a>.
         </p>
 
-        <div class="board-selector mono" id="boardSelector" role="group" aria-label="Target RubberOtter Board">
+        <div class="board-selector mono" id="boardSelector" role="group" aria-label="Target RubberOtter Board" data-i18n-aria-label>
           <button type="button" class="board-btn active" aria-pressed="true" data-board="pro_micro" data-baud="57600" data-spec="ATmega32U4 Pro Micro (5V / 16MHz · 57600)">
             PRO MICRO
           </button>
           <button type="button" class="board-btn" aria-pressed="false" data-board="leonardo" data-baud="57600" data-spec="Arduino Leonardo (ATmega32U4 · 57600)">
             LEONARDO
           </button>
-          <button type="button" class="board-btn" aria-pressed="false" data-board="esp32" data-baud="57600" data-spec="ATmega32U4 Pro Micro + ESP32 Bridge (57600 Caterina · 115200 UART)">
+          <button type="button" class="board-btn" aria-pressed="false" data-board="esp32" data-baud="57600" data-spec="ATmega32U4 Pro Micro + ESP32 Bridge (57600 Caterina · 115200 UART)" data-i18n>
             ESP32 BRIDGE
           </button>
         </div>
 
         <div class="hero-actions">
           <a href="#wizard" class="btn btn-primary">
-            <span>GUIDED SETUP</span>
-            <span class="mono btn-sub">3-STEP CHECK</span>
+            <span data-i18n>GUIDED SETUP</span>
           </a>
-          <a href="#flasher" class="btn btn-ghost mono">
+          <a href="#flasher" class="btn btn-ghost mono" data-i18n>
             OPEN WEB FLASHER
           </a>
-          <a href="./docs/" class="btn btn-ghost mono">
+          <a href="./docs/" class="btn btn-ghost mono" data-i18n>
             READ DOCS
           </a>
         </div>
 
         <div class="telemetry-strip mono">
           <div>
-            <span class="label">RELEASE</span>
-            <span class="val" id="releaseMeta">Fetching GitHub...</span>
+            <span class="label" data-i18n>RELEASE</span>
+            <span class="val" id="releaseMeta" data-i18n>Fetching GitHub...</span>
           </div>
           <div>
-            <span class="label">TARGET MCU</span>
+            <span class="label" data-i18n>TARGET MCU</span>
             <span class="val" id="boardSpec">ATmega32U4 Pro Micro (5V / 16MHz · 57600)</span>
           </div>
           <div>
-            <span class="label">INTERFACE</span>
+            <span class="label" data-i18n>INTERFACE</span>
             <span class="val">USB-HID + BLE 0xFFE0</span>
           </div>
         </div>
@@ -148,17 +164,13 @@
       <!-- INTERACTIVE HARDWARE WIRING BLUEPRINT -->
       <div class="hero-visual">
         <div class="pcb-frame" id="pcbCard">
-          <span class="corner tl" aria-hidden="true">+</span>
-          <span class="corner tr" aria-hidden="true">+</span>
-          <span class="corner bl" aria-hidden="true">+</span>
-          <span class="corner br" aria-hidden="true">+</span>
 
           <div class="pcb-header mono">
-            <span>FIG 01 // OTTER TOPOLOGY</span>
-            <span id="hotspotStatus">INSPECT MODULE</span>
+            <span data-i18n>BOARD TOPOLOGY</span>
+            <span id="hotspotStatus" data-i18n>INSPECT MODULE</span>
           </div>
 
-          <svg viewBox="0 0 380 460" width="380" height="460" class="pcb-svg" role="img" aria-label="RubberOtter ATmega32U4 and HM-10 Wiring Diagram">
+          <svg viewBox="0 0 380 460" width="380" height="460" class="pcb-svg" role="img" aria-label="RubberOtter ATmega32U4 and HM-10 Wiring Diagram" data-i18n-aria-label>
             <rect x="64" y="28" width="252" height="404" rx="14" class="pcb-board" />
             <circle cx="86" cy="50" r="7" class="pcb-hole" />
             <circle cx="294" cy="50" r="7" class="pcb-hole" />
@@ -178,18 +190,18 @@
               <path d="M250 218 L290 218" />
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="HM-10 BLE Module" data-name="HM-10 / BT05 BLE" data-detail="BLE GATT Service 0xFFE0 / Char 0xFFE1 · TX -> Pin 0 (RX1) direct, 3.3V VCC">
+            <g class="hotspot" tabindex="0" role="button" aria-label="HM-10 BLE Module" data-name="HM-10 / BT05 BLE" data-detail="BLE GATT Service 0xFFE0 / Char 0xFFE1 · TX -> Pin 0 (RX1) direct, 3.3V VCC" data-i18n-aria-label>
               <rect x="122" y="38" width="136" height="52" rx="4" class="pcb-module" />
               <path d="M140 74 L140 50 L158 50 L158 68 L176 68 L176 50 L194 50 L194 68 L212 68 L212 50 L230 50 L230 74" class="antenna-trace" />
               <text x="190" y="102" text-anchor="middle" class="pcb-label">HM-10 // BLE 0xFFE0</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="5V to 3.3V Voltage Divider" data-name="1K / 2K DIVIDER" data-detail="Steps ATmega32U4 5V TX1 (Pin 1) down to 3.3V before HM-10 RX to prevent IC damage">
+            <g class="hotspot" tabindex="0" role="button" aria-label="5V to 3.3V Voltage Divider" data-name="1K / 2K DIVIDER" data-detail="Steps ATmega32U4 5V TX1 (Pin 1) down to 3.3V before HM-10 RX to prevent IC damage" data-i18n-aria-label>
               <rect x="194" y="112" width="42" height="32" rx="3" class="pcb-btn" />
               <text x="215" y="131" text-anchor="middle" class="pcb-label accent-text">1K/2K</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="ATmega32U4 Microcontroller" data-name="ATMEGA32U4 MCU" data-detail="Pro Micro / Leonardo 16MHz · Native USB HID + Caterina 1200 bps Bootloader (57600 baud)">
+            <g class="hotspot" tabindex="0" role="button" aria-label="ATmega32U4 Microcontroller" data-name="ATMEGA32U4 MCU" data-detail="Pro Micro / Leonardo 16MHz · Native USB HID + Caterina 1200 bps Bootloader (57600 baud)" data-i18n-aria-label>
               <rect x="124" y="156" width="132" height="122" rx="6" class="pcb-chip" />
               <rect x="134" y="166" width="112" height="102" rx="3" class="pcb-chip-inner" />
               <text x="190" y="212" text-anchor="middle" class="pcb-chip-title">ATmega32U4</text>
@@ -197,27 +209,27 @@
               <circle cx="144" cy="176" r="3" class="pin-one" />
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="Haptic Vibration Motor" data-name="HAPTIC MOTOR (PIN 2)" data-detail="Pin 2 GPIO -> 2N2222 NPN / MOSFET driver -> Coin vibration motor (vibrate &lt;ms&gt;)">
+            <g class="hotspot" tabindex="0" role="button" aria-label="Haptic Vibration Motor" data-name="HAPTIC MOTOR (PIN 2)" data-detail="Pin 2 GPIO -> 2N2222 NPN / MOSFET driver -> Coin vibration motor (vibrate &lt;ms&gt;)" data-i18n-aria-label>
               <rect x="116" y="308" width="54" height="34" rx="17" class="pcb-btn" />
               <circle cx="143" cy="325" r="8" class="pcb-btn-cap" />
-              <text x="143" y="356" text-anchor="middle" class="pcb-label">VIB PIN 2</text>
+              <text x="143" y="356" text-anchor="middle" class="pcb-label" data-i18n>VIB PIN 2</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="Safety Confirm and E-Stop Buttons" data-name="PIN 3 CONFIRM / PIN 4 ESTOP" data-detail="Rev 1.2 INPUT_PULLUP buttons: Pin 3 arms HID, Pin 4 latches sticky physical E-Stop">
+            <g class="hotspot" tabindex="0" role="button" aria-label="Safety Confirm and E-Stop Buttons" data-name="PIN 3 CONFIRM / PIN 4 ESTOP" data-detail="Rev 1.2 INPUT_PULLUP buttons: Pin 3 arms HID, Pin 4 latches sticky physical E-Stop" data-i18n-aria-label>
               <rect x="216" y="312" width="46" height="26" rx="3" class="pcb-btn" />
               <circle cx="230" cy="325" r="4" class="pin-one" />
               <circle cx="248" cy="325" r="4" class="pcb-btn-cap" />
               <text x="239" y="356" text-anchor="middle" class="pcb-label">PIN 3 / PIN 4</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="Micro USB HID Port" data-name="MICRO USB HID" data-detail="Emulated Keyboard, Mouse, and Consumer Control HID + Caterina 1200 bps Reset">
+            <g class="hotspot" tabindex="0" role="button" aria-label="Micro USB HID Port" data-name="MICRO USB HID" data-detail="Emulated Keyboard, Mouse, and Consumer Control HID + Caterina 1200 bps Reset" data-i18n-aria-label>
               <rect x="155" y="390" width="70" height="44" rx="6" class="pcb-usb" />
               <rect x="167" y="402" width="46" height="16" rx="8" class="pcb-usb-inner" />
-              <text x="190" y="380" text-anchor="middle" class="pcb-label accent-text">USB HID PORT</text>
+              <text x="190" y="380" text-anchor="middle" class="pcb-label accent-text" data-i18n>USB HID PORT</text>
             </g>
           </svg>
 
-          <div class="pcb-footer mono" id="hotspotDetail" aria-live="polite">
+          <div class="pcb-footer mono" id="hotspotDetail" aria-live="polite" data-i18n>
             Hover or focus a hardware block to inspect signal path.
           </div>
         </div>
@@ -227,53 +239,53 @@
     <!-- 01 // GUIDED SETUP WIZARD -->
     <section class="section container" id="wizard">
       <div class="section-head">
-        <span class="mono section-index">01 // GUIDED SETUP WIZARD</span>
-        <h2>Verify OS, browser, and board before flashing.</h2>
+        <span class="mono section-index" data-i18n>GUIDED SETUP WIZARD</span>
+        <h2 data-i18n>Verify OS, browser, and board before flashing.</h2>
       </div>
 
       <div class="wizard-grid">
         <article class="panel-card stack">
-          <span class="mono card-kicker">CHECK 01 // OPERATING SYSTEM</span>
-          <h3 id="wizOsStatus" class="mono">Detecting OS...</h3>
-          <p id="wizOsHint">Checking host USB CDC serial readiness.</p>
+          <span class="mono card-kicker" data-i18n>CHECK 01 // OPERATING SYSTEM</span>
+          <h3 id="wizOsStatus" class="mono" data-i18n>Detecting OS...</h3>
+          <p id="wizOsHint" data-i18n>Checking host USB CDC serial readiness.</p>
         </article>
 
         <article class="panel-card stack">
-          <span class="mono card-kicker">CHECK 02 // BROWSER APIS</span>
-          <h3 id="wizBrowserStatus" class="mono">Checking browser...</h3>
-          <p id="wizBrowserHint">Requires Web Serial API and SubtleCrypto SHA-256 in a secure context.</p>
+          <span class="mono card-kicker" data-i18n>CHECK 02 // BROWSER APIS</span>
+          <h3 id="wizBrowserStatus" class="mono" data-i18n>Checking browser...</h3>
+          <p id="wizBrowserHint" data-i18n>Requires Web Serial API and SubtleCrypto SHA-256 in a secure context.</p>
         </article>
 
         <article class="panel-card stack">
-          <span class="mono card-kicker">CHECK 03 // TARGET BOARD</span>
-          <label for="wizBoardSelect" class="mono field-label">SELECT HARDWARE TARGET</label>
+          <span class="mono card-kicker" data-i18n>CHECK 03 // TARGET BOARD</span>
+          <label for="wizBoardSelect" class="mono field-label" data-i18n>SELECT HARDWARE TARGET</label>
           <select id="wizBoardSelect" class="file-input mono">
             <option value="pro_micro">SparkFun Pro Micro 5V/16MHz (firmware-pro_micro_hid.hex)</option>
             <option value="leonardo">Arduino Leonardo (firmware-leonardo_hid.hex)</option>
-            <option value="esp32">Pro Micro + ESP32 Bridge (firmware-pro_micro_hid_esp32.hex)</option>
+            <option value="esp32" data-i18n>Pro Micro + ESP32 Bridge (firmware-pro_micro_hid_esp32.hex)</option>
           </select>
           <p id="wizBoardStatus" class="mono field-hint">PRO MICRO (ATmega32U4) · firmware-pro_micro_hid.hex</p>
         </article>
       </div>
 
       <div class="wizard-footer mono">
-        <span id="wizReadiness" data-ready="false" aria-live="polite">Evaluating pre-flight checks...</span>
-        <a href="#flasher" class="btn btn-primary">PROCEED TO WEB FLASHER</a>
+        <span id="wizReadiness" data-ready="false" aria-live="polite" data-i18n>Evaluating pre-flight checks...</span>
+        <a href="#flasher" class="btn btn-primary" data-i18n>PROCEED TO WEB FLASHER</a>
       </div>
     </section>
 
     <!-- 02 // LIVE WEB SERIAL FLASHER WORKBENCH & RELEASE HEALTH -->
     <section class="section container" id="flasher">
       <div class="section-head">
-        <span class="mono section-index">02 // WEB SERIAL FLASHER &amp; RELEASE HEALTH</span>
-        <h2>Caterina 1200 bps flashing workbench.</h2>
+        <span class="mono section-index" data-i18n>WEB SERIAL FLASHER &amp; RELEASE HEALTH</span>
+        <h2 data-i18n>Caterina 1200 bps flashing workbench.</h2>
       </div>
 
-      <div id="unsupportedBanner" class="browser-warn mono" role="alert" hidden>
+      <div id="unsupportedBanner" class="browser-warn mono" role="alert" hidden data-i18n>
         Web Serial API is unavailable in this browser. Use Chrome, Edge, or Opera on desktop over HTTPS or localhost.
       </div>
 
-      <div class="health-strip mono" id="releaseHealth" aria-label="Release Health Dashboard">
+      <div class="health-strip mono" id="releaseHealth" aria-label="Release Health Dashboard" data-i18n-aria-label>
         <div class="health-item">
           <span class="label">ATMEGA32U4 RAM</span>
           <span class="val" id="healthRam">73.3% (1877 / 2560 B)</span>
@@ -283,12 +295,12 @@
           <span class="val" id="healthFlash">67.1% (19228 / 28672 B)</span>
         </div>
         <div class="health-item">
-          <span class="label">SUPPLY CHAIN</span>
-          <span class="val" id="healthCosign">COSIGN BUNDLE PRESENT</span>
+          <span class="label" data-i18n>SUPPLY CHAIN</span>
+          <span class="val" id="healthCosign" data-i18n>COSIGN BUNDLE PRESENT</span>
         </div>
         <div class="health-item">
           <span class="label">SBOM</span>
-          <span class="val" id="healthSbom">SPDX SBOM ATTACHED</span>
+          <span class="val" id="healthSbom" data-i18n>SPDX SBOM ATTACHED</span>
         </div>
       </div>
 
@@ -296,49 +308,49 @@
         <div class="workbench-grid">
           <div class="panel-card stack">
             <div class="panel-head mono">
-              <span>FIRMWARE &amp; PORT CONTROL</span>
+              <span data-i18n>FIRMWARE &amp; PORT CONTROL</span>
               <span id="baudReadout" class="accent">57600 BAUD</span>
             </div>
 
             <div class="field">
-              <label for="firmwareFile" class="mono field-label">FIRMWARE IMAGE (.HEX / .BIN)</label>
+              <label for="firmwareFile" class="mono field-label" data-i18n>FIRMWARE IMAGE (.HEX / .BIN)</label>
               <input type="file" id="firmwareFile" accept=".hex,.bin" class="file-input mono" />
-              <span class="mono field-hint" id="fileHint">No firmware loaded. Select a .hex release image.</span>
+              <span class="mono field-hint" id="fileHint" data-i18n>No firmware loaded. Select a .hex release image.</span>
             </div>
 
             <div class="verify-panel mono" id="verifyPanel" data-state="idle" aria-live="polite">
               <div class="verify-row">
-                <span class="label">INTEGRITY</span>
-                <span class="val" id="verifyStatus">NO IMAGE LOADED</span>
+                <span class="label" data-i18n>INTEGRITY</span>
+                <span class="val" id="verifyStatus" data-i18n>NO IMAGE LOADED</span>
               </div>
               <div class="verify-row">
                 <span class="label">SHA-256</span>
                 <span class="val" id="verifySha256">—</span>
               </div>
               <div class="verify-row">
-                <span class="label">BOARD CHECK</span>
+                <span class="label" data-i18n>BOARD CHECK</span>
                 <span class="val" id="verifyBoard">—</span>
               </div>
               <div class="verify-row">
-                <span class="label">SIGNATURE</span>
-                <span class="val" id="verifySignature">Verify Cosign offline via scripts/verify_release.py --cosign</span>
+                <span class="label" data-i18n>SIGNATURE</span>
+                <span class="val" id="verifySignature" data-i18n>Verify Cosign offline via scripts/verify_release.py --cosign</span>
               </div>
             </div>
 
             <div class="workbench-actions">
-              <button type="button" id="connectBtn" class="btn btn-primary">Connect USB Serial</button>
-              <button type="button" id="disconnectBtn" class="btn btn-ghost" hidden>Disconnect</button>
-              <button type="button" id="bootloaderBtn" class="btn btn-ghost mono">1200 bps Caterina Reset</button>
-              <button type="button" id="fetchReleaseBtn" class="btn btn-ghost mono">Fetch Release .HEX</button>
-              <button type="button" id="flashBtn" class="btn btn-primary mono" disabled>Flash Firmware</button>
+              <button type="button" id="connectBtn" class="btn btn-primary" data-i18n>Connect USB Serial</button>
+              <button type="button" id="disconnectBtn" class="btn btn-ghost" hidden data-i18n>Disconnect</button>
+              <button type="button" id="bootloaderBtn" class="btn btn-ghost mono" data-i18n>1200 bps Caterina Reset</button>
+              <button type="button" id="fetchReleaseBtn" class="btn btn-ghost mono" data-i18n>Fetch Release .HEX</button>
+              <button type="button" id="flashBtn" class="btn btn-primary mono" disabled data-i18n>Flash Firmware</button>
             </div>
 
             <div class="progress-block">
               <div class="progress-meta mono">
-                <span id="statusLine">IDLE</span>
+                <span id="statusLine" data-i18n>IDLE</span>
                 <span id="progressPct">0%</span>
               </div>
-              <div class="progress-wrap" role="progressbar" aria-label="Firmware upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+              <div class="progress-wrap" role="progressbar" aria-label="Firmware upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack" data-i18n-aria-label>
                 <div class="progress-bar" id="progressBar"></div>
               </div>
             </div>
@@ -346,8 +358,8 @@
 
           <div class="panel-card serial-panel">
             <div class="term-bar mono">
-              <span>SERIAL CONSOLE // WEB SERIAL</span>
-              <button type="button" id="clearLogBtn" class="btn-inline mono">CLEAR LOG</button>
+              <span data-i18n>SERIAL CONSOLE // WEB SERIAL</span>
+              <button type="button" id="clearLogBtn" class="btn-inline mono" data-i18n>CLEAR LOG</button>
             </div>
             <pre id="logOutput" class="term-output mono" tabindex="0" aria-live="polite"></pre>
           </div>
@@ -356,30 +368,30 @@
 
       <ol class="steps-grid">
         <li class="step-card">
-          <div class="step-num mono">STEP 01</div>
-          <h3>Load &amp; Verify Image</h3>
+          <div class="step-num mono" data-i18n>STEP 01</div>
+          <h3 data-i18n>Load &amp; Verify Image</h3>
           <p>
-            Click <strong>Fetch Release .HEX</strong> for automatic SHA-256 verification, or load <code>firmware-pro_micro_hid.hex</code> / <code>firmware-leonardo_hid.hex</code> from GitHub Releases.
+            <span data-i18n>Click</span> <strong data-i18n>Fetch Release .HEX</strong> <span data-i18n>for automatic SHA-256 verification, or load</span> <code>firmware-pro_micro_hid.hex</code> / <code>firmware-leonardo_hid.hex</code> <span data-i18n>from GitHub Releases.</span>
           </p>
-          <div class="step-meta mono">FORMAT: INTEL HEX / 28 KB MAX</div>
+          <div class="step-meta mono" data-i18n>FORMAT: INTEL HEX / 28 KB MAX</div>
         </li>
 
         <li class="step-card">
-          <div class="step-num mono">STEP 02</div>
-          <h3>Trigger 1200 bps Reset</h3>
+          <div class="step-num mono" data-i18n>STEP 02</div>
+          <h3 data-i18n>Trigger 1200 bps Reset</h3>
           <p>
-            Click <strong>1200 bps Caterina Reset</strong> to pulse the port and open the 8-second ATmega32U4 bootloader window.
+            <span data-i18n>Click</span> <strong data-i18n>1200 bps Caterina Reset</strong> <span data-i18n>to pulse the port and open the 8-second ATmega32U4 bootloader window.</span>
           </p>
-          <div class="step-meta mono">WINDOW: 8 SECONDS // CATERINA</div>
+          <div class="step-meta mono" data-i18n>WINDOW: 8 SECONDS // CATERINA</div>
         </li>
 
         <li class="step-card">
-          <div class="step-num mono">STEP 03</div>
-          <h3>Connect &amp; Stream</h3>
+          <div class="step-num mono" data-i18n>STEP 03</div>
+          <h3 data-i18n>Connect &amp; Stream</h3>
           <p>
-            Click <strong>Connect USB Serial</strong>, pick the bootloader port at <code>57600</code> baud, and click <strong>Flash Firmware</strong>.
+            <span data-i18n>Click</span> <strong data-i18n>Connect USB Serial</strong><span data-i18n>, pick the bootloader port at</span> <code>57600</code> <span data-i18n>baud, and click</span> <strong data-i18n>Flash Firmware</strong>.
           </p>
-          <div class="step-meta mono">MODE: AVR109 0x0D ACK VERIFIED</div>
+          <div class="step-meta mono" data-i18n>MODE: AVR109 0x0D ACK VERIFIED</div>
         </li>
       </ol>
     </section>
@@ -387,30 +399,30 @@
     <!-- 03 // INTERACTIVE LEARNING LAB & PAYLOAD SIMULATOR -->
     <section class="section container" id="simulator">
       <div class="section-head">
-        <span class="mono section-index">03 // INTERACTIVE LEARNING LAB &amp; SIMULATOR</span>
-        <h2>Safe zero-HID walkthroughs &amp; wire frames.</h2>
+        <span class="mono section-index" data-i18n>INTERACTIVE LEARNING LAB &amp; SIMULATOR</span>
+        <h2 data-i18n>Safe zero-HID walkthroughs &amp; wire frames.</h2>
       </div>
 
       <div class="panel-card stack lab-card">
-        <div class="mono sim-label">SAFE ZERO-HID LEARNING LAB (SAFETY STATE MACHINE)</div>
-        <div class="tablist mono" id="labSteps" role="tablist" aria-label="Learning Lab Steps">
-          <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-lab-index="0">01 · Safe Boot</button>
-          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="1">02 · Confirm &amp; Arm</button>
-          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="2">03 · Framed Macro</button>
-          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="3">04 · Pin 4 E-Stop</button>
+        <div class="mono sim-label" data-i18n>SAFE ZERO-HID LEARNING LAB (SAFETY STATE MACHINE)</div>
+        <div class="tablist mono" id="labSteps" role="tablist" aria-label="Learning Lab Steps" data-i18n-aria-label>
+          <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-lab-index="0" data-i18n>01 · Safe Boot</button>
+          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="1" data-i18n>02 · Confirm &amp; Arm</button>
+          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="2" data-i18n>03 · Framed Macro</button>
+          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="3" data-i18n>04 · Pin 4 E-Stop</button>
         </div>
-        <p id="labDetail">ATmega32U4 boots in SAFETY_PASSIVE (SAFE_MODE_DEFAULT=1).</p>
+        <p id="labDetail" data-i18n>ATmega32U4 boots in SAFETY_PASSIVE (SAFE_MODE_DEFAULT=1).</p>
         <div class="lab-io mono">
-          <div><span class="label">WIRE PAYLOAD</span> <code id="labCmd">type "hello"</code></div>
-          <div><span class="label">MCU RESPONSE</span> <code id="labAck">TX ACK [0x02 0x01 0x01 0x00 0x04 0x03]</code></div>
+          <div><span class="label" data-i18n>WIRE PAYLOAD</span> <code id="labCmd">type "hello"</code></div>
+          <div><span class="label" data-i18n>MCU RESPONSE</span> <code id="labAck">TX ACK [0x02 0x01 0x01 0x00 0x04 0x03]</code></div>
         </div>
       </div>
 
       <div class="sim-container">
         <div class="sim-shell">
           <div class="sim-controls">
-            <div class="mono sim-label">SELECT PAYLOAD PRESET</div>
-            <div class="tablist mono" id="simPresets" role="tablist" aria-label="Simulator Presets">
+            <div class="mono sim-label" data-i18n>SELECT PAYLOAD PRESET</div>
+            <div class="tablist mono" id="simPresets" role="tablist" aria-label="Simulator Presets" data-i18n-aria-label>
               <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-preset="chain">CHAIN_DEPLOY.otter</button>
               <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-preset="haptic">HAPTIC_MACRO.otter</button>
               <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-preset="jiggler">JIGGLER_MOUSE.otter</button>
@@ -420,17 +432,17 @@
             <pre class="sim-code mono" id="simCode" tabindex="0"></pre>
 
             <button type="button" class="btn btn-primary mono" id="runSimBtn">
-              <span>EXECUTE SIMULATION</span>
+              <span data-i18n>EXECUTE SIMULATION</span>
             </button>
           </div>
 
           <div class="sim-terminal">
             <div class="term-bar mono">
-              <span>VIRTUAL HOST // ATMEGA32U4 HID</span>
-              <span id="simState" class="accent">IDLE</span>
+              <span data-i18n>VIRTUAL HOST // ATMEGA32U4 HID</span>
+              <span id="simState" class="accent" data-i18n>IDLE</span>
             </div>
             <div class="term-output mono" id="termOutput" aria-live="polite">
-              <div class="dim">// Waiting for BLE 0xFFE1 frame...</div>
+              <div class="dim" data-i18n>// Waiting for BLE 0xFFE1 frame...</div>
             </div>
           </div>
         </div>
@@ -440,37 +452,37 @@
     <!-- 04 // HARDWARE ARCHITECTURE & WIRING -->
     <section class="section container" id="hardware">
       <div class="section-head">
-        <span class="mono section-index">04 // HARDWARE &amp; WIRING</span>
-        <h2>Dual-chip HID with 3.3V BLE isolation &amp; Rev 1.2 safety.</h2>
+        <span class="mono section-index" data-i18n>HARDWARE &amp; WIRING</span>
+        <h2 data-i18n>Dual-chip HID with 3.3V BLE isolation &amp; Rev 1.2 safety.</h2>
       </div>
 
       <div class="specs-container">
         <div class="specs-grid">
           <article class="spec-card span-2">
-            <span class="mono card-kicker">PINOUT &amp; LOGIC LEVEL</span>
-            <h3>ATmega32U4 to HM-10 UART Bridge</h3>
+            <span class="mono card-kicker" data-i18n>PINOUT &amp; LOGIC LEVEL</span>
+            <h3 data-i18n>ATmega32U4 to HM-10 UART Bridge</h3>
             <p>
-              Connect HM-10 <code>TX</code> directly to Pro Micro <code>Pin 0 (RX1)</code>. Route 5V <code>Pin 1 (TX1)</code> through a <code>1kΩ / 2kΩ</code> resistor voltage divider before HM-10 <code>RX</code> to protect the 3.3V BLE receiver IC.
+              <span data-i18n>Connect HM-10</span> <code>TX</code> <span data-i18n>directly to Pro Micro</span> <code>Pin 0 (RX1)</code><span data-i18n>. Route 5V</span> <code>Pin 1 (TX1)</code> <span data-i18n>through a</span> <code>1kΩ / 2kΩ</code> <span data-i18n>resistor voltage divider before HM-10</span> <code>RX</code> <span data-i18n>to protect the 3.3V BLE receiver IC.</span>
             </p>
           </article>
 
           <article class="spec-card">
-            <span class="mono card-kicker">WIRE PROTOCOL</span>
-            <div class="big-stat mono">384<span class="unit">BYTES</span></div>
-            <p>Max framed payload per RubberOtter v1 <code>STX/ETX</code> XOR packet with 6-byte ACK replies.</p>
+            <span class="mono card-kicker" data-i18n>WIRE PROTOCOL</span>
+            <div class="big-stat mono">384<span class="unit" data-i18n>BYTES</span></div>
+            <p><span data-i18n>Max framed payload per RubberOtter v1</span> <code>STX/ETX</code> <span data-i18n>XOR packet with 6-byte ACK replies.</span></p>
           </article>
 
           <article class="spec-card">
-            <span class="mono card-kicker">HAPTIC &amp; SAFETY PINS</span>
-            <h3>Pin 2 Haptics · Pin 3/4 Safety</h3>
-            <p><code>Pin 2</code> drives a coin vibration motor via MOSFET; Rev 1.2 adds <code>Pin 3</code> Confirm and <code>Pin 4</code> sticky hardware E-Stop.</p>
+            <span class="mono card-kicker" data-i18n>HAPTIC &amp; SAFETY PINS</span>
+            <h3 data-i18n>Pin 2 Haptics · Pin 3/4 Safety</h3>
+            <p><code>Pin 2</code> <span data-i18n>drives a coin vibration motor via MOSFET; Rev 1.2 adds</span> <code>Pin 3</code> <span data-i18n>Confirm and</span> <code>Pin 4</code> <span data-i18n>sticky hardware E-Stop.</span></p>
           </article>
 
           <article class="spec-card span-2">
-            <span class="mono card-kicker">OPEN HARDWARE SOURCES</span>
-            <h3>KiCad 8, OpenSCAD &amp; Versioned BOM</h3>
+            <span class="mono card-kicker" data-i18n>OPEN HARDWARE SOURCES</span>
+            <h3 data-i18n>KiCad 8, OpenSCAD &amp; Versioned BOM</h3>
             <p>
-              Inspect editable <code>hardware/enclosure/rubberotter-enclosure.scad</code>, <code>hardware/kicad/rubberotter-rev1.kicad_sch</code>, and <code>hardware/bom-rev1.2.csv</code> in the <a href="./docs/hardware-revisions/" class="inline-link">Hardware Revisions &amp; QC Guide</a>.
+              <span data-i18n>Inspect editable</span> <code>hardware/enclosure/rubberotter-enclosure.scad</code>, <code>hardware/kicad/rubberotter-rev1.kicad_sch</code><span data-i18n>, and</span> <code>hardware/bom-rev1.2.csv</code> <span data-i18n>in the</span> <a href="./docs/hardware-revisions/" class="inline-link" data-i18n>Hardware Revisions &amp; QC Guide</a>.
             </p>
           </article>
         </div>
@@ -480,20 +492,20 @@
     <!-- 05 // BROWSER DIAGNOSTICS & READINESS -->
     <section class="section container" id="diagnostics">
       <div class="section-head">
-        <span class="mono section-index">05 // BROWSER DIAGNOSTICS</span>
-        <h2>Environment readiness &amp; privacy-safe diagnostics.</h2>
+        <span class="mono section-index" data-i18n>BROWSER DIAGNOSTICS</span>
+        <h2 data-i18n>Environment readiness &amp; privacy-safe diagnostics.</h2>
       </div>
 
       <div class="panel-card stack">
         <div class="diag-grid mono">
-          <div><span class="label">WEB SERIAL API</span><span class="val" id="diagSerial">Checking...</span></div>
-          <div><span class="label">WEB CRYPTO SHA-256</span><span class="val" id="diagCrypto">Checking...</span></div>
-          <div><span class="label">CONTEXT</span><span class="val" id="diagContext">Checking...</span></div>
-          <div><span class="label">RELEASE API</span><span class="val" id="diagRelease">Loading...</span></div>
-          <div><span class="label">LAST AVR109 ACK</span><span class="val" id="diagLatency">Not measured yet</span></div>
+          <div><span class="label">WEB SERIAL API</span><span class="val" id="diagSerial" data-i18n>Checking...</span></div>
+          <div><span class="label">WEB CRYPTO SHA-256</span><span class="val" id="diagCrypto" data-i18n>Checking...</span></div>
+          <div><span class="label" data-i18n>CONTEXT</span><span class="val" id="diagContext" data-i18n>Checking...</span></div>
+          <div><span class="label" data-i18n>RELEASE API</span><span class="val" id="diagRelease" data-i18n>Loading...</span></div>
+          <div><span class="label" data-i18n>LAST AVR109 ACK</span><span class="val" id="diagLatency" data-i18n>Not measured yet</span></div>
         </div>
         <div class="workbench-actions">
-          <button type="button" id="copyDiagBtn" class="btn btn-ghost mono">Copy Privacy-Safe Diagnostic Summary</button>
+          <button type="button" id="copyDiagBtn" class="btn btn-ghost mono" data-i18n>Copy Privacy-Safe Diagnostic Summary</button>
           <span id="copyDiagStatus" class="mono field-hint" aria-live="polite"></span>
         </div>
       </div>
@@ -502,19 +514,19 @@
     <!-- 06 // CLI, MCP, PYTHON SDK & ECOSYSTEM -->
     <section class="section container" id="ecosystem">
       <div class="section-head">
-        <span class="mono section-index">06 // CLI, MCP, PYTHON SDK &amp; ECOSYSTEM</span>
-        <h2>Control from terminal, Python, AI agents, or RubberDeck.</h2>
+        <span class="mono section-index" data-i18n>CLI, MCP, PYTHON SDK &amp; ECOSYSTEM</span>
+        <h2 data-i18n>Control from terminal, Python, AI agents, or RubberDeck.</h2>
       </div>
 
       <div class="code-shell">
         <div class="code-tabs-bar">
-          <div class="tablist mono" id="usageTabs" role="tablist" aria-label="Client Interface">
+          <div class="tablist mono" id="usageTabs" role="tablist" aria-label="Client Interface" data-i18n-aria-label>
             <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-usage="cli">CLI // rubberotter</button>
             <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-usage="mcp">MCP // rubberotter mcp</button>
             <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-usage="sdk">PYTHON SDK</button>
           </div>
           <span class="copy-wrap">
-            <button type="button" class="copy-btn mono" id="copyUsageBtn" command="--copy" commandfor="usageCode">COPY</button>
+            <button type="button" class="copy-btn mono" id="copyUsageBtn" command="--copy" commandfor="usageCode" data-i18n>COPY</button>
             <span class="copy-tip mono" role="status"></span>
           </span>
         </div>
@@ -522,7 +534,7 @@
         <pre class="sim-code mono usage-code" id="usageCode" tabindex="0"></pre>
 
         <div class="usage-meta mono" id="usageMeta">
-          Install via <code>brew install AtaCanYmc/tap/rubberotter</code> or <code>pip install rubberotter</code>. Supports BLE 0xFFE0 via Bleak and USB CDC via PySerial.
+          <span data-i18n>Install via</span> <code>brew install AtaCanYmc/tap/rubberotter</code> <span data-i18n>or</span> <code>pip install rubberotter</code><span data-i18n>. Supports BLE 0xFFE0 via Bleak and USB CDC via PySerial.</span>
         </div>
       </div>
     </section>
@@ -530,23 +542,23 @@
     <!-- 07 // SECURITY & RELEASES -->
     <section class="section container" id="security">
       <div class="section-head">
-        <span class="mono section-index">07 // SECURITY &amp; VERIFIED RELEASES</span>
-        <h2>Explicit hardware boundaries &amp; Cosign provenance.</h2>
+        <span class="mono section-index" data-i18n>SECURITY &amp; VERIFIED RELEASES</span>
+        <h2 data-i18n>Explicit hardware boundaries &amp; Cosign provenance.</h2>
       </div>
 
       <div class="specs-grid">
         <article class="spec-card">
-          <span class="mono card-kicker">HM-10 RF BOUNDARY</span>
-          <h3>Unencrypted BLE UART Warning</h3>
+          <span class="mono card-kicker" data-i18n>HM-10 RF BOUNDARY</span>
+          <h3 data-i18n>Unencrypted BLE UART Warning</h3>
           <p>
-            Stock HM-10 modules have no RF encryption. In untrusted RF environments, compile with <code>-D REQUIRE_PHYSICAL_CONFIRM=1</code> (Pin 3/4 Rev 1.2) or use <a href="https://github.com/AtaCanYmc/RubberOrca" target="_blank" rel="noopener noreferrer" class="inline-link">RubberOrca</a>.
+            <span data-i18n>Stock HM-10 modules have no RF encryption. In untrusted RF environments, compile with</span> <code>-D REQUIRE_PHYSICAL_CONFIRM=1</code> <span data-i18n>(Pin 3/4 Rev 1.2) or use</span> <a href="https://github.com/AtaCanYmc/RubberOrca" target="_blank" rel="noopener noreferrer" class="inline-link">RubberOrca</a>.
           </p>
         </article>
         <article class="spec-card">
-          <span class="mono card-kicker">OFFLINE VERIFICATION</span>
+          <span class="mono card-kicker" data-i18n>OFFLINE VERIFICATION</span>
           <h3>Sigstore Cosign &amp; SPDX SBOM</h3>
           <p>
-            Verify downloaded releases offline with <code>python3 scripts/verify_release.py --cosign</code> and inspect <a href="./docs/release-evidence/" class="inline-link">Release Evidence Baseline</a>.
+            <span data-i18n>Verify downloaded releases offline with</span> <code>python3 scripts/verify_release.py --cosign</code> <span data-i18n>and inspect</span> <a href="./docs/release-evidence/" class="inline-link" data-i18n>Release Evidence Baseline</a>.
           </p>
         </article>
       </div>
@@ -555,26 +567,26 @@
     <!-- 08 // COMMUNITY & CLICK-TO-LOAD WALKTHROUGH VIDEO -->
     <section class="section container" id="community">
       <div class="section-head">
-        <span class="mono section-index">08 // COMMUNITY &amp; LAUNCH WALKTHROUGH</span>
-        <h2>Documentation, discussions, and 30-second overview.</h2>
+        <span class="mono section-index" data-i18n>COMMUNITY &amp; LAUNCH WALKTHROUGH</span>
+        <h2 data-i18n>Documentation, discussions, and 30-second overview.</h2>
       </div>
 
       <div class="yt-facade" id="ytFacade">
         <button type="button" class="yt-facade-btn mono" id="ytFacadeBtn" data-video-id="ODv8zLot6Ss">
-          <span>PLAY LAUNCH WALKTHROUGH (YOUTUBE-NOCOOKIE)</span>
-          <span class="field-hint">Click to load embedded player — zero third-party requests until clicked.</span>
+          <span data-i18n>PLAY LAUNCH WALKTHROUGH (YOUTUBE-NOCOOKIE)</span>
+          <span class="field-hint" data-i18n>Click to load embedded player — zero third-party requests until clicked.</span>
         </button>
       </div>
     </section>
   </main>
 
   <footer class="footer container mono">
-    <div>RUBBEROTTER // ATMEGA32U4 HID HARDWARE PLATFORM</div>
+    <div data-i18n>RUBBEROTTER // ATMEGA32U4 HID HARDWARE PLATFORM</div>
     <div class="footer-links">
-      <a href="./docs/">DOCS PORTAL</a>
-      <a href="https://github.com/AtaCanYmc/RubberOtter" target="_blank" rel="noopener noreferrer">REPOSITORY</a>
-      <a href="https://github.com/AtaCanYmc/RubberOtter/releases" target="_blank" rel="noopener noreferrer">RELEASES</a>
-      <a href="https://github.com/AtaCanYmc/RubberOtter/discussions" target="_blank" rel="noopener noreferrer">DISCUSSIONS</a>
+      <a href="./docs/" data-i18n>DOCS PORTAL</a>
+      <a href="https://github.com/AtaCanYmc/RubberOtter" target="_blank" rel="noopener noreferrer" data-i18n>REPOSITORY</a>
+      <a href="https://github.com/AtaCanYmc/RubberOtter/releases" target="_blank" rel="noopener noreferrer" data-i18n>RELEASES</a>
+      <a href="https://github.com/AtaCanYmc/RubberOtter/discussions" target="_blank" rel="noopener noreferrer" data-i18n>DISCUSSIONS</a>
       <a href="https://pypi.org/project/rubberotter/" target="_blank" rel="noopener noreferrer">PYPI</a>
       <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer">RUBBERDECK</a>
       <a href="./llms.txt">LLMS.TXT</a>

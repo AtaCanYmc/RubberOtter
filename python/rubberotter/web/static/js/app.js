@@ -1,8 +1,11 @@
+import { getTextSource, initLanguage, setText, translate } from "./i18n.js";
+
 /**
  * Rubber Otter Web Dashboard Frontend Application Controller
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initLanguage();
   // Elements
   const portSelect = document.getElementById('portSelect');
   const scanBtn = document.getElementById('scanBtn');
@@ -35,10 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const logConsole = document.getElementById('logConsole');
   const clearLogBtn = document.getElementById('clearLogBtn');
-  const themeToggleBtn = document.getElementById('themeToggleBtn');
 
   let isConnected = false;
   let isJigglerActive = false;
+  const loadingLabels = new WeakMap();
 
   // Initialize
   initMacroSlots();
@@ -47,39 +50,25 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(checkStatus, 3000);
 
   // Helper for Button Loader States
-  function setButtonLoading(btn, isLoading, loadingText = '') {
+  function setButtonLoading(btn, isLoading, loadingText) {
     if (!btn) return;
+    btn.disabled = isLoading;
+    btn.toggleAttribute('data-loading', isLoading);
     if (isLoading) {
-      btn.disabled = true;
-      if (!btn.dataset.originalText) {
-        btn.dataset.originalText = btn.textContent;
-      }
-      const text = loadingText || btn.dataset.originalText;
-      btn.replaceChildren();
-      const spinner = document.createElement('span');
-      spinner.className = 'spinner';
-      btn.appendChild(spinner);
-      btn.appendChild(document.createTextNode(text));
+      loadingLabels.set(btn, getTextSource(btn));
+      setText(btn, loadingText);
     } else {
-      btn.disabled = false;
-      if (btn.dataset.originalText) {
-        btn.textContent = btn.dataset.originalText;
-      }
+      setText(btn, loadingLabels.get(btn));
+      loadingLabels.delete(btn);
     }
   }
 
-  // Theme Toggle
-  themeToggleBtn.addEventListener('click', () => {
-    document.body.classList.toggle('light-theme');
-    document.body.classList.toggle('dark-theme');
-  });
-
   // Logger
-  function log(msg, type = 'info') {
+  function log(msg, type = 'info', values) {
     const entry = document.createElement('div');
     entry.className = `log-entry log-${type}`;
-    const timestamp = new Date().toLocaleTimeString();
-    entry.textContent = `[${timestamp}] ${msg}`;
+    const timestamp = new Date().toLocaleTimeString(document.documentElement.lang);
+    entry.textContent = `[${timestamp}] ${translate(msg, values)}`;
     logConsole.appendChild(entry);
     logConsole.scrollTop = logConsole.scrollHeight;
   }
@@ -112,13 +101,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const serials = data.serial_ports || [];
       const bles = data.ble_devices || [];
 
-      usbCount.textContent = `USB: ${serials.length} found`;
-      bleCount.textContent = `BLE: ${bles.length} found`;
+      setText(usbCount, "USB: {count} found", { count: serials.length });
+      setText(bleCount, "BLE: {count} found", { count: bles.length });
 
       if (bles.length === 0 && serials.length === 0) {
         const opt = document.createElement('option');
         opt.value = '';
-        opt.textContent = 'No Rubber Otter devices found';
+        setText(opt, 'No Rubber Otter devices found');
         portSelect.appendChild(opt);
       } else {
         // Add BLE devices first
@@ -139,9 +128,9 @@ document.addEventListener('DOMContentLoaded', () => {
           portSelect.appendChild(opt);
         });
       }
-      log(`Scan complete. Found ${bles.length} BLE devices and ${serials.length} USB serial ports.`, 'success');
+      log(`Scan complete. Found {ble} BLE devices and {usb} USB serial ports.`, 'success', { ble: bles.length, usb: serials.length });
     } catch (err) {
-      log(`Scan error: ${err.message}`, 'error');
+      log(`Scan error: {detail}`, 'error', { detail: err.message });
     } finally {
       setButtonLoading(scanBtn, false);
     }
@@ -158,16 +147,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (isConnected) {
         connectionStatusBadge.className = 'status-badge status-connected';
-        statusText.textContent = `Connected (${data.target || 'Device'})`;
+        setText(statusText, data.target ? 'Connected ({target})' : 'Connected (Device)', { target: data.target });
         if (!connectBtn.disabled) {
-          connectBtn.textContent = 'Disconnect';
+          setText(connectBtn, 'Disconnect');
           connectBtn.className = 'btn btn-secondary';
         }
       } else {
         connectionStatusBadge.className = 'status-badge status-disconnected';
-        statusText.textContent = 'Disconnected';
+        setText(statusText, 'Disconnected');
         if (!connectBtn.disabled) {
-          connectBtn.textContent = 'Connect';
+          setText(connectBtn, 'Connect');
           connectBtn.className = 'btn btn-primary';
         }
       }
@@ -186,7 +175,7 @@ document.addEventListener('DOMContentLoaded', () => {
         await checkStatus();
       } finally {
         setButtonLoading(connectBtn, false);
-        connectBtn.textContent = 'Connect';
+        setText(connectBtn, 'Connect');
         connectBtn.className = 'btn btn-primary';
       }
     } else {
@@ -195,10 +184,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (selectedVal.startsWith('ble:')) {
         bodyData.ble_address = selectedVal.replace('ble:', '');
-        log(`Connecting to BLE device: ${bodyData.ble_address}...`, 'info');
+        log(`Connecting to BLE device: {address}...`, 'info', { address: bodyData.ble_address });
       } else if (selectedVal.startsWith('serial:')) {
         bodyData.port = selectedVal.replace('serial:', '');
-        log(`Connecting to Serial port: ${bodyData.port}...`, 'info');
+        log(`Connecting to Serial port: {port}...`, 'info', { port: bodyData.port });
       } else {
         log(`Connecting via BLE auto-detection...`, 'info');
       }
@@ -212,13 +201,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         const data = await res.json();
         if (data.success) {
-          log(`Connected to ${data.target} successfully!`, 'success');
+          log(`Connected to {target} successfully!`, 'success', { target: data.target });
           await checkStatus();
         } else {
-          log(`Connection failed: ${data.error}`, 'error');
+          log(`Connection failed: {detail}`, 'error', { detail: data.error });
         }
       } catch (err) {
-        log(`Connection error: ${err.message}`, 'error');
+        log(`Connection error: {detail}`, 'error', { detail: err.message });
       } finally {
         setButtonLoading(connectBtn, false);
       }
@@ -229,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
   async function sendCmd(cmdStr) {
     const modeFlags = getModeFlags();
     const modeInfo = modeFlags.raw ? ' [RAW]' : '';
-    log(`Executing${modeInfo}: '${cmdStr}'...`, 'info');
+    log(`Executing{mode}: '{command}'...`, 'info', { mode: modeInfo, command: cmdStr });
 
     try {
       const res = await fetch('/api/send', {
@@ -240,15 +229,15 @@ document.addEventListener('DOMContentLoaded', () => {
       const data = await res.json();
       if (data.success) {
         const note = data.note ? ` (${data.note})` : '';
-        log(`[ACK] ACK Received!${note} (Seq: ${data.seq}, Status: ${data.status || 1})`, 'success');
+        log(`[ACK] ACK Received!{note} (Seq: {seq}, Status: {status})`, 'success', { note, seq: data.seq, status: data.status || 1 });
         checkStatus();
         return true;
       } else {
-        log(`[ERROR] Command failed: ${data.error || 'No ACK'}`, 'error');
+        log(`[ERROR] Command failed: {detail}`, 'error', { detail: data.error || 'No ACK' });
         return false;
       }
     } catch (err) {
-      log(`[ERROR] Execution error: ${err.message}`, 'error');
+      log(`[ERROR] Execution error: {detail}`, 'error', { detail: err.message });
       return false;
     }
   }
@@ -316,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ok = await sendCmd('jiggler toggle');
     if (ok) {
       isJigglerActive = !isJigglerActive;
-      jigglerStatus.textContent = isJigglerActive ? 'ACTIVE' : 'OFF';
+      setText(jigglerStatus, isJigglerActive ? 'ACTIVE' : 'OFF');
       jigglerBtn.style.borderColor = isJigglerActive ? 'var(--accent-green)' : 'var(--border-color)';
     }
   });
@@ -342,7 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'click', button, ...getModeFlags() }),
         });
-        log(`Triggered Mouse Click: ${button}`, 'info');
+        log(`Triggered Mouse Click: {button}`, 'info', { button });
       } else if (action === 'wheel') {
         const wheel = parseInt(btn.getAttribute('data-val') || '1');
         fetch('/api/mouse', {
@@ -350,7 +339,7 @@ document.addEventListener('DOMContentLoaded', () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ action: 'wheel', wheel, ...getModeFlags() }),
         });
-        log(`Triggered Mouse Wheel: ${wheel}`, 'info');
+        log(`Triggered Mouse Wheel: {wheel}`, 'info', { wheel });
       }
     });
   });
@@ -393,6 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Macro Slots Setup
   function initMacroSlots() {
+    const editHint = 'Click Edit to configure...';
     const slots = ['m0', 'm1', 'm2', 'm3', 'm4', 'm5'];
     const presetMacros = {
       m0: 'vibrate 150 && type "Hello Otter\\n"',
@@ -403,7 +393,7 @@ document.addEventListener('DOMContentLoaded', () => {
     slots.forEach(slot => {
       const card = document.createElement('div');
       card.className = 'macro-slot-card';
-      const defaultBody = presetMacros[slot] || 'Click Edit to configure...';
+      const defaultBody = presetMacros[slot] || editHint;
       card.innerHTML = `
         <div class="macro-slot-title">Macro Slot ${slot}</div>
         <div class="macro-slot-body code-font" id="body_${slot}">${defaultBody}</div>
@@ -412,6 +402,10 @@ document.addEventListener('DOMContentLoaded', () => {
           <button class="btn btn-sm btn-secondary edit-macro-btn" data-slot="${slot}">Edit</button>
         </div>
       `;
+      setText(card.querySelector('.macro-slot-title'), 'Macro Slot {slot}', { slot });
+      setText(card.querySelector('.macro-slot-body'), defaultBody);
+      setText(card.querySelector('.run-macro-btn'), 'Run');
+      setText(card.querySelector('.edit-macro-btn'), 'Edit');
       macroSlotsGrid.appendChild(card);
     });
 
@@ -431,10 +425,14 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.addEventListener('click', () => {
         const slot = btn.getAttribute('data-slot');
         const bodyEl = document.getElementById(`body_${slot}`);
-        const currentBody = bodyEl.textContent.includes('Click Edit') ? '' : bodyEl.textContent;
-        const newCmd = prompt(`Enter command sequence for macro slot ${slot}:`, currentBody);
+        const currentBody = getTextSource(bodyEl) === editHint ? '' : bodyEl.textContent;
+        const newCmd = prompt(translate('Enter command sequence for macro slot {slot}:', { slot }), currentBody);
         if (newCmd !== null) {
-          bodyEl.textContent = newCmd || 'Empty';
+          if (newCmd) {
+            setText(bodyEl, '{body}', { body: newCmd });
+          } else {
+            setText(bodyEl, 'Empty');
+          }
           sendCmd(`macro save ${slot} "${newCmd}"`);
         }
       });

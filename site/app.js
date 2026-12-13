@@ -28,6 +28,10 @@ import {
   selectReleaseHexAsset,
 } from "./js/verification.js";
 
+import { initLanguage, setText } from "./js/i18n.js";
+
+initLanguage();
+
 const motionQuery =
   typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-reduced-motion: no-preference)")
@@ -77,7 +81,7 @@ function selectBoard(boardKey) {
     b.setAttribute("aria-pressed", String(active));
   });
   if (boardSpec) boardSpec.textContent = target.spec;
-  if (baudReadout) baudReadout.textContent = `${selectedBaud} BAUD`;
+  setText(baudReadout, "{baud} BAUD", { baud: selectedBaud });
   flasher.log("INFO", `Target board switched to ${selectedBoard.toUpperCase()} (${selectedBaud} baud Caterina).`);
   flasher.onBoardChanged(selectedBoard);
   wizard.syncBoard(selectedBoard);
@@ -103,11 +107,14 @@ async function loadLatestRelease() {
   }
   if (metaEl) {
     if (summary.offline && !summary.fromCache) {
-      metaEl.textContent = "Offline (local .hex ready)";
+      setText(metaEl, "Offline (local .hex ready)");
     } else if (summary.rateLimited && !summary.fromCache) {
-      metaEl.textContent = "GitHub rate-limited";
+      setText(metaEl, "GitHub rate-limited");
     } else {
-      metaEl.textContent = `${summary.tagName} (${summary.publishedAt})${summary.fromCache ? " · cached" : ""}`;
+      setText(metaEl, summary.fromCache ? "{tag} ({date}) · cached" : "{tag} ({date})", {
+        tag: summary.tagName,
+        date: summary.publishedAt,
+      });
     }
   }
   flasher.renderReleaseHealth(summary);
@@ -177,7 +184,7 @@ const usageMeta = document.getElementById("usageMeta");
 function renderUsage(key) {
   if (!USAGE_SNIPPETS[key]) return;
   if (usageCode) usageCode.textContent = USAGE_SNIPPETS[key].code;
-  if (usageMeta) usageMeta.textContent = USAGE_SNIPPETS[key].meta;
+  setText(usageMeta, USAGE_SNIPPETS[key].meta);
   if (usageTabsEl) {
     usageTabsEl.querySelectorAll('[role="tab"]').forEach((tab) => {
       tab.setAttribute("aria-selected", String(tab.dataset.usage === key));

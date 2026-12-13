@@ -2,6 +2,7 @@
  * Safe Zero-HID Interactive Learning Lab and RubberOtter v1 Wire Payload Simulator.
  */
 
+import { setText } from "./i18n.js";
 import { wireTablistKeyboard } from "./accessibility.js";
 
 export const LEARNING_LABS = [
@@ -116,9 +117,12 @@ export function initSimulator({ doc = document, motionQuery }) {
       if (simRunning) return;
       simRunning = true;
       runSimBtn.disabled = true;
-      if (simState) simState.textContent = "SIMULATING";
+      setText(simState, "SIMULATING");
       if (termOutput) {
-        termOutput.innerHTML = `<div class="dim">// Zero-HID VirtualRubberOtter preview (no OS keystrokes)...</div>`;
+        const start = doc.createElement("div");
+        start.className = "dim";
+        setText(start, "// Zero-HID VirtualRubberOtter preview (no OS keystrokes)...");
+        termOutput.replaceChildren(start);
       }
 
       for (const evt of SIM_PRESETS[activePreset].events) {
@@ -136,11 +140,11 @@ export function initSimulator({ doc = document, motionQuery }) {
       if (termOutput) {
         const done = doc.createElement("div");
         done.className = "dim";
-        done.textContent = "// Simulation completed safely (0 OS HID events).";
+        setText(done, "// Simulation completed safely (0 OS HID events).");
         termOutput.appendChild(done);
       }
 
-      if (simState) simState.textContent = "COMPLETE";
+      setText(simState, "COMPLETE");
       simRunning = false;
       runSimBtn.disabled = false;
     });
@@ -156,7 +160,7 @@ export function initSimulator({ doc = document, motionQuery }) {
 
   function renderLab(index) {
     const step = LEARNING_LABS[index] || LEARNING_LABS[0];
-    if (labDetailEl) labDetailEl.textContent = step.explanation;
+    setText(labDetailEl, step.explanation);
     if (labCmdEl) labCmdEl.textContent = step.command;
     if (labAckEl) labAckEl.textContent = step.ack;
     if (labStepsEl) {

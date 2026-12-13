@@ -3,6 +3,7 @@
  * Browser Diagnostics panel with privacy-safe summary export.
  */
 
+import { setText } from "./i18n.js";
 import { BOARD_TARGETS } from "./verification.js";
 
 export function detectOS(userAgent = "") {
@@ -72,20 +73,15 @@ export function initSetupWizard({ doc = document, capabilities, getSelectedBoard
   const readinessEl = doc.getElementById("wizReadiness");
   const wizBoardSelect = doc.getElementById("wizBoardSelect");
 
-  if (osEl) osEl.textContent = `${capabilities.os.name} (${capabilities.os.supported ? "READY" : "DESKTOP REQUIRED"})`;
-  if (osHintEl) osHintEl.textContent = capabilities.os.guidance;
+  setText(osEl, capabilities.os.supported ? "{os} (READY)" : "{os} (DESKTOP REQUIRED)", { os: capabilities.os.name });
+  setText(osHintEl, capabilities.os.guidance);
 
-  if (browserEl) {
-    browserEl.textContent =
-      capabilities.webSerial && capabilities.subtleCrypto
-        ? "WEB SERIAL + SHA-256 READY"
-        : "UNSUPPORTED BROWSER";
-  }
-  if (browserHintEl) {
-    browserHintEl.textContent = capabilities.webSerial
-      ? "Web Serial API and Web Crypto SubtleCrypto detected in secure context."
-      : "Open this page in desktop Chrome, Edge, or Opera over HTTPS or localhost.";
-  }
+  setText(browserEl, capabilities.webSerial && capabilities.subtleCrypto
+    ? "WEB SERIAL + SHA-256 READY"
+    : "UNSUPPORTED BROWSER");
+  setText(browserHintEl, capabilities.webSerial
+    ? "Web Serial API and Web Crypto SubtleCrypto detected in secure context."
+    : "Open this page in desktop Chrome, Edge, or Opera over HTTPS or localhost.");
 
   function syncBoard(boardKey) {
     const target = BOARD_TARGETS[boardKey] || BOARD_TARGETS.pro_micro;
@@ -94,9 +90,9 @@ export function initSetupWizard({ doc = document, capabilities, getSelectedBoard
       wizBoardSelect.value = boardKey;
     }
     if (readinessEl) {
-      readinessEl.textContent = capabilities.ready
-        ? `READY TO FLASH ${target.label}`
-        : "PRE-FLIGHT CHECKS INCOMPLETE — REVIEW STEPS ABOVE";
+      setText(readinessEl, capabilities.ready
+        ? "READY TO FLASH {board}"
+        : "PRE-FLIGHT CHECKS INCOMPLETE — REVIEW STEPS ABOVE", { board: target.label });
       readinessEl.setAttribute("data-ready", String(capabilities.ready));
     }
   }
@@ -120,22 +116,22 @@ export function initDiagnosticsPanel({ doc = document, nav = navigator, capabili
   const copyDiagBtn = doc.getElementById("copyDiagBtn");
   const copyDiagStatus = doc.getElementById("copyDiagStatus");
 
-  if (serialEl) serialEl.textContent = capabilities.webSerial ? "AVAILABLE" : "UNAVAILABLE";
-  if (cryptoEl) cryptoEl.textContent = capabilities.subtleCrypto ? "AVAILABLE (SHA-256)" : "UNAVAILABLE";
-  if (contextEl) contextEl.textContent = capabilities.secureContext ? "SECURE (HTTPS/LOCALHOST)" : "INSECURE";
+  setText(serialEl, capabilities.webSerial ? "AVAILABLE" : "UNAVAILABLE");
+  setText(cryptoEl, capabilities.subtleCrypto ? "AVAILABLE (SHA-256)" : "UNAVAILABLE");
+  setText(contextEl, capabilities.secureContext ? "SECURE (HTTPS/LOCALHOST)" : "INSECURE");
 
   function update({ releaseSummary, lastAckMs } = {}) {
     if (releaseEl && releaseSummary) {
       if (releaseSummary.offline && !releaseSummary.fromCache) {
-        releaseEl.textContent = `OFFLINE (${releaseSummary.reason || "network unavailable"})`;
+        setText(releaseEl, releaseSummary.reason ? "OFFLINE ({reason})" : "OFFLINE (network unavailable)", { reason: releaseSummary.reason });
       } else if (releaseSummary.rateLimited) {
-        releaseEl.textContent = `RATE-LIMITED (${releaseSummary.fromCache ? "using cache" : "retry later"})`;
+        setText(releaseEl, releaseSummary.fromCache ? "RATE-LIMITED (using cache)" : "RATE-LIMITED (retry later)");
       } else {
-        releaseEl.textContent = `${releaseSummary.tagName}${releaseSummary.fromCache ? " (cached)" : " (live)"}`;
+        setText(releaseEl, releaseSummary.fromCache ? "{tag} (cached)" : "{tag} (live)", { tag: releaseSummary.tagName });
       }
     }
     if (latencyEl && typeof lastAckMs === "number") {
-      latencyEl.textContent = `${lastAckMs} ms (first AVR109 page ACK)`;
+      setText(latencyEl, "{latency} ms (first AVR109 page ACK)", { latency: lastAckMs });
     }
   }
 
@@ -154,9 +150,9 @@ export function initDiagnosticsPanel({ doc = document, nav = navigator, capabili
       ].join("\n");
       try {
         await nav.clipboard.writeText(summary);
-        if (copyDiagStatus) copyDiagStatus.textContent = "Diagnostic summary copied.";
+        setText(copyDiagStatus, "Diagnostic summary copied.");
       } catch {
-        if (copyDiagStatus) copyDiagStatus.textContent = "Clipboard unavailable.";
+        setText(copyDiagStatus, "Clipboard unavailable.");
       }
     });
   }
