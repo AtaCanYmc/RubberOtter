@@ -1,5 +1,5 @@
 """
-Unit tests for RubberOtter Web Dashboard REST API endpoints.
+Unit tests for RubberOtter Web Dashboard REST API endpoints and security controls.
 """
 
 import json
@@ -10,73 +10,136 @@ from rubberotter.web.server import create_app
 
 
 class TestWebDashboardAPI(unittest.TestCase):
+    API_TOKEN = "test-secret-token"
 
     def setUp(self):
-        self.app = create_app()
+        self.app = create_app(api_token=self.API_TOKEN, require_confirmation=True)
         self.client = self.app.test_client()
+        self.auth_headers = {"Authorization": f"Bearer {self.API_TOKEN}"}
+        self.confirm_headers = {
+            "Authorization": f"Bearer {self.API_TOKEN}",
+            "X-Confirm-Action": "true",
+        }
 
     def test_index_page(self):
-        response = self.client.get('/')
+        response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b'OtterDeck', response.data)
+        self.assertIn(b"OtterDeck", response.data)
 
-    def test_api_status(self):
-        response = self.client.get('/api/status')
-        self.assertEqual(response.status_code, 200)
-        data = json.loads(response.data)
-        self.assertIn('connected', data)
+    def test_default_deny_without_auth(self):
+        res_no_token = self.client.get("/api/status")
+        self.assertEqual(res_no_token.status_code, 401)
+        self.assertEqual(json.loads(res_no_token.data)["error_code"], "ERR_UNAUTHORIZED")
+
+        res_bad_token = self.client.get("/api/status", headers={"Authorization": "Bearer wrong"})
+        self.assertEqual(res_bad_token.status_code, 401)
+        self.assertEqual(json.loads(res_bad_token.data)["error_code"], "ERR_UNAUTHORIZED")
+
+    def test_api_key_header_auth(self):
+        res = self.client.get("/api/status", headers={"X-API-Key": self.API_TOKEN})
+        self.assertEqual(res.status_code, 200)
+        data = json.loads(res.data)
+        self.assertIn("connected", data)
+
+    def test_confirmation_required_for_mutating_endpoints(self):
+        res = self.client.post("/api/type", json={"text": "Hello"}, headers=self.auth_headers)
+        self.assertEqual(res.status_code, 403)
+        self.assertEqual(json.loads(res.data)["error_code"], "ERR_CONFIRMATION_REQUIRED")
+
+    def test_validation_errors(self):
+        # Empty cmd
+        res = self.client.post("/api/send", json={"cmd": ""}, headers=self.confirm_headers)
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(json.loads(res.data)["error_code"], "ERR_VALIDATION")
+
+        # Out-of-range vibrate duration
+        res = self.client.post("/api/vibrate", json={"duration": 99999}, headers=self.confirm_headers)
+        self.assertEqual(res.status_code, 400)
+        self.assertEqual(json.loads(res.data)["error_code"], "ERR_VALIDATION")
+
+        # Invalid mouse move range
+        res = self.client.post(
+            "/api/mouse", json={"action": "move", "dx": 500, "dy": 0}, headers=self.confirm_headers
+        )
+        self.assertEqual(res.status_code, 400)
+
+        # Invalid macro slot
+        res = self.client.post("/api/macro/run", json={"slot": "m9"}, headers=self.confirm_headers)
+        self.assertEqual(res.status_code, 400)
+
+        # Invalid bool type
+        res = self.client.post("/api/vibrate", json={"duration": True}, headers=self.confirm_headers)
+        self.assertEqual(res.status_code, 400)
+
+    @patch("rubberotter.web.server.RubberOtter.connect")
+    def test_app_instance_state_isolation(self, mock_connect):
+        app2 = create_app(api_token="second-token")
+        client2 = app2.test_client()
+
+        res = self.client.post("/api/connect", json={"port": "/dev/ttyMock0"}, headers=self.auth_headers)
+        self.assertEqual(res.status_code, 200)
+
+        status1 = json.loads(self.client.get("/api/status", headers=self.auth_headers).data)
+        status2 = json.loads(client2.get("/api/status", headers={"Authorization": "Bearer second-token"}).data)
+        self.assertTrue(status1["connected"])
+        self.assertFalse(status2["connected"])
 
     def test_api_scan(self):
-        response = self.client.get('/api/scan?timeout=0.1')
+        response = self.client.get("/api/scan?timeout=0.1", headers=self.auth_headers)
         self.assertEqual(response.status_code, 200)
         data = json.loads(response.data)
-        self.assertIn('serial_ports', data)
-        self.assertIn('ble_devices', data)
+        self.assertIn("serial_ports", data)
+        self.assertIn("ble_devices", data)
 
-    @patch('rubberotter.web.server.RubberOtter.send')
-    @patch('rubberotter.web.server.RubberOtter.connect')
+    @patch("rubberotter.web.server.RubberOtter.send")
+    @patch("rubberotter.web.server.RubberOtter.connect")
     def test_api_endpoints_mocked(self, mock_connect, mock_send):
         mock_send.return_value = {"success": True, "seq": 1, "status": 1, "code": 0}
 
-        # Test /api/type
-        res = self.client.post('/api/type', json={"text": "Hello World"})
+        # Test /api/type (using JSON confirm flag)
+        res = self.client.post("/api/type", json={"text": "Hello World", "confirm": True}, headers=self.auth_headers)
         self.assertEqual(res.status_code, 200)
         self.assertTrue(json.loads(res.data).get("success"))
 
         # Test /api/press
-        res = self.client.post('/api/press', json={"key": "enter"})
+        res = self.client.post("/api/press", json={"key": "enter"}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)
 
         # Test /api/combo
-        res = self.client.post('/api/combo', json={"keys": ["press", "GUI", "space"]})
+        res = self.client.post("/api/combo", json={"keys": ["press", "GUI", "space"]}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)
 
         # Test /api/mouse
-        res = self.client.post('/api/mouse', json={"action": "click", "button": "left"})
+        res = self.client.post(
+            "/api/mouse", json={"action": "click", "button": "left"}, headers=self.confirm_headers
+        )
         self.assertEqual(res.status_code, 200)
 
         # Test /api/vibrate
-        res = self.client.post('/api/vibrate', json={"duration": 200})
+        res = self.client.post("/api/vibrate", json={"duration": 200}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)
 
         # Test /api/jiggler
-        res = self.client.post('/api/jiggler', json={"action": "toggle"})
+        res = self.client.post("/api/jiggler", json={"action": "toggle"}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)
 
         # Test /api/ble-name
-        res = self.client.post('/api/ble-name', json={"name": "Otter_Pro"})
+        res = self.client.post("/api/ble-name", json={"name": "Otter_Pro"}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)
 
         # Test /api/macro/run
-        res = self.client.post('/api/macro/run', json={"slot": "m0"})
+        res = self.client.post("/api/macro/run", json={"slot": "m0"}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)
 
-        # Test /api/macro/save
-        res = self.client.post('/api/macro/save', json={"slot": "m0", "body": "type 'hi'"})
+        # Test /api/macro/save sends firmware-compatible 'macro define'
+        res = self.client.post(
+            "/api/macro/save", json={"slot": "m0", "body": "type 'hi'"}, headers=self.confirm_headers
+        )
         self.assertEqual(res.status_code, 200)
+        mock_send.assert_called_with("macro define m0 {type 'hi'}", raw=None, no_ack=None)
 
         # Test /api/macro/list
-        res = self.client.get('/api/macro/list')
+        res = self.client.get("/api/macro/list", headers=self.auth_headers)
         self.assertEqual(res.status_code, 200)
 
 

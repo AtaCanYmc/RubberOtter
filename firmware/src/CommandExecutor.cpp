@@ -2,6 +2,7 @@
 #include "Hardware.h"
 #include "InputHelpers.h"
 #include "MacroStore.h"
+#include "Safety.h"
 #include "Utils.h"
 #ifdef USE_HID_PROJECT
 #include <HID-Project.h>
@@ -32,6 +33,51 @@ void execute_command(const char *payload, uint8_t seq) {
   if (iequals(s, "help") || iequals(s, "?")) {
     sendHelp();
     sendAck(seq, true, 0);
+    return;
+  }
+
+  // Diagnostic & safety control commands (allowed in any state)
+  if (iequals(s, "safety status")) {
+    if (Serial) {
+      Serial.print(F("SAFETY:"));
+      Serial.println(safety_state_name());
+    }
+    if (BLE_SERIAL && BLE_SERIAL != &Serial) {
+      BLE_SERIAL->print(F("SAFETY:"));
+      BLE_SERIAL->println(safety_state_name());
+    }
+    sendAck(seq, true, 0);
+    return;
+  }
+  if (iequals(s, "estop")) {
+    safety_trigger_estop();
+    safety_release_all_hid();
+    sendAck(seq, true, 0);
+    return;
+  }
+  if (iequals(s, "safety disarm")) {
+    safety_disarm();
+    safety_release_all_hid();
+    sendAck(seq, true, 0);
+    return;
+  }
+  if (iequals(s, "safety reset")) {
+    safety_clear_estop();
+    sendAck(seq, true, 0);
+    return;
+  }
+  if (iequals(s, "safety arm")) {
+    if (safety_arm()) {
+      sendAck(seq, true, 0);
+    } else {
+      sendAck(seq, false, 4);
+    }
+    return;
+  }
+
+  // Block all HID and hardware-mutating commands unless safety state is ARMED
+  if (!safety_is_armed()) {
+    sendAck(seq, false, 4);
     return;
   }
 

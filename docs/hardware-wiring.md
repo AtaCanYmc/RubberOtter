@@ -23,6 +23,8 @@ This document describes the circuit design and wiring pinout for building a Rubb
 | **HM-10 BLE** | `TX` | `Pin 0 (RX1)` | Direct connection (3.3V logic is read reliably by 5V ATmega32U4) |
 | **HM-10 BLE** | `RX` | `Pin 1 (TX1)` via Divider | **Must protect HM-10 RX pin** with $1\text{k}\Omega / 2\text{k}\Omega$ divider from 5V TX1 |
 | **Haptic Motor**| `SIG` | `Pin 2` | Active HIGH digital output (use 2N2222 NPN or MOSFET) |
+| **Confirm Button** | `NO -> GND` | `Pin 3` | Optional momentary push button (`INPUT_PULLUP`, active LOW) to arm HID output |
+| **E-Stop Button** | `NO -> GND` | `Pin 4` | Optional momentary emergency-stop button (`INPUT_PULLUP`, active LOW) to halt HID immediately |
 | **Status LED** | `Built-in` | `Pin 17 (RXLED) / Pin 30 (TXLED)` | Hardware activity indication |
 
 ---

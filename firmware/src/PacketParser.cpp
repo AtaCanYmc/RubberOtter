@@ -2,6 +2,7 @@
 #include "CommandExecutor.h"
 #include "Hardware.h"
 #include "Protocol.h"
+#include "Safety.h"
 #include "Utils.h"
 #include <string.h>
 #ifdef USE_HID_PROJECT
@@ -49,6 +50,9 @@ void initPacketParser() {
 
 // Fallback single-byte protocol handler (for direct byte commands 0x11 - 0x85)
 static void handleSingleByteCommand(uint8_t cmd) {
+  if (!safety_is_armed()) {
+    return;
+  }
   switch (cmd) {
 #ifdef USE_HID_PROJECT
   case 0x11:
@@ -239,7 +243,7 @@ void packetParser_poll() {
         state = WAIT_STX;
       } else {
         payloadBuf[payloadLen] = '\0';
-        execute_command((const char *)payloadBuf, seqNum);
+        execute_command(reinterpret_cast<const char *>(payloadBuf), seqNum);
         state = WAIT_ETX;
       }
       break;

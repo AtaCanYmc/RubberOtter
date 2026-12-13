@@ -1,6 +1,7 @@
 #include "MacroStore.h"
 #include <EEPROM.h>
 #include <stdint.h>
+#include <string.h>
 
 constexpr uint16_t EEPROM_MAGIC_ADDR = 0; // 2 bytes magic
 constexpr uint16_t EEPROM_SLOTS_ADDR = 2; // 1 byte: slot count
@@ -23,15 +24,14 @@ void macro_store_init() {
 }
 
 void macro_save(uint8_t slotIndex, const char *data) {
-  if (slotIndex >= MACRO_SLOTS)
+  if (slotIndex >= MACRO_SLOTS || !data)
     return;
   uint16_t addr = macro_slot_addr(slotIndex);
-  for (uint16_t i = 0; i < MACRO_SLOT_SIZE; ++i) {
-    uint8_t b = data[i] ? (uint8_t)data[i] : 0;
-    EEPROM.update(addr + i, b);
-    if (b == 0)
-      break;
+  size_t len = strnlen(data, MACRO_SLOT_SIZE - 1);
+  for (size_t i = 0; i < len; ++i) {
+    EEPROM.update(addr + i, static_cast<uint8_t>(data[i]));
   }
+  EEPROM.update(addr + len, 0);
 }
 
 void macro_read(uint8_t slotIndex, char *outBuf, size_t outLen) {

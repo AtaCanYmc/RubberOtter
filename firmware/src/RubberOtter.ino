@@ -3,12 +3,13 @@
   Main Arduino sketch for Rubber Otter firmware project.
 */
 
-#include <Arduino.h>
+#include "CommandExecutor.h"
 #include "Hardware.h"
+#include "InputHelpers.h"
 #include "MacroStore.h"
 #include "PacketParser.h"
-#include "CommandExecutor.h"
-#include "InputHelpers.h"
+#include "Safety.h"
+#include <Arduino.h>
 
 void setup() {
   Serial.begin(115200);
@@ -16,6 +17,7 @@ void setup() {
   macro_store_init();
   initPacketParser();
   initCommandExecutor();
+  safety_init();
 
   Serial.println(F("Rubber Otter ready"));
   if (BLE_SERIAL) BLE_SERIAL->println(F("Rubber Otter ready"));
@@ -23,6 +25,15 @@ void setup() {
 }
 
 void loop() {
+  static bool serialWasConnected = false;
+  bool serialConnected = static_cast<bool>(Serial);
+  if (serialWasConnected && !serialConnected) {
+    safety_reset_to_passive();
+    safety_release_all_hid();
+  }
+  serialWasConnected = serialConnected;
+
+  safety_poll();
   packetParser_poll();
   jiggler_poll();
   delay(1);

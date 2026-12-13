@@ -5,6 +5,7 @@ import json
 import unittest
 from unittest.mock import MagicMock
 
+from rubberotter.mcp.policy import ApprovalPolicy
 from rubberotter.mcp.server import RubberOtterMcpServer
 
 
@@ -12,7 +13,10 @@ class TestMcpServer(unittest.TestCase):
 
     def setUp(self):
         self.mock_client = MagicMock()
-        self.server = RubberOtterMcpServer(client=self.mock_client)
+        self.server = RubberOtterMcpServer(
+            client=self.mock_client,
+            policy=ApprovalPolicy(mode="allow_all"),
+        )
 
     def _run_async(self, coro):
         return asyncio.run(coro)

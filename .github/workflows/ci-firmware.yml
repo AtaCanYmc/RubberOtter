@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install PlatformIO
-        run: pip install -U platformio
+        run: pip install "platformio==6.1.19"
       - name: Run native unit tests
         run: platformio test -e native
 
@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [ "leonardo", "leonardo_hid", "pro_micro", "pro_micro_hid" ]
+        env: [ "leonardo", "leonardo_hid", "pro_micro", "pro_micro_hid", "pro_micro_hid_esp32", "pro_micro_hid_trq" ]
 
     steps:
       - name: Checkout repository
@@ -74,7 +74,7 @@ jobs:
       - name: Install PlatformIO
         run: |
           python -m pip install --upgrade pip
-          pip install -U platformio
+          pip install "platformio==6.1.19"
 
       - name: PlatformIO version
         run: platformio --version
@@ -87,12 +87,25 @@ jobs:
 
       - name: PlatformIO check (static analysis)
         run: |
-          platformio check -e ${{ matrix.env }} || true
+          platformio check -e ${{ matrix.env }} --skip-packages --fail-on-defect=high --fail-on-defect=medium
 
-      - name: Show firmware size
+      - name: Check firmware memory budget
         run: |
           echo "### Firmware Size (${{ matrix.env }})" >> "$GITHUB_STEP_SUMMARY"
-          platformio run -e ${{ matrix.env }} -t size | tee -a "$GITHUB_STEP_SUMMARY" || true
+          SIZE_OUT=$(platformio run -e ${{ matrix.env }} -t size)
+          echo "$SIZE_OUT" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -c '
+          import re, sys
+          text = sys.argv[1]
+          ram = re.search(r"RAM:\s+\[[^\]]*\]\s+([0-9.]+)%", text)
+          flash = re.search(r"Flash:\s+\[[^\]]*\]\s+([0-9.]+)%", text)
+          if not ram or not flash:
+              sys.exit("Could not parse RAM/Flash usage from PlatformIO size output")
+          ram_pct, flash_pct = float(ram.group(1)), float(flash.group(1))
+          print(f"Memory budget check: RAM={ram_pct:.1f}% (max 85.0%), Flash={flash_pct:.1f}% (max 95.0%)")
+          if ram_pct > 85.0 or flash_pct > 95.0:
+              sys.exit(f"Memory budget exceeded: RAM={ram_pct:.1f}%, Flash={flash_pct:.1f}%")
+          ' "$SIZE_OUT"
 
       - name: Upload compiled firmware artifact
         if: success()

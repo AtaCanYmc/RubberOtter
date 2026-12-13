@@ -10,10 +10,12 @@ import asyncio
 import json
 import logging
 import sys
+import time
 from typing import Any
 
 from rubberotter.ai.tools import RubberOtterToolRegistry
 from rubberotter.client import RubberOtter
+from rubberotter.mcp.policy import ESTOP_TOOL_NAME, ApprovalPolicy, AuditLogger
 
 logger = logging.getLogger("rubberotter.mcp")
 
@@ -25,8 +27,15 @@ PROTOCOL_VERSION = "2024-11-05"
 class RubberOtterMcpServer:
     """Standard Model Context Protocol (MCP) Server for Rubber Otter."""
 
-    def __init__(self, client: RubberOtter | None = None) -> None:
+    def __init__(
+        self,
+        client: RubberOtter | None = None,
+        policy: ApprovalPolicy | None = None,
+        audit_logger: AuditLogger | None = None,
+    ) -> None:
         self.registry = RubberOtterToolRegistry(client=client)
+        self.policy = policy if policy is not None else ApprovalPolicy()
+        self.audit_logger = audit_logger if audit_logger is not None else AuditLogger()
         self._prompts = self._init_prompts()
         self._resources = self._init_resources()
 
@@ -107,6 +116,13 @@ class RubberOtterMcpServer:
             # 4. Tools: List
             elif method == "tools/list":
                 tools = [tool.to_mcp_tool() for tool in self.registry.list_tools()]
+                tools.append(
+                    {
+                        "name": ESTOP_TOOL_NAME,
+                        "description": "Immediately engage emergency stop, blocking all HID tool calls and disarming connected hardware.",
+                        "inputSchema": {"type": "object", "properties": {}, "required": []},
+                    }
+                )
                 return self._success_response(msg_id, {"tools": tools})
 
             # 5. Tools: Call
@@ -117,8 +133,76 @@ class RubberOtterMcpServer:
                 if not tool_name:
                     return self._error_response(msg_id, -32602, "Missing tool name in tools/call")
 
+                if not isinstance(tool_args, dict):
+                    return self._error_response(msg_id, -32602, "Tool arguments must be an object", error_code="ERR_INVALID_PARAMS")
+
+                t0 = time.perf_counter()
+                tier = self.policy.tier_for(tool_name)
+
+                if tool_name == ESTOP_TOOL_NAME:
+                    self.policy.trigger_estop()
+                    hw_notified = False
+                    if self.registry._client is not None:
+                        try:
+                            self.registry._client.send("estop")
+                            hw_notified = True
+                        except Exception:
+                            pass
+                    dt_ms = (time.perf_counter() - t0) * 1000.0
+                    self.audit_logger.record(
+                        tool_name=tool_name,
+                        tier=tier,
+                        decision="estopped",
+                        tool_args=tool_args,
+                        duration_ms=dt_ms,
+                    )
+                    return self._success_response(
+                        msg_id,
+                        {
+                            "content": [
+                                {
+                                    "type": "text",
+                                    "text": json.dumps(
+                                        {"estopped": True, "hardware_notified": hw_notified},
+                                        indent=2,
+                                    ),
+                                }
+                            ],
+                            "isError": False,
+                        },
+                    )
+
+                decision = self.policy.check(tool_name, tool_args)
+                if not decision.allowed:
+                    dt_ms = (time.perf_counter() - t0) * 1000.0
+                    audit_decision = "estopped" if decision.error_code == "ERR_ESTOP_ACTIVE" else "denied"
+                    self.audit_logger.record(
+                        tool_name=tool_name,
+                        tier=tier,
+                        decision=audit_decision,
+                        tool_args=tool_args,
+                        duration_ms=dt_ms,
+                        error_code=decision.error_code,
+                    )
+                    return self._error_response(
+                        msg_id,
+                        -32001,
+                        decision.reason,
+                        error_code=decision.error_code,
+                        retryable=False,
+                    )
+
+                exec_args = {k: v for k, v in tool_args.items() if k != "approved"}
                 try:
-                    result = self.registry.execute(tool_name, tool_args)
+                    result = self.registry.execute(tool_name, exec_args)
+                    dt_ms = (time.perf_counter() - t0) * 1000.0
+                    self.audit_logger.record(
+                        tool_name=tool_name,
+                        tier=tier,
+                        decision="allowed",
+                        tool_args=tool_args,
+                        duration_ms=dt_ms,
+                    )
                     formatted_text = json.dumps(result, indent=2) if isinstance(result, (dict, list)) else str(result)
                     return self._success_response(msg_id, {
                         "content": [
@@ -130,6 +214,15 @@ class RubberOtterMcpServer:
                         "isError": False
                     })
                 except Exception as ex:
+                    dt_ms = (time.perf_counter() - t0) * 1000.0
+                    self.audit_logger.record(
+                        tool_name=tool_name,
+                        tier=tier,
+                        decision="error",
+                        tool_args=tool_args,
+                        duration_ms=dt_ms,
+                        error_code="ERR_TOOL_EXECUTION",
+                    )
                     return self._success_response(msg_id, {
                         "content": [
                             {

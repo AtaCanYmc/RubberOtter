@@ -2,6 +2,8 @@
 #include <stdint.h>
 #include <string.h>
 #include "../../src/Keymaps.h"
+#include "../../src/Safety.h"
+#include "../../src/Safety.cpp"
 
 static uint8_t calc_xor(const uint8_t* data, size_t len) {
     uint8_t x = 0;
@@ -60,10 +62,56 @@ void test_keymap_translation(void) {
     TEST_ASSERT_EQUAL_CHAR('-', translateKeymapChar('-', KEYMAP_LAYOUT_US));
 }
 
+void test_safety_default_passive_and_arm(void) {
+    safety_init_state(true);
+    TEST_ASSERT_EQUAL_UINT8(SAFETY_PASSIVE, safety_get_state());
+    TEST_ASSERT_FALSE(safety_is_armed());
+    TEST_ASSERT_FALSE(safety_is_estopped());
+    TEST_ASSERT_EQUAL_STRING("PASSIVE", safety_state_name());
+
+    TEST_ASSERT_TRUE(safety_arm());
+    TEST_ASSERT_TRUE(safety_is_armed());
+    TEST_ASSERT_EQUAL_STRING("ARMED", safety_state_name());
+}
+
+void test_safety_estop_blocks_rearm_until_cleared(void) {
+    safety_init_state(false);
+    TEST_ASSERT_TRUE(safety_is_armed());
+
+    safety_trigger_estop();
+    TEST_ASSERT_TRUE(safety_is_estopped());
+    TEST_ASSERT_FALSE(safety_is_armed());
+    TEST_ASSERT_EQUAL_STRING("ESTOPPED", safety_state_name());
+
+    // Cannot arm while E-STOP is latched
+    TEST_ASSERT_FALSE(safety_arm());
+    TEST_ASSERT_TRUE(safety_is_estopped());
+
+    // Clearing E-STOP returns to PASSIVE (still requires explicit arm)
+    safety_clear_estop();
+    TEST_ASSERT_EQUAL_UINT8(SAFETY_PASSIVE, safety_get_state());
+    TEST_ASSERT_FALSE(safety_is_armed());
+    TEST_ASSERT_TRUE(safety_arm());
+    TEST_ASSERT_TRUE(safety_is_armed());
+}
+
+void test_safety_disconnect_resets_to_passive(void) {
+    safety_init_state(true);
+    TEST_ASSERT_TRUE(safety_arm());
+    TEST_ASSERT_TRUE(safety_is_armed());
+
+    safety_reset_to_passive();
+    TEST_ASSERT_EQUAL_UINT8(SAFETY_PASSIVE, safety_get_state());
+    TEST_ASSERT_FALSE(safety_is_armed());
+}
+
 int main(void) {
     UNITY_BEGIN();
     RUN_TEST(test_packet_parser_xor_and_framing);
     RUN_TEST(test_command_executor_chaining);
     RUN_TEST(test_keymap_translation);
+    RUN_TEST(test_safety_default_passive_and_arm);
+    RUN_TEST(test_safety_estop_blocks_rearm_until_cleared);
+    RUN_TEST(test_safety_disconnect_resets_to_passive);
     return UNITY_END();
 }
