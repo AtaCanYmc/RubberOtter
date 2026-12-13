@@ -5,6 +5,7 @@ Provides subcommands for device scanning, payload transmission, macro management
 
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 import readline
@@ -12,7 +13,7 @@ import sys
 import time
 
 from .client import RubberOtter, RubberOtterConnectionError
-from .scanner import scan_serial_ports, scan_ble_devices
+from .scanner import scan_ble_devices, scan_serial_ports
 
 
 class Colors:
@@ -36,11 +37,11 @@ def handle_scan(args):
     """Handles device discovery scanning."""
     result = {"serial_ports": [], "ble_devices": []}
 
-    if args.json:
-        old_stdout = sys.stdout
-        sys.stdout = open(os.devnull, "w")
+    with contextlib.ExitStack() as stack:
+        if args.json:
+            devnull = stack.enter_context(open(os.devnull, "w"))
+            stack.enter_context(contextlib.redirect_stdout(devnull))
 
-    try:
         if args.mode in ["ble", "all"]:
             scan_time = getattr(args, "scan_timeout", 5.0)
             if not args.json:
@@ -70,11 +71,6 @@ def handle_scan(args):
                     print(f"   - Desc: {p['description']}")
                     print(f"   - HWID: {p['hwid']}")
                     print("-" * 50)
-
-    finally:
-        if args.json:
-            sys.stdout.close()
-            sys.stdout = old_stdout
 
     if args.json:
         print(json.dumps(result, indent=2))
@@ -302,7 +298,8 @@ def handle_mcp(args):
 
 
 def handle_doctor(args):
-    import platform, importlib.util, time
+    import importlib.util
+    import platform
     print(f"Python: {platform.python_version()}")
     for pkg in ("serial", "bleak"):
         print(f"Package {pkg}: {'ok' if importlib.util.find_spec(pkg) else 'missing'}")
@@ -314,10 +311,21 @@ def handle_doctor(args):
         print(f"Serial ports: error ({ex})")
     if getattr(args, "ping", False):
         t0 = time.perf_counter()
-        client = get_client(args)
+        client = RubberOtter(
+            port=args.port,
+            ble_address=args.ble_address,
+            use_ble=not bool(args.port),
+            ble_target=args.target,
+            baud=args.baud,
+            timeout=args.timeout,
+            retries=args.retries,
+            raw=args.raw,
+            no_ack=args.no_ack,
+        )
         client.connect()
         dt_ms = (time.perf_counter() - t0) * 1000.0
         print(f"Connect/ACK latency: {dt_ms:.1f} ms")
+        client.disconnect()
 
 
 def main():
