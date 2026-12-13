@@ -1,0 +1,25 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Review [ROADMAP.md](https://github.com/AtaCanYmc/RubberOtter/blob/main/ROADMAP.md) and its Non-Goals before proposing a feature.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area
+      options:
+        - Firmware / Protocol v1+
+        - Python SDK / CLI / Accessibility
+        - MCP / Security
+        - Hardware Rev 1.3 / CAD / KiCad
+        - Ecosystem (RubberOtter / RubberOrca / RubberDeck)
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal & Use Case
+      description: What problem does this solve, and why does it belong in RubberOtter?
+    validations:
+      required: true

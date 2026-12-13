@@ -1,0 +1,31 @@
+title: "[Q&A] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please check the [Troubleshooting & FAQ Wiki](https://github.com/AtaCanYmc/RubberOtter/wiki/Troubleshooting-FAQ) before posting.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - ATmega32U4 Firmware (PlatformIO)
+        - Web Serial Flasher (site/)
+        - Python SDK / CLI / Simulator
+        - MCP Server / Web API
+        - Hardware Wiring / Enclosure / KiCad
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question & Context
+      description: Describe what you are trying to do, your board/OS, and any error codes (e.g. ACK code 4).
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Diagnostics (`rubberotter doctor`)
+      description: Optional output from `rubberotter doctor` or `platformio test -e native`.
+      render: shell

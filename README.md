@@ -119,6 +119,8 @@ make test
 - [Agent Skills Catalog](skills/README.md)
 - [Engineering Roadmap](ROADMAP.md)
 - [Security Policy](SECURITY.md)
+- [GitHub Wiki](https://github.com/AtaCanYmc/RubberOtter/wiki)
+- [GitHub Discussions](https://github.com/AtaCanYmc/RubberOtter/discussions)
 
 ## License
 
