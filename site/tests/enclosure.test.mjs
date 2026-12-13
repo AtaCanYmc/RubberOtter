@@ -88,23 +88,38 @@ test("binary STL rejects nonfinite vertices and ignores degenerate faces", () =>
   assert.equal(model.vertices.length, 9);
 });
 
-test("projection clears stale frames and uses finite coordinates at extreme view settings", () => {
-  const model = parseEnclosureStl(makeStl(TRIANGLE));
-  const calls = [];
-  const context = {
-    canvas: { width: 320, height: 200 },
-    clearRect: (...coordinates) => calls.push(["clear", ...coordinates]),
-    beginPath: () => calls.push(["begin"]),
-    moveTo: (...coordinates) => calls.push(["move", ...coordinates]),
-    lineTo: (...coordinates) => calls.push(["line", ...coordinates]),
-    closePath: () => calls.push(["close"]),
-    stroke: () => calls.push(["stroke"]),
-    fill: () => calls.push(["fill"]),
+function renderContext(width, height) {
+  return {
+    canvas: { width, height },
+    clearRect() { this.pixels = null; },
+    createImageData(w, h) { return { width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }; },
+    putImageData(image) { this.pixels = image.data.slice(); },
   };
-  const options = { yaw: 180, pitch: 90, zoom: 220, palette: Array(16).fill("green") };
-  drawEnclosure(context, undefined, options);
-  assert.deepEqual(calls.splice(0), [["clear", 0, 0, 320, 200]]);
+}
+
+test("projection draws at extreme view settings and clears stale frames", () => {
+  const model = parseEnclosureStl(makeStl(TRIANGLE));
+  const context = renderContext(320, 200);
+  const options = { yaw: 180, pitch: 90, zoom: 220, palette: Array(16).fill([60, 160, 100]) };
   drawEnclosure(context, model, options);
-  assert.ok(calls.some(([action]) => action === "fill"));
-  assert.ok(calls.every(([, ...coordinates]) => coordinates.every(Number.isFinite)));
+  assert.ok(context.pixels.some((value, i) => i % 4 === 3 && value === 255));
+  drawEnclosure(context, undefined, options);
+  assert.equal(context.pixels, null);
+});
+
+test("near faces occlude distant faces regardless of triangle order", () => {
+  const far = [-0.4, 0, -0.4, 0.4, 0, -0.4, 0, 0, 0.4];
+  const near = far.map((coordinate, index) => index % 3 === 1 ? -0.4 : coordinate);
+  const normalFar = [0, -1, 0];
+  const normalNear = [0, -0.2, -0.98];
+  const options = { yaw: 0, pitch: 0, zoom: 100, palette: Array.from({ length: 16 }, (_, i) => [i, 0, 0]) };
+  const context = renderContext(40, 40);
+  const draw = (vertices, normals) => {
+    drawEnclosure(context, { vertices: Float32Array.from(vertices), normals: Float32Array.from(normals) }, options);
+    return context.pixels;
+  };
+  const expected = draw(near, normalNear);
+  assert.notDeepEqual(draw(far, normalFar), expected);
+  assert.deepEqual(draw([...far, ...near], [...normalFar, ...normalNear]), expected);
+  assert.deepEqual(draw([...near, ...far], [...normalNear, ...normalFar]), expected);
 });

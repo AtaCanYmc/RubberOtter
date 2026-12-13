@@ -8,10 +8,52 @@ const MODELS = {
   legacyBottom: new URL("../enclosure/ro-bottom.stl", import.meta.url),
 };
 
+function makePalette(dark, light) {
+  return Array.from({ length: 16 }, (_, index) =>
+    dark.map((channel, axis) => Math.round(channel + (light[axis] - channel) * index / 15)),
+  );
+}
+
 const PALETTES = {
-  light: Array.from({ length: 16 }, (_, i) => `hsl(151 25% ${24 + i * 3}%)`),
-  dark: Array.from({ length: 16 }, (_, i) => `hsl(151 30% ${32 + i * 3}%)`),
+  light: makePalette([27, 55, 51], [150, 192, 175]),
+  dark: makePalette([36, 66, 61], [184, 219, 204]),
 };
+const renderBuffers = new WeakMap();
+
+function rasterize(projected, index, color, image, depth) {
+  const [ax, ay, az, bx, by, bz, cx, cy, cz] = projected.subarray(index, index + 9);
+  const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  if (!area) return;
+  const { width, height, data } = image;
+  const left = Math.max(0, Math.ceil(Math.min(ax, bx, cx) - 0.5));
+  const right = Math.min(width - 1, Math.floor(Math.max(ax, bx, cx) - 0.5));
+  const top = Math.max(0, Math.ceil(Math.min(ay, by, cy) - 0.5));
+  const bottom = Math.min(height - 1, Math.floor(Math.max(ay, by, cy) - 0.5));
+  const weightAX = (by - cy) / area;
+  const weightBX = (cy - ay) / area;
+  const weightAY = (cx - bx) / area;
+  const weightBY = (ax - cx) / area;
+  const x0 = left + 0.5;
+
+  for (let y = top; y <= bottom; y += 1) {
+    const py = y + 0.5;
+    let wa = weightAX * (x0 - bx) + weightAY * (py - by);
+    let wb = weightBX * (x0 - cx) + weightBY * (py - cy);
+    for (let x = left; x <= right; x += 1, wa += weightAX, wb += weightBX) {
+      const wc = 1 - (wa + wb);
+      if (Math.min(wa, wb, wc) < -1e-6) continue;
+      const z = wa * az + wb * bz + wc * cz;
+      const pixel = y * width + x;
+      if (z >= depth[pixel]) continue;
+      depth[pixel] = z;
+      const offset = pixel * 4;
+      data[offset] = color[0];
+      data[offset + 1] = color[1];
+      data[offset + 2] = color[2];
+      data[offset + 3] = 255;
+    }
+  }
+}
 
 async function fetchModel(url) {
   const controller = new AbortController();
@@ -27,8 +69,19 @@ async function fetchModel(url) {
 
 export function drawEnclosure(context, model, { yaw, pitch, zoom, palette }) {
   const { width, height } = context.canvas;
-  context.clearRect(0, 0, width, height);
-  if (!model) return;
+  if (!model) {
+    context.clearRect(0, 0, width, height);
+    return;
+  }
+
+  let buffer = renderBuffers.get(context);
+  if (!buffer || buffer.image.width !== width || buffer.image.height !== height) {
+    buffer = { image: context.createImageData(width, height), depth: new Float32Array(width * height) };
+    renderBuffers.set(context, buffer);
+  }
+  const { image, depth } = buffer;
+  image.data.fill(0);
+  depth.fill(Infinity);
 
   const azimuth = yaw * Math.PI / 180;
   const elevation = pitch * Math.PI / 180;
@@ -37,9 +90,8 @@ export function drawEnclosure(context, model, { yaw, pitch, zoom, palette }) {
   const cp = Math.cos(elevation);
   const sp = Math.sin(elevation);
   const scale = Math.min(width, height) * zoom / 100;
-  const { vertices, normals, lidVertexStart } = model;
+  const { vertices, normals, lidVertexStart = 0 } = model;
   const projected = new Float32Array(vertices.length);
-  const faces = [];
 
   for (let i = 0; i < vertices.length; i += 3) {
     const x = vertices[i];
@@ -56,25 +108,13 @@ export function drawEnclosure(context, model, { yaw, pitch, zoom, palette }) {
     const depthNormal = cp * nAway - sp * normals[i + 2];
     if (depthNormal >= 0) continue;
 
-    const j = i * 3;
-    const depth = projected[j + 2] + projected[j + 5] + projected[j + 8];
     const light = (sp * nAway + cp * normals[i + 2]) * 0.65 - depthNormal * 0.75;
     const shade = Math.round(15 * Math.max(0, Math.min(1, light)));
-    faces.push({ j, depth, shade: j < lidVertexStart ? Math.max(0, shade - 2) : shade });
+    const index = i * 3;
+    const color = palette[index < lidVertexStart ? Math.max(0, shade - 2) : shade];
+    rasterize(projected, index, color, image, depth);
   }
-
-  faces.sort((left, right) => right.depth - left.depth);
-  for (const { j, shade } of faces) {
-    context.fillStyle = palette[shade];
-    context.strokeStyle = palette[shade];
-    context.beginPath();
-    context.moveTo(projected[j], projected[j + 1]);
-    context.lineTo(projected[j + 3], projected[j + 4]);
-    context.lineTo(projected[j + 6], projected[j + 7]);
-    context.closePath();
-    context.stroke();
-    context.fill();
-  }
+  context.putImageData(image, 0, 0);
 }
 
 export function initEnclosureViewer(root) {
