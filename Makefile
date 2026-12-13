@@ -98,24 +98,25 @@ build: venv
 	fi
 
 smoke-wheel: venv
-	$(VENV_PYTHON) -c ' \
-	import glob, os, shutil, subprocess, sys, tempfile, venv; \
-	py_dir = os.path.abspath("python"); \
-	dist_dir = os.path.join(py_dir, "dist"); \
-	shutil.rmtree(dist_dir, ignore_errors=True); \
-	subprocess.check_call([sys.executable, "-m", "build", "--wheel", "--no-isolation"], cwd=py_dir); \
-	wheel = glob.glob(os.path.join(dist_dir, "*.whl"))[0]; \
-	with tempfile.TemporaryDirectory() as tmp: \
-		venv.create(tmp, with_pip=True); \
-		py = os.path.join(tmp, "bin", "python"); \
-		cli = os.path.join(tmp, "bin", "rubberotter"); \
-		subprocess.check_call([py, "-m", "pip", "install", "-q", "--no-cache-dir", wheel], cwd=tmp); \
-		subprocess.check_call([py, "-c", "import rubberotter; from rubberotter import VirtualRubberOtter; VirtualRubberOtter()"], cwd=tmp); \
-		subprocess.check_call([cli, "doctor", "--simulate", "--ping"], cwd=tmp); \
-		subprocess.check_call([py, "-m", "pip", "install", "-q", "--no-cache-dir", f"{wheel}[web]"], cwd=tmp); \
-		subprocess.check_call([py, "-c", "from rubberotter.web import create_app; create_app(api_token=\"smoke\")"], cwd=tmp); \
-	shutil.rmtree(dist_dir, ignore_errors=True); \
-	print("Clean-environment wheel smoke test PASSED.")'
+	@printf '%s\n' \
+		'import glob, os, shutil, subprocess, sys, tempfile, venv' \
+		'py_dir = os.path.abspath("python")' \
+		'dist_dir = os.path.join(py_dir, "dist")' \
+		'shutil.rmtree(dist_dir, ignore_errors=True)' \
+		'subprocess.check_call([sys.executable, "-m", "build", "--wheel", "--no-isolation"], cwd=py_dir)' \
+		'wheel = glob.glob(os.path.join(dist_dir, "*.whl"))[0]' \
+		'with tempfile.TemporaryDirectory() as tmp:' \
+		'    venv.create(tmp, with_pip=True)' \
+		'    py = os.path.join(tmp, "bin", "python")' \
+		'    cli = os.path.join(tmp, "bin", "rubberotter")' \
+		'    subprocess.check_call([py, "-m", "pip", "install", "-q", "--no-cache-dir", wheel], cwd=tmp)' \
+		'    subprocess.check_call([py, "-c", "import rubberotter; from rubberotter import VirtualRubberOtter; VirtualRubberOtter()"], cwd=tmp)' \
+		'    subprocess.check_call([cli, "doctor", "--simulate", "--ping"], cwd=tmp)' \
+		'    subprocess.check_call([py, "-m", "pip", "install", "-q", "--no-cache-dir", f"{wheel}[web]"], cwd=tmp)' \
+		'    subprocess.check_call([py, "-c", "from rubberotter.web import create_app; create_app(api_token=\"smoke\")"], cwd=tmp)' \
+		'shutil.rmtree(dist_dir, ignore_errors=True)' \
+		'print("Clean-environment wheel smoke test PASSED.")' \
+	| $(VENV_PYTHON) -
 
 serve-site:
 	$(PYTHON) -m http.server 8080 --directory site
