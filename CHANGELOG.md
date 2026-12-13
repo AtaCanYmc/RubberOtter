@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.6.0...rubber-otter-v1.7.0) (2026-12-13)
+
+
+### Features
+
+* **docs:** add diagrams for hardware revisions, safety state machine, and accessibility workflow ([4a8a731](https://github.com/AtaCanYmc/RubberOtter/commit/4a8a7313bba5019986f72a3edc8e01eb21380c9e))
+* **docs:** update website URLs and enhance documentation structure for RubberOtter 2.0 ([07f641e](https://github.com/AtaCanYmc/RubberOtter/commit/07f641e26e58655b37a47f3ec003953bf77e16fb))
+* **safety:** implement physical confirmation policy and enhance safety commands ([352c9f9](https://github.com/AtaCanYmc/RubberOtter/commit/352c9f9e367a735a463d4a6d1a149fb400fc3df4))
+
+
+### Code Refactoring
+
+* **makefile:** streamline smoke-wheel command for improved readability ([927cb2c](https://github.com/AtaCanYmc/RubberOtter/commit/927cb2c1620e7865f123a1df8da29eb8b043fd75))
+
 ## [1.6.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.5.0...rubber-otter-v1.6.0) (2026-12-13)
 
 
