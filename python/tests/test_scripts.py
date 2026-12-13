@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib.util
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -92,6 +93,15 @@ class TestReleaseAndHilScripts(unittest.TestCase):
 
     def test_check_version_sync_passes(self):
         self.assertEqual(check_version_sync.check_version_sync(REPO_ROOT), [])
+
+    def test_release_docs_are_configured_for_automatic_version_updates(self):
+        config = json.loads((REPO_ROOT / "release-please-config.json").read_text(encoding="utf-8"))
+        extra_files = config["packages"]["."]["extra-files"]
+        generic_paths = {
+            entry["path"] for entry in extra_files if entry.get("type") == "generic"
+        }
+        self.assertIn("SECURITY.md", generic_paths)
+        self.assertIn("docs/ecosystem-compatibility.md", generic_paths)
 
     def test_generate_release_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
