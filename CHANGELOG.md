@@ -1,5 +1,29 @@
 # Changelog
 
+## [1.6.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.5.0...rubber-otter-v1.6.0) (2026-12-13)
+
+
+### Features
+
+* **accessibility:** introduce accessibility profiles and assistive automation workflows ([097ded9](https://github.com/AtaCanYmc/RubberOtter/commit/097ded9eaa2c9fe0f0b6c985dc8626d2c1a5e13e))
+* **ci:** implement hardware-in-the-loop (HIL) testing workflow and documentation ([55324a4](https://github.com/AtaCanYmc/RubberOtter/commit/55324a49079ba1f0782106402965bc7d7e5adb7e))
+* **simulator:** add VirtualRubberOtter for isolated testing and HIL support ([55324a4](https://github.com/AtaCanYmc/RubberOtter/commit/55324a49079ba1f0782106402965bc7d7e5adb7e))
+
+
+### Bug Fixes
+
+* **ci:** extend CI matrix to include Windows support ([55324a4](https://github.com/AtaCanYmc/RubberOtter/commit/55324a49079ba1f0782106402965bc7d7e5adb7e))
+* **cli:** force UTF-8 stdout/stderr encoding for Windows cp1252 consoles ([826fef1](https://github.com/AtaCanYmc/RubberOtter/commit/826fef1b065606e780657bfcdd89779ea1aaa8a3))
+* **docs:** update installation instructions for optional extras and simulator usage ([55324a4](https://github.com/AtaCanYmc/RubberOtter/commit/55324a49079ba1f0782106402965bc7d7e5adb7e))
+* **security:** remove clear-text sensitive data from server and audit logs ([ff329cc](https://github.com/AtaCanYmc/RubberOtter/commit/ff329cc53383ba058330356ad6157dc20a86f137))
+
+
+### Documentation
+
+* **community:** add GitHub Discussion templates and link Wiki & Discussions in README ([91bcd66](https://github.com/AtaCanYmc/RubberOtter/commit/91bcd66de2a52d3e5427016ff06509b2d6e4aad4))
+* **roadmap:** update milestones and focus areas for v1.5.0 and v1.5.1 ([6632f03](https://github.com/AtaCanYmc/RubberOtter/commit/6632f0372ccc755522e4916413baf8ef3d54e3e2))
+* update AGENTS.md and README.md for improved clarity and additional resources ([92c23a4](https://github.com/AtaCanYmc/RubberOtter/commit/92c23a4107825596067f32a3b1943cf030c92359))
+
 ## [1.5.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.4.0...rubber-otter-v1.5.0) (2026-12-13)
 
 

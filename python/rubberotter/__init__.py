@@ -18,7 +18,7 @@ from .protocol import PayloadTooLargeError, ProtocolError, build_frame, parse_ac
 from .scanner import scan_all, scan_ble_devices, scan_serial_ports
 from .simulator import VirtualRubberOtter
 
-__version__ = "1.5.0"  # x-release-please-version
+__version__ = "1.6.0"  # x-release-please-version
 __author__ = "Rubber Otter Developer"
 
 __all__ = [
