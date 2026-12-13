@@ -57,8 +57,9 @@ The web control PWA and Capacitor 8 mobile apps (Android/iOS) have moved to the 
 | [`site/`](site/) | Standalone Caterina 1200 bps Web Serial Flasher. | Static HTML, CSS, Web Serial API | https://atacanymc.github.io/RubberOtter/ |
 | [`python/`](python/) | Client SDK, CLI, and MCP server (`rubberotter`). | Python 3.10+, Bleak, PySerial | [python/README.md](python/README.md) |
 | [`docs/`](docs/) | Architecture, hardware wiring, BOM, protocol, and MCP specs. | Technical specifications | [docs/hardware-bom.md](docs/hardware-bom.md) |
-| [`hardware/`](hardware/enclosure/) | 3D-printable enclosure STL files (`otter-top.stl`, `ro-bottom.stl`). | PLA / PETG | [docs/hardware-bom.md](docs/hardware-bom.md) |
-| [`.github/`](.github/) | CI/CD workflows for firmware, flasher, and Python. | GitHub Actions, Release Please | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| [`hardware/`](hardware/) | 3D-printable STLs, editable OpenSCAD enclosure, KiCad schematic, and versioned BOM CSV. | OpenSCAD, KiCad 8, PLA / PETG | [docs/hardware-revisions.md](docs/hardware-revisions.md) |
+| [`skills/`](skills/) | Repository-local AI coding agent skills (`SKILL.md`). | Agent Skills | [skills/README.md](skills/README.md) |
+| [`.github/`](.github/) | CI/CD workflows for firmware, flasher, HIL, and Python. | GitHub Actions, Release Please | [CONTRIBUTING.md](CONTRIBUTING.md) |
 
 ## Quick Start
 
@@ -100,16 +101,24 @@ make test
 
 - BLE 5.0 GATT Service: `0000ffe0-0000-1000-8000-00805f9b34fb`, Characteristic: `0000ffe1-0000-1000-8000-00805f9b34fb`
 - Framed packet: `[STX: 0x02] [VER: 0x01] [SEQ: 1B] [LEN_HI: 1B] [LEN_LO: 1B] [PAYLOAD: <= 384 B] [XOR: 1B] [ETX: 0x03]`
-- 6-byte ACK: `[0x02, 0x01, SEQ, OK, CODE, 0x03]` (`1`: invalid version/command, `2`: payload overflow, `3`: XOR mismatch)
+- 6-byte ACK: `[0x02, 0x01, SEQ, OK, CODE, 0x03]` (`1`: invalid version/command, `2`: payload overflow, `3`: XOR mismatch, `4`: safety blocked)
 - Single-byte shortcuts: `0x11`..`0x85` and `&&` / `;` command chaining
 
 ## Documentation
 
 - [System Architecture](docs/architecture.md)
+- [Protocol Specification (v1)](docs/protocol-spec.md)
+- [Python SDK API Reference](docs/api-reference.md)
+- [MCP & AI Agent Tools](docs/MCP_AND_AI_TOOLS.md)
+- [Accessibility Profiles](docs/accessibility-profiles.md)
 - [Hardware Wiring & Schematics](docs/hardware-wiring.md)
 - [Hardware BOM & 3D Enclosure](docs/hardware-bom.md)
-- [Protocol Specification (v1)](docs/protocol-spec.md)
-- [MCP & AI Agent Tools](docs/MCP_AND_AI_TOOLS.md)
+- [Hardware Revisions & Production QC](docs/hardware-revisions.md)
+- [HIL Testing Guide](docs/hil-testing.md)
+- [Ecosystem Compatibility Matrix](docs/ecosystem-compatibility.md)
+- [Agent Skills Catalog](skills/README.md)
+- [Engineering Roadmap](ROADMAP.md)
+- [Security Policy](SECURITY.md)
 
 ## License
 
