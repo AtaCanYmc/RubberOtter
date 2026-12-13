@@ -474,5 +474,5 @@ def run_server(
     if host not in LOOPBACK_HOSTS:
         app.logger.warning("Binding Web API to non-loopback host '%s' exposes HID controls on the network.", host)
     print(f"\n[OtterDeck] Rubber Otter Web Dashboard running at: http://{host}:{port}/")
-    print(f"[OtterDeck] API Bearer Token: {app.config['RUBBEROTTER_API_TOKEN']}\n")
+    print("[OtterDeck] API authentication enabled (set RUBBEROTTER_API_TOKEN to supply a custom token).\n")
     app.run(host=host, port=port, debug=debug)

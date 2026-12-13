@@ -149,9 +149,15 @@ class AuditLogger:
         if error_code:
             entry["error_code"] = error_code
 
-        line = json.dumps(entry, separators=(",", ":"))
-        audit_logger_std.info("%s", line)
+        audit_logger_std.info(
+            "mcp_audit tool=%s tier=%s decision=%s duration_ms=%.2f",
+            tool_name,
+            tier,
+            decision,
+            round(duration_ms, 2),
+        )
         if self.log_path:
+            line = json.dumps(entry, separators=(",", ":"))
             with open(self.log_path, "a", encoding="utf-8") as fh:
                 fh.write(line + "\n")
         return entry
