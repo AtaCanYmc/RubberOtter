@@ -20,7 +20,7 @@ RubberOtter is part of a three-repository open-source hardware ecosystem sharing
 | `v1.4.x` | `v1` (Big-Endian, payload XOR) | Yes | No | `v1.x` | `>= 1.4.0` |
 | `v1.5.x` | `v1` (Big-Endian, payload XOR) | Yes | Yes (`PASSIVE`/`ARMED`/`ESTOPPED`) | `v1.x` (send `safety arm` or press Pin 3) | `>= 1.5.0` |
 | `v1.6.x` | `v1` (Big-Endian, payload XOR) | Yes | Yes (`REQUIRE_PHYSICAL_CONFIRM` + sticky Pin 4 E-Stop latch) | `v1.x` (`safety arm` when `SOFT_OR_PHYS`, or Pin 3 when `PHYS_ONLY`) | `>= 1.6.0` |
-| `v1.7.0` <!-- x-release-please-version --> | `v1` (Big-Endian, payload XOR) | Yes | Yes (`REQUIRE_PHYSICAL_CONFIRM` + sticky Pin 4 E-Stop latch) | `v1.x` (`safety arm` when `SOFT_OR_PHYS`, or Pin 3 when `PHYS_ONLY`) | Same as release |
+| `v1.8.0` <!-- x-release-please-version --> | `v1` (Big-Endian, payload XOR) | Yes | Yes (`REQUIRE_PHYSICAL_CONFIRM` + sticky Pin 4 E-Stop latch) | `v1.x` (`safety arm` when `SOFT_OR_PHYS`, or Pin 3 when `PHYS_ONLY`) | Same as release |
 
 ## Shared Security & Quality Contracts
 

@@ -1,4 +1,4 @@
-# RubberOtter Python SDK API Reference (`v1.7.0`) <!-- x-release-please-version -->
+# RubberOtter Python SDK API Reference (`v1.8.0`) <!-- x-release-please-version -->
 
 Auto-generated from Python source signatures via `scripts/generate_api_docs.py`.
 

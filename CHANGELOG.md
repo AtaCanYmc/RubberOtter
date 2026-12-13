@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.8.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.7.0...rubber-otter-v1.8.0) (2026-12-13)
+
+
+### Features
+
+* **ci:** update GitHub Pages deployment to handle multiple artifact attempts ([48f1ad6](https://github.com/AtaCanYmc/RubberOtter/commit/48f1ad6e555224e65e9ee0f47003556831a29829))
+* **enclosure:** add interactive 3D enclosure viewer with STL model support and translations ([a2777af](https://github.com/AtaCanYmc/RubberOtter/commit/a2777af4a55b724876a62a22ce3b454ce1e8c87e))
+* **enclosure:** add print-ready lid STL and update documentation for print preparation ([b570014](https://github.com/AtaCanYmc/RubberOtter/commit/b570014c6676b1ada91bf233d82ebf6cc9804b33))
+* **enclosure:** add Rev 1.2 enclosure models with enhanced features and updated documentation ([d990e8d](https://github.com/AtaCanYmc/RubberOtter/commit/d990e8da7392b396485110433ec6ecff87dee7cf))
+* **enclosure:** enhance rendering performance and add depth buffering for improved visual fidelity ([268dbe9](https://github.com/AtaCanYmc/RubberOtter/commit/268dbe91ad6e87669b9b14d0362ccf5989398323))
+* **hil:** add Pro Micro USB bench record and update testing documentation ([b603f17](https://github.com/AtaCanYmc/RubberOtter/commit/b603f17cd7164efbd5eb2f57a7d87f73e7635ba6))
+* **i18n:** implement language support and dynamic text updates across the application ([27cf5d5](https://github.com/AtaCanYmc/RubberOtter/commit/27cf5d5fca3f02b4446a632c86c2de4b6b6743eb))
+* **skills:** add skills section with links and translations in the documentation ([201441a](https://github.com/AtaCanYmc/RubberOtter/commit/201441a21d0d91450761f47b88df3ec8eff9cea3))
+
 ## [1.7.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.6.0...rubber-otter-v1.7.0) (2026-12-13)
 
 

@@ -2,13 +2,13 @@
 
 ## Supported Versions
 
-Security fixes apply to the current unified release (`v1.7.0`) across all components in this repository. The canonical version single source of truth is [`version.txt`](version.txt) (verified automatically by `make check-versions` / `scripts/check_version_sync.py`). <!-- x-release-please-version -->
+Security fixes apply to the current unified release (`v1.8.0`) across all components in this repository. The canonical version single source of truth is [`version.txt`](version.txt) (verified automatically by `make check-versions` / `scripts/check_version_sync.py`). <!-- x-release-please-version -->
 
 | Component | Path | Active Version | Supported |
 | :--- | :--- | :--- | :--- |
-| ATmega32U4 Firmware | `firmware/` | `1.7.0` <!-- x-release-please-version --> | Yes |
-| Web Serial Flasher Site | `site/` | `1.7.0` <!-- x-release-please-version --> | Yes |
-| Python SDK, CLI, and MCP | `python/` | `1.7.0` <!-- x-release-please-version --> | Yes |
+| ATmega32U4 Firmware | `firmware/` | `1.8.0` <!-- x-release-please-version --> | Yes |
+| Web Serial Flasher Site | `site/` | `1.8.0` <!-- x-release-please-version --> | Yes |
+| Python SDK, CLI, and MCP | `python/` | `1.8.0` <!-- x-release-please-version --> | Yes |
 | Legacy Releases | All | Earlier release lines | No |
 
 Security issues in the standalone control PWA or Capacitor mobile apps should be reported in [AtaCanYmc/RubberDeck](https://github.com/AtaCanYmc/RubberDeck).
