@@ -21,6 +21,8 @@ Editable sources: [rubberotter-enclosure.scad](../hardware/enclosure/rubberotter
 
 ## 3. Assembly & Production QC Sign-Off
 
+Before powering the assembly, use the [enclosure print-preparation checks](hardware-bom.md#print-preparation) to record printer profile, material, seam flatness, USB fit, and the free stroke and return of both buttons.
+
 1. **Continuity & Power Check:** Confirm no `VCC`–`GND` short; verify `5.0 V ± 5%` on `VCC` and `3.3 V ± 5%` on HM-10 `VCC`.
 2. **Firmware Flash:** Flash verified release `.hex` (`python3 scripts/verify_release.py --cosign`) via `site/` AVR109 flasher or `platformio run -e pro_micro_hid -t upload`.
 3. **Automated HIL Smoke Test:** Run `python3 scripts/hil_smoke.py --port <PORT> --json-report qc-report.json` and verify `"passed": true`.

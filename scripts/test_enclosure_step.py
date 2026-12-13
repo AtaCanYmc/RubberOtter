@@ -11,15 +11,21 @@ from export_enclosure_step import (
     box,
     build_parts,
     export_step,
+    lid_for_printing,
     parameters,
     read_step,
     verify_geometry,
     volume,
 )
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut
+from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
-from OCP.gp import gp_Pnt
-from OCP.TopAbs import TopAbs_IN, TopAbs_OUT
+from OCP.BRepGProp import BRepGProp
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeCylinder
+from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
+from OCP.GProp import GProp_GProps
+from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_OUT
+from OCP.TopExp import TopExp_Explorer
 
 
 class EnclosureStepTests(unittest.TestCase):
@@ -81,6 +87,76 @@ class EnclosureStepTests(unittest.TestCase):
                         expected,
                     )
 
+    def test_mating_faces_are_coincident_without_solid_interference(self):
+        base = read_step(CAD / "rev1.2-bottom.step")
+        lid = read_step(CAD / "rev1.2-top.step")
+        seam = bounds(base)[5]
+        translation = gp_Trsf()
+        translation.SetTranslation(gp_Vec(0, 0, seam))
+        installed_lid = BRepBuilderAPI_Transform(lid, translation, True).Shape()
+        self.assertAlmostEqual(volume(self.common(base, installed_lid)), 0.0, places=6)
+
+        base_ring = self.mating_face(base, seam)
+        lid_ring = self.mating_face(installed_lid, seam)
+        contact_area = self.area(self.common(base_ring, lid_ring))
+        self.assertAlmostEqual(contact_area, 323.493361, places=5)
+        self.assertAlmostEqual(contact_area, self.area(base_ring), places=6)
+        self.assertAlmostEqual(contact_area, self.area(lid_ring), places=6)
+
+    def test_clearance_envelopes_and_material_around_openings(self):
+        base = read_step(CAD / "rev1.2-bottom.step")
+        lid = read_step(CAD / "rev1.2-top.step")
+        usb = box(0, 8.75, 3.5, 2, 10.5, 6)
+        self.assertAlmostEqual(volume(self.common(base, usb)), 0.0, places=6)
+        roof = box(0, 8.75, 9.5, 2, 10.5, 0.2)
+        self.assertAlmostEqual(volume(self.common(base, roof)), volume(roof), places=6)
+
+        for x in (18, 34):
+            with self.subTest(button_x=x):
+                axis = gp_Ax2(gp_Pnt(x, 14, 6.3), gp_Dir(0, 0, 1))
+                bore = BRepPrimAPI_MakeCylinder(axis, 2.1, 2).Shape()
+                surround = BRepPrimAPI_MakeCylinder(axis, 3, 2).Shape()
+                self.assertAlmostEqual(volume(self.common(lid, bore)), 0.0, places=6)
+                self.assertAlmostEqual(
+                    volume(self.common(lid, surround)),
+                    volume(surround) - volume(bore),
+                    places=6,
+                )
+
+    def test_print_lid_rotation_is_rigid_and_leaves_bores_open_to_the_bed(self):
+        lid = read_step(CAD / "rev1.2-top.step")
+        oriented = lid_for_printing(lid)
+        for actual, expected in zip(bounds(oriented), bounds(lid), strict=True):
+            self.assertAlmostEqual(actual, expected, places=6)
+        self.assertAlmostEqual(volume(oriented), volume(lid), places=6)
+        for x in (18, 34):
+            axis = gp_Ax2(gp_Pnt(x, 14, 0), gp_Dir(0, 0, 1))
+            bore = BRepPrimAPI_MakeCylinder(axis, 2.1, 2).Shape()
+            self.assertAlmostEqual(volume(self.common(oriented, bore)), 0.0, places=6)
+
+    def mating_face(self, shape, z):
+        matches = []
+        faces = TopExp_Explorer(shape, TopAbs_FACE)
+        while faces.More():
+            face = faces.Current()
+            _, _, low, _, _, high = bounds(face)
+            if abs(low - z) < 1e-6 and abs(high - z) < 1e-6:
+                matches.append(face)
+            faces.Next()
+        self.assertEqual(len(matches), 1)
+        return matches[0]
+
+    def common(self, left, right):
+        intersection = BRepAlgoAPI_Common(left, right)
+        self.assertTrue(intersection.IsDone())
+        return intersection.Shape()
+
+    @staticmethod
+    def area(shape):
+        props = GProp_GProps()
+        BRepGProp.SurfaceProperties_s(shape, props)
+        return props.Mass()
+
     def test_premium_removes_material_only_outside_protected_mechanics(self):
         baseline = build_parts(parameters(self.source), premium=False)
         for part, height, details, seam_z in (
@@ -106,7 +182,9 @@ class EnclosureStepTests(unittest.TestCase):
                     ),  # The original split-plane perimeter
                 ]
                 if part == "bottom":
-                    protected.append(box(0, 8.5, 3.3, 2.6, 11, 6.4))  # USB opening and clearances
+                    protected.append(
+                        box(0, 8.5, 3.3, 2.6, 11, 6.4)
+                    )  # USB opening and clearances
                 for zone in protected:
                     self.assertAlmostEqual(
                         volume(BRepAlgoAPI_Common(removed, zone).Shape()), 0, places=6

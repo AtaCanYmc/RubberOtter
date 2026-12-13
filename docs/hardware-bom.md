@@ -24,7 +24,7 @@ The assembled Rev 1.2 envelope is 58 × 28 × 18 mm. The exterior uses a 0.9 mm 
 
 | Part | File | Print Settings |
 | :--- | :--- | :--- |
-| Rev 1.2 top shell | [STL](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-top.stl) · [STEP](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-top.step) | 58 × 28 × 8.3 mm. Includes the two button openings. |
+| Rev 1.2 top shell | [Print STL](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-top-print.stl) · [CAD-oriented STL](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-top.stl) · [STEP](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-top.step) | 58 × 28 × 8.3 mm. The print STL is rotated roof-down. |
 | Rev 1.2 bottom shell | [STL](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-bottom.stl) · [STEP](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-bottom.step) | 58 × 28 × 9.7 mm. Includes the USB opening. |
 | Editable parametric CAD | [rubberotter-enclosure.scad](https://atacanymc.com.tr/RubberOtter/enclosure/rubberotter-enclosure.scad) | Set `premium = false` to inspect the original exterior in OpenSCAD. |
 | Legacy top shell | [otter-top.stl](https://atacanymc.com.tr/RubberOtter/enclosure/otter-top.stl) | 51.1 × 26.8 × 9.2 mm mesh. |
@@ -33,6 +33,32 @@ The assembled Rev 1.2 envelope is 58 × 28 × 18 mm. The exterior uses a 0.9 mm 
 | Versioned BOM CSV | [bom-rev1.2.csv](../hardware/bom-rev1.2.csv) | Machine-readable Rev 1.2 BOM |
 
 See [docs/hardware-revisions.md](hardware-revisions.md) for revision history, ESD safety, and production QC checklists.
+
+### Print preparation
+
+Import `rev1.2-bottom.stl` with the floor on the bed and `rev1.2-top-print.stl` with the exterior roof on the bed. Keep both cavities facing up, use millimetres at 100% scale, and disable automatic orientation. The lid print STL is a rigid rotation of the same geometry. The source solids, internal envelope, and hardware interfaces are unchanged.
+
+| Setting | Bottom base | Top lid |
+| --- | --- | --- |
+| Material and nozzle | PLA for the first fit check, 0.4 mm nozzle | Same as base |
+| Layer height | 0.12 mm, 0.20 mm first layer | 0.16 mm, 0.20 mm first layer |
+| Walls and solid layers | 4 perimeters, 6 top and 6 bottom layers | 4 perimeters, 5 top and 5 bottom layers |
+| Infill | 20% gyroid | 20% gyroid |
+| Speeds | 40 mm/s outer walls, 25 mm/s bridges | 40 mm/s outer walls |
+| Supports | Normal supports under the USB roof, two interface layers, 0.12 mm top gap for the reference PLA. Allow supports on the part if needed. | Off with the roof-down print STL. |
+| Fit compensation | Start with 0 mm XY contour and hole offsets. Use 0.15 mm first-layer elephant-foot compensation as a starting point. | Same as base. Keep both button holes clear if a brim is needed. |
+
+Use your printer's material profile for extrusion and bed temperatures. For PETG, use the filament profile and repeat the USB bridge and fit check before committing to the full assembly. Check the layer preview whenever the support or material profile changes. Support separation and first-layer compensation vary with the machine and material. [Support controls](https://help.prusa3d.com/article/support-material_1698) · [Elephant-foot compensation](https://help.prusa3d.com/article/elephant-foot-compensation_114487)
+
+#### What the CAD and slicer checks found
+
+| Interface | Digital check | First-print acceptance |
+| --- | --- | --- |
+| Lid seam | The two flat mating rings give 323.49 mm² of coincident surface, with zero nominal gap and zero solid overlap. The model has no registration lip or latch. | Clean and cool both shells. Dry-fit the existing retention arrangement. Check the straight seam sections for rocking, burrs, or a visible gap. A 0.20 mm feeler entering a straight section under light seating calls for inspection. |
+| USB | The opening is **10.5 × 6.0 mm** through the 2.0 mm end wall. Its upper edge at Z = 9.50 mm leaves a **0.20 mm roof** below the Z = 9.70 mm mating plane. | Inspect the final bridge in the slicer. After support removal, gauge the narrowest printed opening and use the actual cable with the board seated. Check both axes for at least 0.20 mm clearance per side as a starting target, including any centre offset. The cable must seat fully without forcing or side-loading the receptacle. |
+| Buttons | Two **Ø4.20 mm** through-holes, spaced **16.0 mm** apart, through the 2.0 mm roof. | Measure each actuator stem or cap where it passes through the lid. Aim for 0.20 mm radial clearance after accounting for print error and alignment. A centred Ø3.80 mm actuator is the nominal upper limit for this target. With power disconnected, check free stroke and return at both buttons, then follow the hardware QC procedure. |
+
+Anycubic Slicer Next 1.4.1.1 generated toolpaths for both meshes using a Kobra 3 V2 0.4 mm PLA reference profile. The base preview emitted support interface at Z = 9.44 mm and the USB bridge on its final model layer at Z = 9.68 mm. The roof-down lid retained two independent button-hole contours in its first layer and generated no support toolpaths. These are slicer observations. Record measured clearances and fit on the first physical print before printing additional units.
 
 ### Rebuild or verify the CAD exports
 
@@ -47,4 +73,4 @@ python scripts/export_enclosure_step.py --check
 python scripts/test_enclosure_step.py
 ```
 
-The check reimports each STEP, compares the reconstructed solid, validates closed and consistently oriented STL meshes, and verifies that each website copy matches. The CAD tests compare the new solids to the original finish at the cavity, mating planes, and opening clearances. If the OpenSCAD module geometry changes beyond its literal dimensions, update the matching operations in the exporter.
+The check reimports each STEP, compares the reconstructed solid, validates closed and consistently oriented STL meshes, and verifies that each website copy matches. The CAD tests check the cavity, coincident mating faces, opening clearances, and rigid lid rotation. If the OpenSCAD module geometry changes beyond its literal dimensions, update the matching operations in the exporter.

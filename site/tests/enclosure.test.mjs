@@ -24,6 +24,7 @@ test("published downloads match the canonical assets and report documented bound
     ["otter-top.stl", ["51.1", "26.8", "9.2"]],
     ["ro-bottom.stl", ["45.8", "26.7", "7.8"]],
     ["rev1.2-top.stl", ["58.0", "28.0", "8.3"]],
+    ["rev1.2-top-print.stl", ["58.0", "28.0", "8.3"]],
     ["rev1.2-bottom.stl", ["58.0", "28.0", "9.7"]],
     ["rubberotter-enclosure.scad", null],
     ["rev1.2-top.step", null],
@@ -58,6 +59,25 @@ test("assembled view stacks the two centered shells at the unchanged split plane
   const lidFaces = z.slice(model.lidVertexStart / 3);
   assert.ok(Math.abs(Math.max(...baseFaces) - seam) < 1e-7);
   assert.ok(Math.abs(Math.min(...lidFaces) - seam) < 1e-7);
+});
+
+test("the lid print download puts the exterior roof on the bed", () => {
+  function bedArea(file) {
+    const bytes = readFileSync(new URL(`../enclosure/${file}`, import.meta.url));
+    const faces = bytes.readUInt32LE(80);
+    let area = 0;
+    for (let face = 0; face < faces; face += 1) {
+      const offset = 96 + face * 50;
+      const [ax, ay, az, bx, by, bz, cx, cy, cz] =
+        Array.from({ length: 9 }, (_, i) => bytes.readFloatLE(offset + i * 4));
+      if (Math.max(Math.abs(az), Math.abs(bz), Math.abs(cz)) < 1e-5) {
+        area += Math.abs((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2;
+      }
+    }
+    return area;
+  }
+  assert.ok(Math.abs(bedArea("rev1.2-top.stl") - 323.49) < 0.5);
+  assert.ok(bedArea("rev1.2-top-print.stl") > 1400);
 });
 
 test("binary STL rejects invalid sizes and face counts, even with a plausible header", () => {

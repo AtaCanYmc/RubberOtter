@@ -13,12 +13,13 @@ from tempfile import TemporaryDirectory
 from OCP.Bnd import Bnd_Box
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut
 from OCP.BRepBndLib import BRepBndLib
+from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
 from OCP.BRepCheck import BRepCheck_Analyzer
 from OCP.BRepFilletAPI import BRepFilletAPI_MakeChamfer, BRepFilletAPI_MakeFillet
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
-from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
+from OCP.gp import gp_Ax1, gp_Ax2, gp_Dir, gp_Pnt, gp_Trsf
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Reader, STEPControl_Writer
@@ -31,6 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CAD = ROOT / "hardware/enclosure"
 PUBLISHED = ROOT / "site/enclosure"
 SOURCE = CAD / "rubberotter-enclosure.scad"
+PRINT_LID = "rev1.2-top-print.stl"
 PARAMETER_NAMES = (
     "inner_length",
     "inner_width",
@@ -242,15 +244,25 @@ def verify_geometry(path: Path, expected: TopoDS_Shape) -> None:
             raise ValueError(f"STEP solid differs from the source design: {path}")
 
 
+def lid_for_printing(lid: TopoDS_Shape) -> TopoDS_Shape:
+    """Place the exterior roof on the bed using a rigid 180-degree rotation."""
+    x0, y0, z0, _, y1, z1 = bounds(lid)
+    axis = gp_Ax1(gp_Pnt(x0, (y0 + y1) / 2, (z0 + z1) / 2), gp_Dir(1, 0, 0))
+    transform = gp_Trsf()
+    transform.SetRotation(axis, math.pi)
+    return BRepBuilderAPI_Transform(lid, transform, True).Shape()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Verify the existing STEP files and website copies.",
+        help="Verify the existing STEP and STL files and website copies.",
     )
     check = parser.parse_args().check
     parts = build_parts(parameters(SOURCE.read_text()))
+    print_lid = lid_for_printing(parts["rev1.2-top.step"])
     if not check:
         with TemporaryDirectory() as directory:
             staged = Path(directory)
@@ -261,6 +273,8 @@ def main() -> None:
                 verify_geometry(step, shape)
                 export_stl(stl, shape)
                 verify_mesh(stl, shape)
+            export_stl(staged / PRINT_LID, print_lid)
+            verify_mesh(staged / PRINT_LID, print_lid)
             for asset in staged.iterdir():
                 data = asset.read_bytes()
                 (CAD / asset.name).write_bytes(data)
@@ -279,6 +293,11 @@ def main() -> None:
         print(
             f"Verified {filename} and {mesh.name}: CAD geometry and matching website copies."
         )
+    if check:
+        verify_mesh(CAD / PRINT_LID, print_lid)
+    if (CAD / PRINT_LID).read_bytes() != (PUBLISHED / PRINT_LID).read_bytes():
+        raise ValueError(f"Website file differs from the CAD export: {PRINT_LID}")
+    print(f"Verified {PRINT_LID}: lid rotated roof-down for printing.")
 
 
 def export_step(path: Path, shape: TopoDS_Shape) -> None:
