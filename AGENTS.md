@@ -6,12 +6,18 @@ RubberOtter is a monorepo for ATmega32U4 wireless HID firmware (`firmware/`), a 
 
 From repo root (`Makefile`):
 - `make install` — create `python/.venv` and install `./python[dev]` editable.
+- `make check-versions` — verify version single source of truth across metadata, `SECURITY.md`, and `docs/api-reference.md`.
 - `make lint` — run `ruff check .` (`python/pyproject.toml` `[tool.ruff]`) and `clang-format --dry-run --Werror firmware/src/*.cpp firmware/src/*.h`.
-- `make test` — all Python unit & edge-case tests (`python/tests`).
+- `make typecheck` — run strict `mypy rubberotter` static type checking.
+- `make coverage` — run all Python unit, edge-case, Hypothesis property-based, and public API contract tests with coverage floor.
+- `make test` — all Python unit, property, and contract tests (`python/tests`).
 - `make test-firmware` — PlatformIO host-side native Unity tests (`firmware/test/test_protocol/test_main.cpp`).
+- `make fuzz-firmware` — standalone ASan/UBSan fuzzer on `firmware/src/FrameDecoder.h` (`firmware/fuzz/fuzz_packet_parser.cpp`).
+- `make verify-reproducible` — verify byte-for-byte deterministic firmware builds (`scripts/verify_reproducible_firmware.py`).
 - `make test-hil` — HIL smoke suite in isolated `VirtualRubberOtter` simulator mode (`scripts/hil_smoke.py --simulate`).
-- `make test-site` — Node tests for `site/` Web Serial flasher (`node --test site/tests/flasher.test.mjs`).
-- `make test-all` — run `lint`, `test`, `test-firmware`, `test-hil`, and `test-site`.
+- `make test-site` — Node tests for `site/` ES modules and WCAG 2.2 AA accessibility (`node --test site/tests/*.test.mjs`).
+- `make build-docs` — build MkDocs Material documentation portal (`mkdocs build --strict`).
+- `make test-all` — run `check-versions`, `lint`, `typecheck`, `test`, `test-firmware`, `fuzz-firmware`, `test-hil`, and `test-site`.
 - `make smoke-wheel` — build wheel and verify core (no Flask) + `[web]` extra install in a clean venv.
 - `make docs-api` — regenerate versioned `docs/api-reference.md` (`scripts/generate_api_docs.py --check` verifies freshness).
 - `make build-firmware-all` / `make check-firmware` — build all 6 CI environments (`leonardo`, `leonardo_hid`, `pro_micro`, `pro_micro_hid`, `pro_micro_hid_esp32`, `pro_micro_hid_trq`) and run `cppcheck` (`0 HIGH`, `0 MEDIUM`).

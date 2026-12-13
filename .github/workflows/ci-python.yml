@@ -5,6 +5,7 @@ on:
     branches: [ main, master ]
     paths:
       - 'python/**'
+      - 'scripts/**'
       - '.github/workflows/ci-python.yml'
   pull_request:
     branches: [ main, master ]
@@ -19,20 +20,25 @@ concurrency:
 
 jobs:
   lint:
-    name: Lint (ruff)
+    name: Lint, Typecheck & Version Sync
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: python
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: '3.11'
-      - run: pip install ruff && ruff check .
+          python-version: '3.12'
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - name: Strict static typecheck (mypy)
+        run: mypy rubberotter
       - name: Verify version single source of truth
         working-directory: .
         run: python scripts/check_version_sync.py
+      - name: Dependency security audit (pip-audit)
+        run: pip-audit --desc
 
   test:
     name: Test (Python ${{ matrix.python-version }} on ${{ matrix.os }})
@@ -44,14 +50,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ ubuntu-latest, macos-latest, windows-latest ]
-        python-version: [ "3.10", "3.11", "3.12", "3.13" ]
+        python-version: [ "3.10", "3.11", "3.12", "3.13", "3.14" ]
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -60,9 +66,10 @@ jobs:
           python -m pip install --upgrade pip setuptools wheel build twine
           pip install -e ".[dev]"
 
-      - name: Run Unit & Integration Tests
+      - name: Run Unit, Property & Contract Tests with Coverage Gate
         run: |
-          python -m unittest discover -s tests -p "test_*.py"
+          coverage run -m unittest discover -s tests -p "test_*.py"
+          coverage report
 
       - name: Verify Package Build (sdist & wheel)
         run: |
@@ -86,7 +93,6 @@ jobs:
               cli = os.path.join(tmp, bin_dir, "rubberotter.exe" if os.name == "nt" else "rubberotter")
               otter_cli = os.path.join(tmp, bin_dir, "otter-cli.exe" if os.name == "nt" else "otter-cli")
 
-              # 1. Install core wheel WITHOUT Flask and verify SDK + CLI entrypoints
               subprocess.check_call([py, "-m", "pip", "install", "--no-cache-dir", wheel_path], cwd=tmp)
               subprocess.check_call([py, "-c", "import rubberotter; from rubberotter import VirtualRubberOtter; s = VirtualRubberOtter(); assert s.safety_state == \"PASSIVE\""], cwd=tmp)
               subprocess.check_call([cli, "--help"], cwd=tmp)
@@ -94,7 +100,6 @@ jobs:
               subprocess.check_call([cli, "mcp", "--list-tools"], cwd=tmp)
               subprocess.check_call([cli, "doctor"], cwd=tmp)
 
-              # 2. Install optional [web] extra and verify Flask app factory
               subprocess.check_call([py, "-m", "pip", "install", "--no-cache-dir", f"{wheel_path}[web]"], cwd=tmp)
               subprocess.check_call([py, "-c", "from rubberotter.web import create_app; app = create_app(api_token=\"smoke\"); assert app is not None"], cwd=tmp)
               print("Clean-environment wheel & CLI smoke test PASSED.")

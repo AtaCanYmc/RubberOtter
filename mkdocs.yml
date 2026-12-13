@@ -1,0 +1,50 @@
+site_name: RubberOtter Documentation
+site_url: https://atacanymc.com.tr/RubberOtter/docs/
+repo_url: https://github.com/AtaCanYmc/RubberOtter
+repo_name: AtaCanYmc/RubberOtter
+docs_dir: docs
+
+validation:
+  links:
+    not_found: info
+    unrecognized_links: info
+
+theme:
+  name: material
+  palette:
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+nav:
+  - Overview: index.md
+  - Architecture & Protocol:
+      - System Architecture: architecture.md
+      - Wire Protocol (v1): protocol-spec.md
+      - Ecosystem Compatibility: ecosystem-compatibility.md
+  - Python SDK & AI:
+      - SDK API Reference: api-reference.md
+      - MCP & AI Tools: MCP_AND_AI_TOOLS.md
+      - Accessibility Profiles: accessibility-profiles.md
+  - Hardware & Verification:
+      - Hardware Wiring & Schematics: hardware-wiring.md
+      - Hardware BOM & 3D Enclosure: hardware-bom.md
+      - Hardware Revisions & QC: hardware-revisions.md
+      - HIL Testing Guide: hil-testing.md
+      - Release Evidence Baseline: release-evidence.md

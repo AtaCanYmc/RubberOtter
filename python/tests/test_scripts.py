@@ -21,6 +21,7 @@ def _load_script(name: str, rel_path: str):
 verify_release = _load_script("verify_release", "scripts/verify_release.py")
 hil_smoke = _load_script("hil_smoke", "scripts/hil_smoke.py")
 check_version_sync = _load_script("check_version_sync", "scripts/check_version_sync.py")
+generate_release_manifest = _load_script("generate_release_manifest", "scripts/generate_release_manifest.py")
 
 
 class TestReleaseAndHilScripts(unittest.TestCase):
@@ -91,6 +92,36 @@ class TestReleaseAndHilScripts(unittest.TestCase):
 
     def test_check_version_sync_passes(self):
         self.assertEqual(check_version_sync.check_version_sync(REPO_ROOT), [])
+
+    def test_generate_release_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = Path(tmp)
+            (assets / "firmware-pro_micro_hid.hex").write_bytes(b":00000001FF\n")
+            (assets / "SHA256SUMS-firmware.txt").write_text("abc  firmware-pro_micro_hid.hex\n", encoding="utf-8")
+            (assets / "SHA256SUMS-firmware.txt.sigstore.json").write_text("{}", encoding="utf-8")
+            (assets / "rubberotter-sbom.spdx.json").write_text("{}", encoding="utf-8")
+            manifest = generate_release_manifest.build_release_manifest(
+                repo_root=REPO_ROOT, assets_dir=assets, tag_name="rubber-otter-v1.6.0"
+            )
+            self.assertEqual(manifest["schema_version"], 1)
+            self.assertEqual(manifest["supply_chain"]["firmware_hex_count"], 1)
+            self.assertTrue(manifest["supply_chain"]["has_cosign_bundle"])
+            self.assertTrue(manifest["supply_chain"]["has_spdx_sbom"])
+            self.assertEqual(len(manifest["artifacts"]), 4)
+
+    def test_github_actions_pinned_to_full_commit_sha(self):
+        import re
+
+        wf_dir = REPO_ROOT / ".github" / "workflows"
+        sha_re = re.compile(r"uses:\s+[^@\s]+@[0-9a-f]{40}\b")
+        for wf in sorted(wf_dir.glob("*.yml")):
+            for lineno, line in enumerate(wf.read_text(encoding="utf-8").splitlines(), start=1):
+                if "uses:" in line and not line.lstrip().startswith("#"):
+                    self.assertRegex(
+                        line,
+                        sha_re,
+                        f"Unpinned GitHub Action in {wf.name}:{lineno}: {line.strip()}",
+                    )
 
 
 if __name__ == "__main__":

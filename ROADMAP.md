@@ -91,21 +91,21 @@ Shared standards across the three repositories: documentation conventions, secur
 - [x] Audit and enforce firmware integrity & board-compatibility checks in `site/`
 
 ### P1 — Website
-- [ ] Reorganize `site/` landing page information architecture
-- [ ] Build Guided Setup Wizard (OS, browser Web Serial, and board checks)
-- [ ] Refactor `site/app.js` into modular ES Modules (no framework rewrite)
-- [ ] Add Firmware Verification Panel (SHA-256, Cosign status, target board)
-- [ ] Deploy versioned MkDocs Material documentation portal
-- [ ] Standardize custom domain SEO metadata (`atacanymc.com.tr/RubberOtter/`) and 1200×630 social card
-- [ ] Add Lighthouse CI and WCAG 2.2 AA accessibility audits
+- [x] Reorganize `site/` landing page information architecture
+- [x] Build Guided Setup Wizard (OS, browser Web Serial, and board checks)
+- [x] Refactor `site/app.js` into modular ES Modules (no framework rewrite)
+- [x] Add Firmware Verification Panel (SHA-256, Cosign status, target board)
+- [x] Deploy versioned MkDocs Material documentation portal
+- [x] Standardize custom domain SEO metadata (`atacanymc.com.tr/RubberOtter/`) and 1200×630 social card
+- [x] Add Lighthouse CI and WCAG 2.2 AA accessibility audits
 
 ### P1 — Repository
-- [ ] Add firmware `PacketParser` fuzz testing infrastructure
-- [ ] Add Python property-based tests for protocol and simulator state
-- [ ] Enforce strict Python static type checking in CI
-- [ ] Add test coverage reporting and regression quality gates
-- [ ] Verify reproducible firmware builds in CI
-- [ ] Generate automated release evidence manifest and harden GitHub Actions supply chain
+- [x] Add firmware `PacketParser` fuzz testing infrastructure
+- [x] Add Python property-based tests for protocol and simulator state
+- [x] Enforce strict Python static type checking in CI
+- [x] Add test coverage reporting and regression quality gates
+- [x] Verify reproducible firmware builds in CI
+- [x] Generate automated release evidence manifest and harden GitHub Actions supply chain
 
 ### P2 — Productization
 - [ ] Publish physical ATmega32U4 HIL test reports

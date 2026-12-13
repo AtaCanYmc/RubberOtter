@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#080c0d"/>
+      <stop offset="100%" stop-color="#0f1b1e"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect x="36" y="36" width="1128" height="558" rx="18" fill="#0d1517" stroke="#2dd4bf" stroke-opacity="0.32" stroke-width="2"/>
+  <text x="96" y="138" fill="#2dd4bf" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="600" letter-spacing="4">ATMEGA32U4 // HM-10 BLE // CATERINA 1200 BPS</text>
+  <text x="96" y="246" fill="#eef6f5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="78" font-weight="700">RubberOtter</text>
+  <text x="96" y="324" fill="#cde0de" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="32" font-weight="500">Wireless USB HID Platform, Verified Web Serial Flasher,</text>
+  <text x="96" y="370" fill="#cde0de" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="32" font-weight="500">Python SDK, CLI, and MCP Server.</text>
+  <rect x="96" y="438" width="246" height="52" rx="8" fill="#2dd4bf"/>
+  <text x="122" y="472" fill="#041311" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="700">SHA-256 VERIFIED</text>
+  <rect x="364" y="438" width="276" height="52" rx="8" fill="#161f22" stroke="#2dd4bf" stroke-opacity="0.45" stroke-width="2"/>
+  <text x="390" y="472" fill="#eef6f5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22" font-weight="600">OPEN HARDWARE v1.6</text>
+  <text x="96" y="548" fill="#93a7a6" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="22">https://atacanymc.com.tr/RubberOtter/</text>
+  <g transform="translate(860, 145)">
+    <rect x="0" y="0" width="240" height="240" rx="54" fill="#121d20" stroke="#2dd4bf" stroke-opacity="0.4" stroke-width="4"/>
+    <circle cx="94" cy="108" r="10" fill="url(#teal)"/>
+    <circle cx="146" cy="108" r="10" fill="url(#teal)"/>
+    <path d="M62 110 C62 64, 178 64, 178 110 C182 146, 174 180, 120 192 C66 180, 58 146, 62 110 Z" stroke="url(#teal)" stroke-width="10" fill="none"/>
+    <path d="M108 134 L132 134 L120 152 Z" fill="url(#teal)"/>
+  </g>
+</svg>

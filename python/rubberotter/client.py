@@ -39,9 +39,9 @@ class BLERubberOtter:
         self.timeout = timeout
         self.retries = retries
         self._seq = 1
-        self._client = None
+        self._client: Any = None
         self._buf = bytearray()
-        self._ack_received = None
+        self._ack_received: dict[str, Any] | None = None
 
     def connect(self):
         """Connects to target BLE device via Bleak synchronously."""
@@ -193,7 +193,7 @@ class SerialRubberOtter:
         self.timeout = timeout
         self.retries = retries
         self._seq = 1
-        self._serial = None
+        self._serial: Any = None
 
     @staticmethod
     def auto_detect_port() -> str | None:
@@ -251,7 +251,7 @@ class SerialRubberOtter:
                 chunk = self._serial.read(128)
                 if chunk:
                     buf.extend(chunk)
-                    ack = parse_ack(buf)
+                    ack = parse_ack(bytes(buf))
                     if ack:
                         ack["attempt"] = attempt
                         ack["port"] = self.port
@@ -299,6 +299,7 @@ class RubberOtter:
         else:
             self.use_ble = use_ble
 
+        self._transport: BLERubberOtter | SerialRubberOtter
         if self.use_ble:
             self._transport = BLERubberOtter(
                 ble_address=self.ble_address,

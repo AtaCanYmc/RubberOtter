@@ -1,5 +1,6 @@
-.PHONY: help venv install dev-python check-versions lint test test-firmware test-hil test-site test-all \
-        build-firmware build-firmware-all check-firmware build smoke-wheel docs-api serve-site clean
+.PHONY: help venv install dev-python check-versions lint typecheck coverage test test-firmware fuzz-firmware \
+        verify-reproducible test-hil test-site test-all build-firmware build-firmware-all check-firmware \
+        build smoke-wheel docs-api build-docs serve-site clean
 
 PYTHON ?= python3
 VENV ?= python/.venv
@@ -16,12 +17,17 @@ help:
 	@echo "  make dev-python         - Install Python package in editable mode with [dev] extras"
 	@echo "  make check-versions     - Verify version single source of truth across metadata & docs"
 	@echo "  make lint               - Run Ruff (Python) and clang-format (C++ firmware) checks"
-	@echo "  make test               - Run Python SDK/CLI/Web/MCP/Simulator unit tests"
+	@echo "  make typecheck          - Run strict mypy static type checking on Python SDK"
+	@echo "  make coverage           - Run Python tests with coverage gate"
+	@echo "  make test               - Run Python SDK/CLI/Web/MCP/Simulator/Property unit tests"
 	@echo "  make test-firmware      - Run PlatformIO host-side native Unity tests"
+	@echo "  make fuzz-firmware      - Run standalone ASan/UBSan fuzzer on FrameDecoder"
+	@echo "  make verify-reproducible- Verify byte-for-byte deterministic firmware build"
 	@echo "  make test-hil           - Run HIL smoke test suite in VirtualRubberOtter simulator mode"
-	@echo "  make test-site          - Run automated Node tests for site/ Web Serial flasher"
-	@echo "  make test-all           - Run lint, Python tests, firmware tests, HIL, and site tests"
+	@echo "  make test-site          - Run automated Node tests (flasher + WCAG 2.2 AA) for site/"
+	@echo "  make test-all           - Run version sync, lint, typecheck, tests, fuzzer, HIL, and site tests"
 	@echo "  make docs-api           - Regenerate versioned docs/api-reference.md"
+	@echo "  make build-docs         - Build MkDocs Material documentation portal (--strict)"
 	@echo "  make build-firmware     - Compile PlatformIO firmware (override with ENV=<env>)"
 	@echo "  make build-firmware-all - Compile all 6 CI firmware environments"
 	@echo "  make check-firmware     - Run PlatformIO cppcheck static analysis gate (ENV=$(ENV))"
@@ -59,22 +65,39 @@ lint:
 		echo "clang-format not found. Skipping C++ format check."; \
 	fi
 
+typecheck: venv
+	cd python && .venv/bin/mypy rubberotter
+
+coverage: venv
+	cd python && .venv/bin/coverage run -m unittest discover -s tests -p "test_*.py" && .venv/bin/coverage report
+
 test: venv
 	$(VENV_PYTHON) -m unittest discover -s python/tests -p "test_*.py"
 
 test-firmware:
 	cd firmware && platformio test -e native
 
+fuzz-firmware:
+	clang++ -std=c++17 -O1 -g -DFUZZ_STANDALONE -fsanitize=address,undefined firmware/fuzz/fuzz_packet_parser.cpp -o /tmp/fuzz_packet_parser
+	/tmp/fuzz_packet_parser
+	rm -f /tmp/fuzz_packet_parser
+
+verify-reproducible: venv
+	$(VENV_PYTHON) scripts/verify_reproducible_firmware.py --env $(ENV)
+
 test-hil: venv
 	$(VENV_PYTHON) scripts/hil_smoke.py --simulate
 
 test-site:
-	node --test site/tests/flasher.test.mjs
+	node --test site/tests/*.test.mjs
 
 docs-api: venv
 	$(VENV_PYTHON) scripts/generate_api_docs.py
 
-test-all: check-versions lint test test-firmware test-hil test-site
+build-docs: venv
+	NO_MKDOCS_2_WARNING=1 $(VENV)/bin/mkdocs build --strict -d build/docs-site
+
+test-all: check-versions lint typecheck test test-firmware fuzz-firmware test-hil test-site
 
 build-firmware:
 	cd firmware && platformio run -e $(ENV)

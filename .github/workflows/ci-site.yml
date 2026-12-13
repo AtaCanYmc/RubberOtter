@@ -5,11 +5,13 @@ on:
     branches: [ main, master ]
     paths:
       - 'site/**'
+      - '.lighthouserc.json'
       - '.github/workflows/ci-site.yml'
   pull_request:
     branches: [ main, master ]
     paths:
       - 'site/**'
+      - '.lighthouserc.json'
       - '.github/workflows/ci-site.yml'
   workflow_dispatch:
 
@@ -18,12 +20,23 @@ permissions:
 
 jobs:
   test-site:
-    name: Test Web Serial Flasher (Node)
+    name: Test Web Serial Flasher & WCAG 2.2 AA (Node)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
-      - name: Run site/ flasher tests
-        run: node --test site/tests/flasher.test.mjs
+      - name: Run site/ ES module and WCAG 2.2 AA tests
+        run: node --test site/tests/*.test.mjs
+
+  lighthouse:
+    name: Lighthouse CI Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Run Lighthouse CI against static site/
+        run: npx --yes @lhci/cli@0.15.x autorun

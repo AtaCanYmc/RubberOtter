@@ -5,6 +5,7 @@ on:
     branches: [ main, master ]
     paths:
       - 'firmware/**'
+      - 'scripts/verify_reproducible_firmware.py'
       - '.github/workflows/ci-firmware.yml'
   pull_request:
     branches: [ main, master ]
@@ -22,7 +23,7 @@ jobs:
     name: Lint C++ (clang-format)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - run: sudo apt-get update && sudo apt-get install -y clang-format
       - run: clang-format --dry-run --Werror firmware/src/*.cpp firmware/src/*.h
 
@@ -33,14 +34,37 @@ jobs:
       run:
         working-directory: firmware
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - name: Install PlatformIO
         run: pip install "platformio==6.1.19"
       - name: Run native unit tests
         run: platformio test -e native
+
+  fuzz-parser:
+    name: Fuzz FrameDecoder (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Compile and run standalone FrameDecoder fuzzer
+        run: |
+          clang++ -std=c++17 -O1 -g -DFUZZ_STANDALONE -fsanitize=address,undefined \
+            firmware/fuzz/fuzz_packet_parser.cpp -o /tmp/fuzz_packet_parser
+          /tmp/fuzz_packet_parser
+
+  reproducible-build:
+    name: Verify Reproducible Firmware Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: pip install "platformio==6.1.19"
+      - name: Verify deterministic pro_micro_hid build
+        run: python3 scripts/verify_reproducible_firmware.py --env pro_micro_hid
 
   build:
     name: Build Firmware (${{ matrix.env }})
@@ -55,15 +79,15 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Cache platformio and pip
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: |
             ~/.platformio
@@ -76,18 +100,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install "platformio==6.1.19"
 
-      - name: PlatformIO version
-        run: platformio --version
-
       - name: Build (env = ${{ matrix.env }})
-        run: |
-          set -e
-          echo "Building environment: ${{ matrix.env }}"
-          platformio run -e ${{ matrix.env }}
+        run: platformio run -e ${{ matrix.env }}
 
       - name: PlatformIO check (static analysis)
-        run: |
-          platformio check -e ${{ matrix.env }} --pattern="src/**" --fail-on-defect=high --fail-on-defect=medium
+        run: platformio check -e ${{ matrix.env }} --pattern="src/**" --fail-on-defect=high --fail-on-defect=medium
 
       - name: Check firmware memory budget
         run: |
@@ -109,7 +126,7 @@ jobs:
 
       - name: Upload compiled firmware artifact
         if: success()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: firmware-${{ matrix.env }}
           path: firmware/.pio/build/${{ matrix.env }}/firmware.hex

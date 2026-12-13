@@ -10,11 +10,14 @@ import json
 import os
 import sys
 import time
+from typing import Any
 
+readline: Any = None
 try:
-    import readline
+    import readline as _readline
+    readline = _readline
 except ImportError:
-    readline = None
+    pass
 
 from .client import RubberOtter, RubberOtterConnectionError
 from .scanner import scan_ble_devices, scan_serial_ports
@@ -25,6 +28,7 @@ class Colors:
     HEADER = "\033[95m"
     OKBLUE = "\033[94m"
     OKCYAN = "\033[96m"
+    CYAN = "\033[96m"
     OKGREEN = "\033[92m"
     WARNING = "\033[93m"
     FAIL = "\033[91m"
@@ -40,7 +44,7 @@ def colorize(text: str, color: str, disable_color: bool = False) -> str:
 
 def handle_scan(args):
     """Handles device discovery scanning."""
-    result = {"serial_ports": [], "ble_devices": []}
+    result: dict[str, Any] = {"serial_ports": [], "ble_devices": []}
 
     with contextlib.ExitStack() as stack:
         if args.json:
@@ -248,7 +252,7 @@ def handle_mcp(args):
     """Launches the Model Context Protocol (MCP) server or outputs config snippets."""
     if args.config_claude:
         py_path = sys.executable
-        config = {
+        config: dict[str, Any] = {
             "mcpServers": {
                 "rubberotter": {
                     "command": py_path,
@@ -289,7 +293,7 @@ def handle_mcp(args):
     # Run MCP stdio server
     from .mcp.server import run_stdio_server
     try:
-        otter = None
+        otter: Any = None
         if getattr(args, "simulate", False):
             otter = VirtualRubberOtter(safe_mode_default=False)
             otter.connect()
@@ -320,6 +324,7 @@ def handle_doctor(args):
         print(f"Serial ports: error ({ex})")
     if getattr(args, "ping", False):
         t0 = time.perf_counter()
+        client: Any
         if getattr(args, "simulate", False):
             client = VirtualRubberOtter()
         else:

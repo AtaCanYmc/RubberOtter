@@ -1,5 +1,6 @@
 #include "PacketParser.h"
 #include "CommandExecutor.h"
+#include "FrameDecoder.h"
 #include "Hardware.h"
 #include "Protocol.h"
 #include "Safety.h"
@@ -31,21 +32,11 @@ inline uint8_t ringRead() {
   return v;
 }
 
-enum ParserState { WAIT_STX, READ_HDR, READ_PAYLOAD, READ_CHECK, WAIT_ETX };
-static ParserState state = WAIT_STX;
-static uint8_t headerBuf[4];
-static uint8_t hdrIdx = 0;
-static uint16_t payloadLen = 0;
-static uint16_t payloadIdx = 0;
-static uint8_t seqNum = 0;
-static uint8_t payloadBuf[PAYLOAD_MAX + 1];
+static FrameDecoder g_decoder;
 
 void initPacketParser() {
-  state = WAIT_STX;
+  frame_decoder_init(&g_decoder);
   ringHead = ringTail = 0;
-  hdrIdx = 0;
-  payloadLen = 0;
-  payloadIdx = 0;
 }
 
 // Fallback single-byte protocol handler (for direct byte commands 0x11 - 0x85)
@@ -191,78 +182,14 @@ void packetParser_poll() {
 
   while (ringAvailable()) {
     uint8_t b = ringRead();
-    switch (state) {
-    case WAIT_STX:
-      if (b == STX) {
-        hdrIdx = 0;
-        payloadLen = 0;
-        payloadIdx = 0;
-        state = READ_HDR;
-      } else if (b >= 0x10 && b <= 0x8F) {
-        // Process fallback single-byte command
-        handleSingleByteCommand(b);
-      }
-      break;
-
-    case READ_HDR:
-      headerBuf[hdrIdx++] = b;
-      if (hdrIdx == 4) {
-        // Header: VERSION, SEQ, LEN_HI, LEN_LO
-        if (headerBuf[0] != VERSION) {
-          seqNum = headerBuf[1];
-          sendAck(seqNum, false, 1);
-          state = WAIT_STX;
-        } else {
-          seqNum = headerBuf[1];
-          payloadLen = ((uint16_t)headerBuf[2] << 8) | (uint16_t)headerBuf[3];
-          if (payloadLen > PAYLOAD_MAX) {
-            sendAck(seqNum, false, 2);
-            state = WAIT_STX;
-          } else {
-            payloadIdx = 0;
-            state = (payloadLen == 0) ? READ_CHECK : READ_PAYLOAD;
-          }
-        }
-      }
-      break;
-
-    case READ_PAYLOAD:
-      if (payloadIdx < PAYLOAD_MAX)
-        payloadBuf[payloadIdx++] = b;
-      if (payloadIdx == payloadLen) {
-        state = READ_CHECK;
-      }
-      break;
-
-    case READ_CHECK: {
-      uint8_t computed = 0;
-      for (uint16_t i = 0; i < payloadLen; ++i)
-        computed ^= payloadBuf[i];
-      if (computed != b) {
-        sendAck(seqNum, false, 3);
-        state = WAIT_STX;
-      } else {
-        payloadBuf[payloadLen] = '\0';
-        execute_command(reinterpret_cast<const char *>(payloadBuf), seqNum);
-        state = WAIT_ETX;
-      }
-      break;
-    }
-
-    case WAIT_ETX:
-      if (b == ETX) {
-        state = WAIT_STX;
-      } else if (b == STX) {
-        // Next frame starts immediately
-        hdrIdx = 0;
-        payloadLen = 0;
-        payloadIdx = 0;
-        state = READ_HDR;
-      } else {
-        // Reset to WAIT_STX on corrupt ETX to prevent parser lockup
-        state = WAIT_STX;
-      }
-      break;
+    FrameDecodeEvent evt = frame_decoder_feed(&g_decoder, b);
+    if (evt == FD_EVENT_SINGLE_BYTE) {
+      handleSingleByteCommand(g_decoder.singleByteCmd);
+    } else if (evt == FD_EVENT_FRAME_ERR) {
+      sendAck(g_decoder.seqNum, false, g_decoder.errorCode);
+    } else if (evt == FD_EVENT_FRAME_OK) {
+      execute_command(reinterpret_cast<const char *>(g_decoder.payloadBuf),
+                      g_decoder.seqNum);
     }
   }
 }

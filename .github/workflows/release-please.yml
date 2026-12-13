@@ -24,7 +24,7 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@v5
+      - uses: googleapis/release-please-action@668c1de704f17c706ec89857d41bc761a4835d9a # v5
         id: release
         with:
           config-file: release-please-config.json
@@ -39,12 +39,12 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ needs.release-please.outputs.tag_name }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
 
@@ -67,7 +67,7 @@ jobs:
           cat SHA256SUMS-firmware.txt
 
       - name: Install Sigstore Cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
 
       - name: Sign Firmware Checksums (Keyless Cosign)
         working-directory: release-assets
@@ -77,18 +77,25 @@ jobs:
             SHA256SUMS-firmware.txt
 
       - name: Attest Firmware Build Provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: 'release-assets/firmware-*.hex'
 
       - name: Generate SPDX SBOM
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with:
           path: .
           format: spdx-json
           output-file: release-assets/rubberotter-sbom.spdx.json
 
-      - name: Upload Firmware, Signatures & SBOM to Release
+      - name: Generate Release Evidence Manifest
+        run: |
+          python3 scripts/generate_release_manifest.py \
+            --assets-dir release-assets \
+            --tag "${{ needs.release-please.outputs.tag_name }}" \
+            --output release-assets/release-evidence-manifest.json
+
+      - name: Upload Firmware, Signatures, SBOM & Evidence Manifest to Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ needs.release-please.outputs.tag_name }}
@@ -98,6 +105,7 @@ jobs:
             release-assets/SHA256SUMS-firmware.txt \
             release-assets/SHA256SUMS-firmware.txt.sigstore.json \
             release-assets/rubberotter-sbom.spdx.json \
+            release-assets/release-evidence-manifest.json \
             --clobber
 
   publish-pypi:
@@ -109,12 +117,12 @@ jobs:
       id-token: write
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ needs.release-please.outputs.tag_name || github.ref }}
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.12'
 
@@ -147,7 +155,7 @@ jobs:
           '
 
       - name: Publish to PyPI via Trusted Publishing
-        uses: pypa/gh-action-pypi-publish@release/v1
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # release/v1
         with:
           packages-dir: python/dist/
 

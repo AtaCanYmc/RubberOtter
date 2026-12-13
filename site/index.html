@@ -3,35 +3,38 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RubberOtter | ATmega32U4 Caterina 1200 bps Web Serial Flasher</title>
-  <meta name="description" content="Open-source ATmega32U4 + HM-10/ESP32 USB HID firmware, browser Caterina 1200 bps Web Serial flasher, Python SDK, CLI, and MCP server." />
+  <title>RubberOtter | ATmega32U4 Wireless USB HID &amp; Web Serial Flasher</title>
+  <meta name="description" content="Open-source ATmega32U4 + HM-10/ESP32 wireless USB HID platform with verified Caterina 1200 bps Web Serial flasher, Guided Setup Wizard, Python SDK, CLI, and MCP server." />
   <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#080c0d" />
-  <link rel="canonical" href="https://atacanymc.github.io/RubberOtter/" />
+  <link rel="canonical" href="https://atacanymc.com.tr/RubberOtter/" />
 
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="apple-touch-icon" href="./logo.svg" />
 
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="RubberOtter" />
-  <meta property="og:url" content="https://atacanymc.github.io/RubberOtter/" />
-  <meta property="og:title" content="RubberOtter | ATmega32U4 Caterina 1200 bps Web Serial Flasher" />
-  <meta property="og:description" content="Flash RubberOtter to ATmega32U4 Pro Micro or Leonardo straight from Chrome or Edge via 1200 bps Caterina Web Serial." />
-  <meta property="og:image" content="https://atacanymc.github.io/RubberOtter/logo.svg" />
-  <meta property="og:image:alt" content="RubberOtter stylized teal otter emblem" />
+  <meta property="og:url" content="https://atacanymc.com.tr/RubberOtter/" />
+  <meta property="og:title" content="RubberOtter | ATmega32U4 Wireless USB HID &amp; Web Serial Flasher" />
+  <meta property="og:description" content="Flash verified ATmega32U4 firmware from Chrome or Edge via 1200 bps Caterina Web Serial with SHA-256 checks, Guided Setup Wizard, and zero-HID Learning Lab." />
+  <meta property="og:image" content="https://atacanymc.com.tr/RubberOtter/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="RubberOtter ATmega32U4 wireless USB HID platform and Web Serial flasher" />
 
-  <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="RubberOtter | ATmega32U4 Caterina 1200 bps Web Serial Flasher" />
-  <meta name="twitter:description" content="ATmega32U4 + HM-10/ESP32 USB HID firmware, browser Caterina Web Serial flasher, Python SDK, CLI, and MCP server." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RubberOtter | ATmega32U4 Wireless USB HID &amp; Web Serial Flasher" />
+  <meta name="twitter:description" content="Open-source ATmega32U4 + HM-10/ESP32 USB HID firmware, SHA-256 verified Caterina Web Serial flasher, Python SDK, CLI, and MCP server." />
+  <meta name="twitter:image" content="https://atacanymc.com.tr/RubberOtter/og-card.png" />
 
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "RubberOtter",
-    "url": "https://atacanymc.github.io/RubberOtter/",
-    "image": "https://atacanymc.github.io/RubberOtter/logo.svg",
-    "description": "Open-source ATmega32U4 + HM-10/ESP32 wireless USB HID hardware platform with Caterina 1200 bps Web Serial flasher, Python SDK, CLI, and stdio MCP server.",
+    "url": "https://atacanymc.com.tr/RubberOtter/",
+    "image": "https://atacanymc.com.tr/RubberOtter/og-card.png",
+    "description": "Open-source ATmega32U4 + HM-10/ESP32 wireless USB HID hardware platform with SHA-256 verified Caterina 1200 bps Web Serial flasher, Python SDK, CLI, and stdio MCP server.",
     "applicationCategory": "DeveloperApplication",
     "operatingSystem": "ATmega32U4, macOS, Linux, Windows",
     "license": "https://www.apache.org/licenses/LICENSE-2.0",
@@ -49,28 +52,29 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <a class="skip-link mono" href="#main-content">Skip to main content</a>
+
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#" class="brand">
+      <a href="#home" class="brand">
         <img src="./logo.svg" alt="" width="24" height="24" class="brand-logo" aria-hidden="true" />
         <span class="brand-name">RUBBEROTTER</span>
         <span class="mono tag" id="releaseTag">v1.6.0</span><!-- x-release-please-version -->
       </a>
 
       <nav class="nav-links mono" aria-label="Primary">
-        <a href="#flasher">01_FLASHER</a>
-        <a href="#architecture">02_WIRING</a>
-        <a href="#simulator">03_SIMULATOR</a>
-        <a href="#ecosystem">04_CLI/MCP</a>
+        <a href="#wizard">START</a>
+        <a href="#flasher">FLASHER</a>
+        <a href="#simulator">LAB</a>
+        <a href="#hardware">HARDWARE</a>
+        <a href="#diagnostics">DIAGNOSTICS</a>
+        <a href="#security">SECURITY</a>
+        <a href="./docs/" class="nav-ext">DOCS</a>
         <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="nav-ext">
-          CONTROL PWA
+          RUBBERDECK
         </a>
         <a href="https://github.com/AtaCanYmc/RubberOtter" target="_blank" rel="noopener noreferrer" class="nav-ext">
           GITHUB
@@ -79,16 +83,16 @@
     </div>
   </header>
 
-  <main>
-    <!-- HERO SECTION -->
-    <section class="hero container">
+  <main id="main-content">
+    <!-- HOME / HERO SECTION -->
+    <section class="hero container" id="home">
       <div class="hero-copy">
         <p class="eyebrow mono">
           <span>ATMEGA32U4</span>
           <span class="sep" aria-hidden="true">//</span>
           <span>HM-10 BLE 5.0</span>
           <span class="sep" aria-hidden="true">//</span>
-          <span>CATERINA 1200 BPS</span>
+          <span>SHA-256 VERIFIED FLASHER</span>
         </p>
 
         <h1 class="hero-title">
@@ -97,7 +101,7 @@
         </h1>
 
         <p class="hero-desc">
-          Hardware-only Web Serial flasher for RubberOtter boards (Pro Micro, Leonardo, and ESP32 bridges). Trigger the 1200 bps Caterina bootloader and stream firmware directly from Chromium. For live BLE/USB control, open <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="inline-link">RubberDeck</a>.
+          Open-source ATmega32U4 wireless USB HID platform with hardware safety interlocks, a zero-build Caterina 1200 bps Web Serial flasher, Python SDK, CLI, and MCP server. For live BLE/USB control, open <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="inline-link">RubberDeck</a>.
         </p>
 
         <div class="board-selector mono" id="boardSelector" role="group" aria-label="Target RubberOtter Board">
@@ -113,12 +117,15 @@
         </div>
 
         <div class="hero-actions">
-          <a href="#flasher" class="btn btn-primary">
-            <span>OPEN WEB FLASHER</span>
-            <span class="mono btn-sub">WEB SERIAL</span>
+          <a href="#wizard" class="btn btn-primary">
+            <span>GUIDED SETUP</span>
+            <span class="mono btn-sub">3-STEP CHECK</span>
           </a>
-          <a href="https://github.com/AtaCanYmc/RubberOtter/releases" target="_blank" rel="noopener noreferrer" class="btn btn-ghost mono">
-            GET .HEX RELEASES
+          <a href="#flasher" class="btn btn-ghost mono">
+            OPEN WEB FLASHER
+          </a>
+          <a href="./docs/" class="btn btn-ghost mono">
+            READ DOCS
           </a>
         </div>
 
@@ -190,17 +197,17 @@
               <circle cx="144" cy="176" r="3" class="pin-one" />
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="Haptic Vibration Motor" data-name="HAPTIC MOTOR (PIN 2)" data-detail="Pin 2 GPIO -> 2N2222 NPN / MOSFET driver -> Coin vibration motor (vibrate <ms>)">
+            <g class="hotspot" tabindex="0" role="button" aria-label="Haptic Vibration Motor" data-name="HAPTIC MOTOR (PIN 2)" data-detail="Pin 2 GPIO -> 2N2222 NPN / MOSFET driver -> Coin vibration motor (vibrate &lt;ms&gt;)">
               <rect x="116" y="308" width="54" height="34" rx="17" class="pcb-btn" />
               <circle cx="143" cy="325" r="8" class="pcb-btn-cap" />
               <text x="143" y="356" text-anchor="middle" class="pcb-label">VIB PIN 2</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="RX and TX Status LEDs" data-name="STATUS LEDS" data-detail="Built-in Pin 17 (RXLED) and Pin 30 (TXLED) pulse on framed protocol traffic">
+            <g class="hotspot" tabindex="0" role="button" aria-label="Safety Confirm and E-Stop Buttons" data-name="PIN 3 CONFIRM / PIN 4 ESTOP" data-detail="Rev 1.2 INPUT_PULLUP buttons: Pin 3 arms HID, Pin 4 latches sticky physical E-Stop">
               <rect x="216" y="312" width="46" height="26" rx="3" class="pcb-btn" />
               <circle cx="230" cy="325" r="4" class="pin-one" />
               <circle cx="248" cy="325" r="4" class="pcb-btn-cap" />
-              <text x="239" y="356" text-anchor="middle" class="pcb-label">RX / TX LED</text>
+              <text x="239" y="356" text-anchor="middle" class="pcb-label">PIN 3 / PIN 4</text>
             </g>
 
             <g class="hotspot" tabindex="0" role="button" aria-label="Micro USB HID Port" data-name="MICRO USB HID" data-detail="Emulated Keyboard, Mouse, and Consumer Control HID + Caterina 1200 bps Reset">
@@ -217,15 +224,72 @@
       </div>
     </section>
 
-    <!-- LIVE WEB SERIAL FLASHER WORKBENCH -->
+    <!-- 01 // GUIDED SETUP WIZARD -->
+    <section class="section container" id="wizard">
+      <div class="section-head">
+        <span class="mono section-index">01 // GUIDED SETUP WIZARD</span>
+        <h2>Verify OS, browser, and board before flashing.</h2>
+      </div>
+
+      <div class="wizard-grid">
+        <article class="panel-card stack">
+          <span class="mono card-kicker">CHECK 01 // OPERATING SYSTEM</span>
+          <h3 id="wizOsStatus" class="mono">Detecting OS...</h3>
+          <p id="wizOsHint">Checking host USB CDC serial readiness.</p>
+        </article>
+
+        <article class="panel-card stack">
+          <span class="mono card-kicker">CHECK 02 // BROWSER APIS</span>
+          <h3 id="wizBrowserStatus" class="mono">Checking browser...</h3>
+          <p id="wizBrowserHint">Requires Web Serial API and SubtleCrypto SHA-256 in a secure context.</p>
+        </article>
+
+        <article class="panel-card stack">
+          <span class="mono card-kicker">CHECK 03 // TARGET BOARD</span>
+          <label for="wizBoardSelect" class="mono field-label">SELECT HARDWARE TARGET</label>
+          <select id="wizBoardSelect" class="file-input mono">
+            <option value="pro_micro">SparkFun Pro Micro 5V/16MHz (firmware-pro_micro_hid.hex)</option>
+            <option value="leonardo">Arduino Leonardo (firmware-leonardo_hid.hex)</option>
+            <option value="esp32">Pro Micro + ESP32 Bridge (firmware-pro_micro_hid_esp32.hex)</option>
+          </select>
+          <p id="wizBoardStatus" class="mono field-hint">PRO MICRO (ATmega32U4) · firmware-pro_micro_hid.hex</p>
+        </article>
+      </div>
+
+      <div class="wizard-footer mono">
+        <span id="wizReadiness" data-ready="false" aria-live="polite">Evaluating pre-flight checks...</span>
+        <a href="#flasher" class="btn btn-primary">PROCEED TO WEB FLASHER</a>
+      </div>
+    </section>
+
+    <!-- 02 // LIVE WEB SERIAL FLASHER WORKBENCH & RELEASE HEALTH -->
     <section class="section container" id="flasher">
       <div class="section-head">
-        <span class="mono section-index">01 // WEB SERIAL FLASHER</span>
+        <span class="mono section-index">02 // WEB SERIAL FLASHER &amp; RELEASE HEALTH</span>
         <h2>Caterina 1200 bps flashing workbench.</h2>
       </div>
 
       <div id="unsupportedBanner" class="browser-warn mono" role="alert" hidden>
         Web Serial API is unavailable in this browser. Use Chrome, Edge, or Opera on desktop over HTTPS or localhost.
+      </div>
+
+      <div class="health-strip mono" id="releaseHealth" aria-label="Release Health Dashboard">
+        <div class="health-item">
+          <span class="label">ATMEGA32U4 RAM</span>
+          <span class="val" id="healthRam">73.3% (1877 / 2560 B)</span>
+        </div>
+        <div class="health-item">
+          <span class="label">ATMEGA32U4 FLASH</span>
+          <span class="val" id="healthFlash">67.1% (19228 / 28672 B)</span>
+        </div>
+        <div class="health-item">
+          <span class="label">SUPPLY CHAIN</span>
+          <span class="val" id="healthCosign">COSIGN BUNDLE PRESENT</span>
+        </div>
+        <div class="health-item">
+          <span class="label">SBOM</span>
+          <span class="val" id="healthSbom">SPDX SBOM ATTACHED</span>
+        </div>
       </div>
 
       <div class="workbench-container">
@@ -293,11 +357,11 @@
       <ol class="steps-grid">
         <li class="step-card">
           <div class="step-num mono">STEP 01</div>
-          <h3>Load Firmware Image</h3>
+          <h3>Load &amp; Verify Image</h3>
           <p>
             Click <strong>Fetch Release .HEX</strong> for automatic SHA-256 verification, or load <code>firmware-pro_micro_hid.hex</code> / <code>firmware-leonardo_hid.hex</code> from GitHub Releases.
           </p>
-          <div class="step-meta mono">FORMAT: INTEL HEX / BIN</div>
+          <div class="step-meta mono">FORMAT: INTEL HEX / 28 KB MAX</div>
         </li>
 
         <li class="step-card">
@@ -315,56 +379,31 @@
           <p>
             Click <strong>Connect USB Serial</strong>, pick the bootloader port at <code>57600</code> baud, and click <strong>Flash Firmware</strong>.
           </p>
-          <div class="step-meta mono">MODE: USB HID + BLE READY</div>
+          <div class="step-meta mono">MODE: AVR109 0x0D ACK VERIFIED</div>
         </li>
       </ol>
     </section>
 
-    <!-- HARDWARE ARCHITECTURE & WIRING -->
-    <section class="section container" id="architecture">
-      <div class="section-head">
-        <span class="mono section-index">02 // HARDWARE &amp; WIRING</span>
-        <h2>Dual-chip HID with 3.3V BLE isolation.</h2>
-      </div>
-
-      <div class="specs-container">
-        <div class="specs-grid">
-          <article class="spec-card span-2">
-            <span class="mono card-kicker">PINOUT &amp; LOGIC LEVEL</span>
-            <h3>ATmega32U4 to HM-10 UART Bridge</h3>
-            <p>
-              Connect HM-10 <code>TX</code> directly to Pro Micro <code>Pin 0 (RX1)</code>. Route 5V <code>Pin 1 (TX1)</code> through a <code>1kΩ / 2kΩ</code> resistor voltage divider before HM-10 <code>RX</code> to protect the 3.3V BLE receiver IC.
-            </p>
-          </article>
-
-          <article class="spec-card">
-            <span class="mono card-kicker">WIRE PROTOCOL</span>
-            <div class="big-stat mono">384<span class="unit">BYTES</span></div>
-            <p>Max framed payload per RubberOtter v1 <code>STX/ETX</code> XOR packet with 6-byte ACK replies.</p>
-          </article>
-
-          <article class="spec-card">
-            <span class="mono card-kicker">HAPTIC FEEDBACK</span>
-            <h3>Pin 2 Vibration Driver</h3>
-            <p>Active-HIGH GPIO pulse on <code>Pin 2</code> drives a coin vibration motor via 2N2222 NPN or MOSFET for tactile confirmation.</p>
-          </article>
-
-          <article class="spec-card span-2">
-            <span class="mono card-kicker">SEPARATION OF CONCERNS</span>
-            <h3>Dedicated Flasher, Unified Control PWA</h3>
-            <p>
-              This page handles ATmega32U4 firmware flashing only. Use <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="inline-link">RubberDeck</a> for live BLE 5.0 and USB CDC control, or install <code>pip install rubberotter</code> for Python SDK, CLI, and MCP automation.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- INTERACTIVE HID PAYLOAD SIMULATOR -->
+    <!-- 03 // INTERACTIVE LEARNING LAB & PAYLOAD SIMULATOR -->
     <section class="section container" id="simulator">
       <div class="section-head">
-        <span class="mono section-index">03 // LIVE PAYLOAD SIMULATOR</span>
-        <h2>Preview RubberOtter v1 wire frames.</h2>
+        <span class="mono section-index">03 // INTERACTIVE LEARNING LAB &amp; SIMULATOR</span>
+        <h2>Safe zero-HID walkthroughs &amp; wire frames.</h2>
+      </div>
+
+      <div class="panel-card stack lab-card">
+        <div class="mono sim-label">SAFE ZERO-HID LEARNING LAB (SAFETY STATE MACHINE)</div>
+        <div class="tablist mono" id="labSteps" role="tablist" aria-label="Learning Lab Steps">
+          <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-lab-index="0">01 · Safe Boot</button>
+          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="1">02 · Confirm &amp; Arm</button>
+          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="2">03 · Framed Macro</button>
+          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="3">04 · Pin 4 E-Stop</button>
+        </div>
+        <p id="labDetail">ATmega32U4 boots in SAFETY_PASSIVE (SAFE_MODE_DEFAULT=1).</p>
+        <div class="lab-io mono">
+          <div><span class="label">WIRE PAYLOAD</span> <code id="labCmd">type "hello"</code></div>
+          <div><span class="label">MCU RESPONSE</span> <code id="labAck">TX ACK [0x02 0x01 0x01 0x00 0x04 0x03]</code></div>
+        </div>
       </div>
 
       <div class="sim-container">
@@ -375,6 +414,7 @@
               <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-preset="chain">CHAIN_DEPLOY.otter</button>
               <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-preset="haptic">HAPTIC_MACRO.otter</button>
               <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-preset="jiggler">JIGGLER_MOUSE.otter</button>
+              <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-preset="safety">SAFETY_ESTOP.otter</button>
             </div>
 
             <pre class="sim-code mono" id="simCode" tabindex="0"></pre>
@@ -397,11 +437,73 @@
       </div>
     </section>
 
-    <!-- CLI, MCP & PYTHON SDK -->
+    <!-- 04 // HARDWARE ARCHITECTURE & WIRING -->
+    <section class="section container" id="hardware">
+      <div class="section-head">
+        <span class="mono section-index">04 // HARDWARE &amp; WIRING</span>
+        <h2>Dual-chip HID with 3.3V BLE isolation &amp; Rev 1.2 safety.</h2>
+      </div>
+
+      <div class="specs-container">
+        <div class="specs-grid">
+          <article class="spec-card span-2">
+            <span class="mono card-kicker">PINOUT &amp; LOGIC LEVEL</span>
+            <h3>ATmega32U4 to HM-10 UART Bridge</h3>
+            <p>
+              Connect HM-10 <code>TX</code> directly to Pro Micro <code>Pin 0 (RX1)</code>. Route 5V <code>Pin 1 (TX1)</code> through a <code>1kΩ / 2kΩ</code> resistor voltage divider before HM-10 <code>RX</code> to protect the 3.3V BLE receiver IC.
+            </p>
+          </article>
+
+          <article class="spec-card">
+            <span class="mono card-kicker">WIRE PROTOCOL</span>
+            <div class="big-stat mono">384<span class="unit">BYTES</span></div>
+            <p>Max framed payload per RubberOtter v1 <code>STX/ETX</code> XOR packet with 6-byte ACK replies.</p>
+          </article>
+
+          <article class="spec-card">
+            <span class="mono card-kicker">HAPTIC &amp; SAFETY PINS</span>
+            <h3>Pin 2 Haptics · Pin 3/4 Safety</h3>
+            <p><code>Pin 2</code> drives a coin vibration motor via MOSFET; Rev 1.2 adds <code>Pin 3</code> Confirm and <code>Pin 4</code> sticky hardware E-Stop.</p>
+          </article>
+
+          <article class="spec-card span-2">
+            <span class="mono card-kicker">OPEN HARDWARE SOURCES</span>
+            <h3>KiCad 8, OpenSCAD &amp; Versioned BOM</h3>
+            <p>
+              Inspect editable <code>hardware/enclosure/rubberotter-enclosure.scad</code>, <code>hardware/kicad/rubberotter-rev1.kicad_sch</code>, and <code>hardware/bom-rev1.2.csv</code> in the <a href="./docs/hardware-revisions/" class="inline-link">Hardware Revisions &amp; QC Guide</a>.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 // BROWSER DIAGNOSTICS & READINESS -->
+    <section class="section container" id="diagnostics">
+      <div class="section-head">
+        <span class="mono section-index">05 // BROWSER DIAGNOSTICS</span>
+        <h2>Environment readiness &amp; privacy-safe diagnostics.</h2>
+      </div>
+
+      <div class="panel-card stack">
+        <div class="diag-grid mono">
+          <div><span class="label">WEB SERIAL API</span><span class="val" id="diagSerial">Checking...</span></div>
+          <div><span class="label">WEB CRYPTO SHA-256</span><span class="val" id="diagCrypto">Checking...</span></div>
+          <div><span class="label">CONTEXT</span><span class="val" id="diagContext">Checking...</span></div>
+          <div><span class="label">RELEASE API</span><span class="val" id="diagRelease">Loading...</span></div>
+          <div><span class="label">LAST AVR109 ACK</span><span class="val" id="diagLatency">Not measured yet</span></div>
+        </div>
+        <div class="workbench-actions">
+          <button type="button" id="copyDiagBtn" class="btn btn-ghost mono">Copy Privacy-Safe Diagnostic Summary</button>
+          <span id="copyDiagStatus" class="mono field-hint" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 // CLI, MCP, PYTHON SDK & ECOSYSTEM -->
     <section class="section container" id="ecosystem">
       <div class="section-head">
-        <span class="mono section-index">04 // CLI, MCP &amp; PYTHON SDK</span>
-        <h2>Control from terminal, Python, or AI agents.</h2>
+        <span class="mono section-index">06 // CLI, MCP, PYTHON SDK &amp; ECOSYSTEM</span>
+        <h2>Control from terminal, Python, AI agents, or RubberDeck.</h2>
       </div>
 
       <div class="code-shell">
@@ -424,34 +526,56 @@
         </div>
       </div>
     </section>
-  <section class="section container" id="video">
-    <div class="section-head">
-      <div>
-        <p class="section-num">05 // LAUNCH VIDEO</p>
-        <h2 class="section-title">Platform Overview</h2>
+
+    <!-- 07 // SECURITY & RELEASES -->
+    <section class="section container" id="security">
+      <div class="section-head">
+        <span class="mono section-index">07 // SECURITY &amp; VERIFIED RELEASES</span>
+        <h2>Explicit hardware boundaries &amp; Cosign provenance.</h2>
       </div>
-      <p class="section-lead">Watch the 30-second RubberOtter architecture, Web Serial flasher, and MCP walkthrough.</p>
-    </div>
-    <div style="border: 1px solid var(--color-rule-strong); border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 16 / 9; background: var(--color-console);">
-      <iframe
-        src="https://www.youtube.com/embed/ODv8zLot6Ss"
-        title="RubberOtter Launch Video"
-        style="width: 100%; height: 100%; border: 0;"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-        loading="lazy">
-      </iframe>
-    </div>
-  </section>
+
+      <div class="specs-grid">
+        <article class="spec-card">
+          <span class="mono card-kicker">HM-10 RF BOUNDARY</span>
+          <h3>Unencrypted BLE UART Warning</h3>
+          <p>
+            Stock HM-10 modules have no RF encryption. In untrusted RF environments, compile with <code>-D REQUIRE_PHYSICAL_CONFIRM=1</code> (Pin 3/4 Rev 1.2) or use <a href="https://github.com/AtaCanYmc/RubberOrca" target="_blank" rel="noopener noreferrer" class="inline-link">RubberOrca</a>.
+          </p>
+        </article>
+        <article class="spec-card">
+          <span class="mono card-kicker">OFFLINE VERIFICATION</span>
+          <h3>Sigstore Cosign &amp; SPDX SBOM</h3>
+          <p>
+            Verify downloaded releases offline with <code>python3 scripts/verify_release.py --cosign</code> and inspect <a href="./docs/release-evidence/" class="inline-link">Release Evidence Baseline</a>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 08 // COMMUNITY & CLICK-TO-LOAD WALKTHROUGH VIDEO -->
+    <section class="section container" id="community">
+      <div class="section-head">
+        <span class="mono section-index">08 // COMMUNITY &amp; LAUNCH WALKTHROUGH</span>
+        <h2>Documentation, discussions, and 30-second overview.</h2>
+      </div>
+
+      <div class="yt-facade" id="ytFacade">
+        <button type="button" class="yt-facade-btn mono" id="ytFacadeBtn" data-video-id="ODv8zLot6Ss">
+          <span>PLAY LAUNCH WALKTHROUGH (YOUTUBE-NOCOOKIE)</span>
+          <span class="field-hint">Click to load embedded player — zero third-party requests until clicked.</span>
+        </button>
+      </div>
+    </section>
   </main>
 
   <footer class="footer container mono">
     <div>RUBBEROTTER // ATMEGA32U4 HID HARDWARE PLATFORM</div>
     <div class="footer-links">
+      <a href="./docs/">DOCS PORTAL</a>
       <a href="https://github.com/AtaCanYmc/RubberOtter" target="_blank" rel="noopener noreferrer">REPOSITORY</a>
       <a href="https://github.com/AtaCanYmc/RubberOtter/releases" target="_blank" rel="noopener noreferrer">RELEASES</a>
+      <a href="https://github.com/AtaCanYmc/RubberOtter/discussions" target="_blank" rel="noopener noreferrer">DISCUSSIONS</a>
       <a href="https://pypi.org/project/rubberotter/" target="_blank" rel="noopener noreferrer">PYPI</a>
-      <a href="https://github.com/AtaCanYmc/homebrew-tap" target="_blank" rel="noopener noreferrer">HOMEBREW</a>
       <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer">RUBBERDECK</a>
       <a href="./llms.txt">LLMS.TXT</a>
     </div>
@@ -461,6 +585,6 @@
     <p class="container mono browser-warn">JavaScript is required for Web Serial flashing and the live simulator. Flash via PlatformIO: platformio run --target upload</p>
   </noscript>
 
-  <script src="./app.js" defer></script>
+  <script type="module" src="./app.js"></script>
 </body>
 </html>

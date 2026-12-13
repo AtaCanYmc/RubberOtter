@@ -26,26 +26,28 @@ jobs:
     name: HIL Harness Dry-Run (VirtualRubberOtter)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       - name: Install core SDK
         run: pip install -e ./python
-      - name: Run HIL smoke suite in simulator mode
-        run: python scripts/hil_smoke.py --simulate --json-report hil-sim-report.json
+      - name: Run HIL smoke suite in simulator mode (default + hardened)
+        run: |
+          python scripts/hil_smoke.py --simulate --json-report hil-sim-report.json
+          python scripts/hil_smoke.py --simulate --require-physical-confirm --json-report hil-sim-phys-report.json
       - name: Upload simulation report
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: hil-sim-report
-          path: hil-sim-report.json
+          path: hil-sim-*.json
 
   hardware-hil:
     name: Physical Hardware HIL (self-hosted)
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_hardware == true }}
     runs-on: [ self-hosted, hardware ]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Run HIL smoke suite on attached ATmega32U4
         run: |
           python3 scripts/hil_smoke.py \
@@ -53,7 +55,7 @@ jobs:
             --json-report hil-hardware-report.json
       - name: Upload hardware HIL report
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: hil-hardware-report
           path: hil-hardware-report.json

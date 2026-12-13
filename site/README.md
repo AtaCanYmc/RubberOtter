@@ -1,8 +1,17 @@
-# RubberOtter Caterina Web Serial Flasher (`site/`)
+# RubberOtter Website 2.0 & Caterina Web Serial Flasher (`site/`)
 
 [Back to Repository Root](../README.md)
 
-Zero-build static HTML, CSS, and JavaScript application deployed to GitHub Pages (`https://atacanymc.github.io/RubberOtter/`).
+Zero-build static HTML, CSS, and ES Module application deployed to GitHub Pages (`https://atacanymc.com.tr/RubberOtter/`) alongside the MkDocs Material documentation portal (`https://atacanymc.com.tr/RubberOtter/docs/`).
+
+## Module Layout (`site/js/`)
+
+- `verification.js` — Intel HEX checksum & 28,672-byte flash bounds parser, SubtleCrypto SHA-256, target-board compatibility, and AVR109 `0x0d` ACK flasher.
+- `release-service.js` — GitHub Releases API client with caching, rate-limit (`403`/`429`) fallback, offline handling, and fail-closed release verification.
+- `flasher-ui.js` — Web Serial workbench, Firmware Verification Panel, and Release Health Dashboard (ATmega32U4 RAM/Flash budgets, Cosign/SBOM status).
+- `diagnostics-ui.js` — 3-step Guided Setup Wizard (OS, browser Web Serial, board check) and privacy-safe Diagnostics panel.
+- `simulator-ui.js` — Safe zero-HID Interactive Learning Lab and RubberOtter v1 wire-frame payload simulator.
+- `accessibility.js` — Keyboard roving-tabindex tablists, Invoker Command copy buttons, PCB hotspots, and click-to-load `youtube-nocookie.com` video facade.
 
 ## Capabilities
 

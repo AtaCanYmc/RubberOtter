@@ -72,13 +72,13 @@ class ToolDefinition:
 class RubberOtterToolRegistry:
     """Registry of AI tools that execute commands on Rubber Otter hardware."""
 
-    def __init__(self, client: RubberOtter | None = None) -> None:
-        self._client = client
+    def __init__(self, client: Any = None) -> None:
+        self._client: Any = client
         self._tools: dict[str, ToolDefinition] = {}
         self._register_default_tools()
 
     @property
-    def client(self) -> RubberOtter:
+    def client(self) -> Any:
         if self._client is None:
             self._client = RubberOtter()
         return self._client

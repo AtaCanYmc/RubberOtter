@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://atacanymc.github.io/RubberOtter/sitemap.xml
+Sitemap: https://atacanymc.com.tr/RubberOtter/sitemap.xml
