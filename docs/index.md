@@ -2,6 +2,8 @@
 
 Welcome to the searchable documentation portal for **RubberOtter** — the open-source ATmega32U4 + HM-10/ESP32 wireless USB HID hardware platform, Caterina 1200 bps Web Serial Flasher, and `rubberotter` Python SDK, CLI, and MCP server.
 
+![RubberOtter Platform Overview](assets/overview-architecture.svg)
+
 - [Open Web Serial Flasher & Guided Setup](../)
 - [GitHub Repository](https://github.com/AtaCanYmc/RubberOtter)
 - [GitHub Releases (Verified `.hex`, Cosign, SPDX SBOM)](https://github.com/AtaCanYmc/RubberOtter/releases)

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="hil-state-title hil-state-desc" id="hil-safety-state-root">
+        <title id="hil-state-title">RubberOtter Safety State Machine</title>
+        <desc id="hil-state-desc">State machine verified by hil_smoke.py showing transitions between PASSIVE (default, blocks HID with ACK code 4), ARMED (executes HID), and ESTOPPED (sticky latch on Pin 4 or software estop).</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #hil-safety-state-root { --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #hil-safety-state-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #hil-safety-state-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#hil-safety-state-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="hil-safety-state-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="hil-safety-state-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Start dot -> PASSIVE -->
+        <circle cx="48" cy="140" r="6" fill="#2d3142"/>
+        <line x1="54" y1="140" x2="104" y2="140" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#hil-safety-state-arrow)"/>
+
+        <!-- Transitions (drawn before state boxes) -->
+        <!-- PASSIVE -> ARMED (top route) -->
+        <path d="M 304 116 L 340 116 Q 348 116 348 108 L 348 80 Q 348 72 356 72 L 424 72 Q 432 72 432 80 L 432 108 Q 432 116 440 116 L 460 116" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#hil-safety-state-arrow)"/>
+        <rect x="312" y="48" width="156" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="390" y="59" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PIN 3 / SAFETY ARM</text>
+
+        <!-- ARMED -> PASSIVE (bottom route) -->
+        <path d="M 460 164 L 440 164 Q 432 164 432 172 L 432 200 Q 432 208 424 208 L 356 208 Q 348 208 348 200 L 348 172 Q 348 164 340 164 L 304 164" fill="none" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#hil-safety-state-arrow)"/>
+        <rect x="336" y="216" width="108" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="390" y="227" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">SAFETY DISARM</text>
+
+        <!-- ARMED -> ESTOPPED -->
+        <line x1="660" y1="140" x2="736" y2="140" stroke="#bf4520" stroke-width="1.6" marker-end="url(#hil-safety-state-arrow-accent)"/>
+        <rect x="664" y="116" width="68" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="698" y="127" fill="#bf4520" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">PIN 4 / ESTOP</text>
+
+        <!-- ESTOPPED -> PASSIVE (software reset only, dashed bottom bypass) -->
+        <path d="M 836 184 L 836 256 Q 836 264 828 264 L 212 264 Q 204 264 204 256 L 204 184" fill="none" stroke="#4f5d75" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#hil-safety-state-arrow)"/>
+        <rect x="392" y="272" width="256" height="16" rx="2" fill="#f5f5f5"/>
+        <text x="520" y="283" fill="#4f5d75" font-size="8" font-family="'Geist Mono', monospace" text-anchor="middle">SAFETY RESET (SOFT LATCH ONLY)</text>
+
+        <!-- State: PASSIVE -->
+        <rect x="104" y="96" width="200" height="88" rx="8" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.4"/>
+        <rect x="116" y="108" width="68" height="14" rx="2" fill="#ececec"/>
+        <text x="150" y="118" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle">BOOT DEFAULT</text>
+        <text x="116" y="142" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">PASSIVE</text>
+        <text x="116" y="162" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">HID blocked (ACK code 4)</text>
+
+        <!-- State: ARMED -->
+        <rect x="460" y="96" width="200" height="88" rx="8" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.4"/>
+        <rect x="472" y="108" width="52" height="14" rx="2" fill="#ececec"/>
+        <text x="498" y="118" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle">ACTIVE</text>
+        <text x="472" y="142" fill="#2d3142" font-size="14" font-weight="600" font-family="'Geist', sans-serif">ARMED</text>
+        <text x="472" y="162" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">Executes HID &amp; haptics</text>
+
+        <!-- State: ESTOPPED (Focal) -->
+        <rect x="736" y="96" width="200" height="88" rx="8" fill="#bf4520" stroke="#bf4520" stroke-width="1.6" fill-opacity="0.08"/>
+        <rect x="748" y="108" width="84" height="14" rx="2" fill="#bf4520"/>
+        <text x="790" y="118" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle">SAFETY LATCH</text>
+        <text x="748" y="142" fill="#bf4520" font-size="14" font-weight="600" font-family="'Geist', sans-serif">ESTOPPED</text>
+        <text x="748" y="162" fill="#2d3142" font-size="8.5" font-family="'Geist Mono', monospace">All keys released · sticky</text>
+
+        <!-- Policy note -->
+        <line x1="24" y1="304" x2="936" y2="304" stroke="#2d3142" stroke-width="1" stroke-opacity="0.12"/>
+        <text x="24" y="324" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">PHYS_ONLY POLICY (-D REQUIRE_PHYSICAL_CONFIRM=1): Wire safety arm &amp; safety reset rejected with ACK code 4. Pin 4 latch requires power cycle.</text>
+      </svg>

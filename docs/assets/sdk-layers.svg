@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="sdk-layers-title sdk-layers-desc" id="sdk-layers-root">
+        <title id="sdk-layers-title">RubberOtter Python SDK Layer Stack</title>
+        <desc id="sdk-layers-desc">Three-layer architecture of the rubberotter Python package: Interfaces and Safety Policy at top, Client and Operations in the middle, and Wire Protocol and Virtual Simulator at the base.</desc>
+  <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #sdk-layers-root { --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #sdk-layers-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #sdk-layers-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#sdk-layers-root .diagram-container { overflow-x: visible; }
+}</style>
+  </defs>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Layer 1: Interfaces & Policy -->
+        <rect x="32" y="24" width="896" height="88" rx="6" fill="#ececec" stroke="#2d3142" stroke-width="1" stroke-opacity="0.16"/>
+        <text x="52" y="46" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LAYER 3 · INTERFACES &amp; GUARDRAILS</text>
+
+        <rect x="52" y="56" width="268" height="44" rx="4" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="186" y="76" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">mcp.server</text>
+        <text x="186" y="92" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">AI agent tool endpoints</text>
+
+        <rect x="344" y="56" width="272" height="44" rx="4" fill="#bf4520" stroke="#bf4520" stroke-width="1.5" fill-opacity="0.08"/>
+        <text x="480" y="76" fill="#bf4520" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">mcp.policy</text>
+        <text x="480" y="92" fill="#2d3142" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">Allowlists &amp; rate limits</text>
+
+        <rect x="640" y="56" width="268" height="44" rx="4" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="774" y="76" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">accessibility</text>
+        <text x="774" y="92" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">Assistive profiles &amp; runner</text>
+
+        <!-- Layer 2: Client & Operations -->
+        <rect x="32" y="132" width="896" height="88" rx="6" fill="#ececec" stroke="#2d3142" stroke-width="1" stroke-opacity="0.16"/>
+        <text x="52" y="154" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LAYER 2 · CLIENT &amp; DEVICE OPERATIONS</text>
+
+        <rect x="52" y="164" width="268" height="44" rx="4" fill="#bf4520" stroke="#bf4520" stroke-width="1.5" fill-opacity="0.08"/>
+        <text x="186" y="184" fill="#bf4520" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">client</text>
+        <text x="186" y="200" fill="#2d3142" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">RubberOtter (Serial / BLE)</text>
+
+        <rect x="344" y="164" width="272" height="44" rx="4" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="480" y="184" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">diagnostics</text>
+        <text x="480" y="200" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">Latency, ACK &amp; health checks</text>
+
+        <rect x="640" y="164" width="268" height="44" rx="4" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="774" y="184" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">scanner</text>
+        <text x="774" y="200" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">USB &amp; BLE device discovery</text>
+
+        <!-- Layer 3: Wire Protocol & Simulator -->
+        <rect x="32" y="240" width="896" height="88" rx="6" fill="#ececec" stroke="#2d3142" stroke-width="1" stroke-opacity="0.16"/>
+        <text x="52" y="262" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace" letter-spacing="0.14em">LAYER 1 · WIRE PROTOCOL &amp; ISOLATED SIMULATION</text>
+
+        <rect x="52" y="272" width="416" height="44" rx="4" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="260" y="292" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">protocol</text>
+        <text x="260" y="308" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">v1 framing, XOR checksum, 6-byte ACK parser</text>
+
+        <rect x="492" y="272" width="416" height="44" rx="4" fill="#f5f5f5" stroke="#4f5d75" stroke-width="1.2" stroke-dasharray="4,3"/>
+        <text x="700" y="292" fill="#2d3142" font-size="12" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">simulator</text>
+        <text x="700" y="308" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace" text-anchor="middle">VirtualRubberOtter (zero OS HID injection)</text>
+      </svg>

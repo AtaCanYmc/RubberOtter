@@ -2,6 +2,8 @@
 
 This document consolidates verifiable CI, static analysis, supply-chain, and simulator-HIL evidence for RubberOtter `v1.5.0` and `v1.6.0` (and P0 hardening for `v1.6.1`), explicitly distinguishing **CI / simulator-verified capabilities** from **pending physical bench verification**.
 
+![RubberOtter Release Verification Pipeline](assets/release-pipeline.svg)
+
 ---
 
 ## 1. Published Release Inventory

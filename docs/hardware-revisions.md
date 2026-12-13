@@ -1,5 +1,7 @@
 # Hardware Revisions, Assembly & Production QC Guide
 
+![RubberOtter Hardware Revisions Timeline](assets/hardware-revisions-timeline.svg)
+
 ## 1. Hardware Revision Matrix
 
 | Revision | MCU | BLE Bridge | Haptics (Pin 2) | Physical Confirm (Pin 3) | Physical E-Stop (Pin 4) | Firmware Min Version |

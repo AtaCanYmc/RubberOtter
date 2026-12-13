@@ -2,6 +2,8 @@
 
 This document defines the physical hardware verification plan and automated smoke test workflow for RubberOtter ATmega32U4 devices.
 
+![RubberOtter HIL Safety State Machine](assets/hil-safety-state.svg)
+
 ---
 
 ## 1. Bench Requirements

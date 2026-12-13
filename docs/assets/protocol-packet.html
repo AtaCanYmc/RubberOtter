@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RubberOtter Wire Protocol v1 Packet Structure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--color-paper);
+      color: var(--color-ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+    }
+    .frame { max-width: 1200px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 0.5rem;
+    }
+    h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(1.5rem, 2.4vw + 0.75rem, 2rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--color-ink);
+      margin-bottom: 1.5rem;
+    }
+    svg { width: 100%; min-width: 960px; display: block; }
+    @media print {
+      .diagram-container { overflow-x: visible; }
+      svg { min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <p class="eyebrow">Protocol Specification · Wire Format v1</p>
+    <h1>Framed ASCII Command &amp; ACK Packet Structure</h1>
+    <div class="diagram-container">
+      <svg viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="protocol-packet-title protocol-packet-desc">
+        <title id="protocol-packet-title">RubberOtter Wire Protocol v1 Packet Structure</title>
+        <desc id="protocol-packet-desc">Byte-level layout of the RubberOtter v1 Framed ASCII Command packet with STX, VERSION, SEQ, big-endian LENGTH, variable payload up to 384 bytes, XOR checksum, and ETX, plus the 6-byte ACK response frame.</desc>
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Section 1: Command Frame -->
+        <text x="32" y="36" fill="#4f5d75" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.14em">1. COMMAND FRAME (HOST → MCU · 7 + N BYTES)</text>
+
+        <!-- Byte offset ruler for Command Frame -->
+        <line x1="32" y1="60" x2="928" y2="60" stroke="#bfc0c0" stroke-width="1"/>
+        <text x="32" y="54" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">Byte 0</text>
+        <text x="128" y="54" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">1</text>
+        <text x="224" y="54" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">2</text>
+        <text x="320" y="54" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">3..4</text>
+        <text x="480" y="54" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">5..(5+N-1)</text>
+        <text x="736" y="54" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">5+N</text>
+        <text x="832" y="54" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">6+N</text>
+
+        <!-- Command Fields (contiguous rectangles on 4px grid) -->
+        <!-- STX: 32..128 (96px) -->
+        <rect x="32" y="68" width="96" height="72" fill="#ececec" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="80" y="96" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">STX</text>
+        <text x="80" y="114" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">0x02 · 1B</text>
+
+        <!-- VER: 128..224 (96px) -->
+        <rect x="128" y="68" width="96" height="72" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="176" y="96" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">VER</text>
+        <text x="176" y="114" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">0x01 · 1B</text>
+
+        <!-- SEQ: 224..320 (96px) -->
+        <rect x="224" y="68" width="96" height="72" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="272" y="96" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">SEQ</text>
+        <text x="272" y="114" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">0..255 · 1B</text>
+
+        <!-- LENGTH: 320..480 (160px) -->
+        <rect x="320" y="68" width="160" height="72" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="400" y="96" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">LENGTH (BE)</text>
+        <text x="400" y="114" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">LEN_HI | LEN_LO · 2B</text>
+
+        <!-- PAYLOAD: 480..736 (256px) - Focal -->
+        <rect x="480" y="68" width="256" height="72" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.6"/>
+        <text x="608" y="96" fill="#bf4520" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">PAYLOAD (ASCII)</text>
+        <text x="608" y="114" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">N bytes (N ≤ 384 B)</text>
+
+        <!-- XOR: 736..832 (96px) -->
+        <rect x="736" y="68" width="96" height="72" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="784" y="96" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">XOR</text>
+        <text x="784" y="114" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">payload · 1B</text>
+
+        <!-- ETX: 832..928 (96px) -->
+        <rect x="832" y="68" width="96" height="72" fill="#ececec" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="880" y="96" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">ETX</text>
+        <text x="880" y="114" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">0x03 · 1B</text>
+
+        <!-- Checksum scope note -->
+        <text x="608" y="160" fill="#5a6580" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">XOR checksum is computed over PAYLOAD bytes only (excludes header and ETX)</text>
+
+        <!-- Section 2: ACK Frame -->
+        <text x="32" y="212" fill="#4f5d75" font-size="9" font-weight="600" font-family="'Geist Mono', monospace" letter-spacing="0.14em">2. ACK RESPONSE FRAME (MCU → HOST · FIXED 6 BYTES)</text>
+
+        <!-- Byte offset ruler for ACK Frame -->
+        <line x1="32" y1="236" x2="752" y2="236" stroke="#bfc0c0" stroke-width="1"/>
+        <text x="32" y="230" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">Byte 0</text>
+        <text x="152" y="230" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">1</text>
+        <text x="272" y="230" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">2</text>
+        <text x="392" y="230" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">3</text>
+        <text x="512" y="230" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">4</text>
+        <text x="632" y="230" fill="#5a6580" font-size="8" font-family="'Geist Mono', monospace">5</text>
+
+        <!-- ACK Fields: 6 equal 120px cells (32..752) -->
+        <rect x="32" y="244" width="120" height="72" fill="#ececec" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="92" y="272" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">STX</text>
+        <text x="92" y="290" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">0x02 · 1B</text>
+
+        <rect x="152" y="244" width="120" height="72" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="212" y="272" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">VER</text>
+        <text x="212" y="290" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">0x01 · 1B</text>
+
+        <rect x="272" y="244" width="120" height="72" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="332" y="272" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">SEQ</text>
+        <text x="332" y="290" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">Echoed · 1B</text>
+
+        <rect x="392" y="244" width="120" height="72" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="452" y="272" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">STATUS</text>
+        <text x="452" y="290" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">1=OK / 0=ERR</text>
+
+        <rect x="512" y="244" width="120" height="72" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.6"/>
+        <text x="572" y="272" fill="#bf4520" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">CODE</text>
+        <text x="572" y="290" fill="#2d3142" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">0..4 · 1B</text>
+
+        <rect x="632" y="244" width="120" height="72" fill="#ececec" stroke="#2d3142" stroke-width="1.2"/>
+        <text x="692" y="272" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif" text-anchor="middle">ETX</text>
+        <text x="692" y="290" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace" text-anchor="middle">0x03 · 1B</text>
+
+        <!-- Error code summary strip -->
+        <line x1="32" y1="348" x2="928" y2="348" stroke="rgba(45,49,66,0.12)" stroke-width="1"/>
+        <text x="32" y="372" fill="#4f5d75" font-size="9" font-family="'Geist Mono', monospace">ACK CODES:  0 = OK  ·  1 = Invalid  ·  2 = Overflow (&gt;384B)  ·  3 = XOR Mismatch  ·  4 = ERR_SAFETY_BLOCKED</text>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

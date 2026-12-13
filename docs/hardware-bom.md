@@ -2,6 +2,8 @@
 
 [Back to Repository Root](../README.md) · [Hardware Wiring](hardware-wiring.md)
 
+![RubberOtter Hardware BOM and Enclosure Subsystems](assets/hardware-enclosure-bom.svg)
+
 ## Bill of Materials
 
 | Qty | Component | Specification | Notes |

@@ -40,6 +40,8 @@ def render_api_docs() -> str:
         "",
         "Auto-generated from Python source signatures via `scripts/generate_api_docs.py`.",
         "",
+        "![RubberOtter Python SDK Layer Stack](assets/sdk-layers.svg)",
+        "",
     ]
 
     for mod_name in MODULES:

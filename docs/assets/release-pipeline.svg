@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="rel-pipe-title rel-pipe-desc" id="release-pipeline-root">
+        <title id="rel-pipe-title">RubberOtter Release Verification Pipeline</title>
+        <desc id="rel-pipe-desc">Four-stage release pipeline: Conventional Commit triggers CI gates (6-target firmware build, cppcheck, Python/Node tests, simulator HIL), which publishes signed .hex, SHA256SUMS, keyless Cosign bundle, and SPDX SBOM for local verification via verify_release.py.</desc>
+        <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #release-pipeline-root { --color-paper: #f5f5f5;
+      --color-ink: #2d3142;
+      --color-muted: #4f5d75;
+      --color-accent: #bf4520;
+      --font-sans: 'Geist', system-ui, sans-serif;
+      --font-serif: 'Instrument Serif', serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace; }
+      #release-pipeline-root { font-family: var(--font-sans); color: var(--color-ink); }
+      #release-pipeline-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#release-pipeline-root .diagram-container { overflow-x: visible; }
+}</style>
+          <marker id="release-pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+          <marker id="release-pipeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+        <!-- Connectors -->
+        <line x1="216" y1="116" x2="256" y2="116" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#release-pipeline-arrow)"/>
+        <line x1="472" y1="116" x2="512" y2="116" stroke="#bf4520" stroke-width="1.6" marker-end="url(#release-pipeline-arrow-accent)"/>
+        <line x1="728" y1="116" x2="768" y2="116" stroke="#4f5d75" stroke-width="1.5" marker-end="url(#release-pipeline-arrow)"/>
+
+        <!-- Stage 1 -->
+        <rect x="24" y="44" width="192" height="144" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <rect x="36" y="56" width="56" height="14" rx="2" fill="#ececec"/>
+        <text x="64" y="66" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle">STAGE 1</text>
+        <text x="36" y="92" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif">Source &amp; Tag</text>
+        <text x="36" y="114" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">Conventional Commits</text>
+        <text x="36" y="132" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">Release Please bump</text>
+        <text x="36" y="150" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">check-versions sync</text>
+
+        <!-- Stage 2 -->
+        <rect x="256" y="44" width="216" height="144" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <rect x="268" y="56" width="56" height="14" rx="2" fill="#ececec"/>
+        <text x="296" y="66" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle">STAGE 2</text>
+        <text x="268" y="92" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif">CI &amp; Security Gates</text>
+        <text x="268" y="114" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">6× PlatformIO + cppcheck</text>
+        <text x="268" y="132" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">RAM ≤ 85% · Flash ≤ 95%</text>
+        <text x="268" y="150" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">Python / Node / CodeQL</text>
+        <text x="268" y="168" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">Simulator HIL dry-run</text>
+
+        <!-- Stage 3 (Focal) -->
+        <rect x="512" y="44" width="216" height="144" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1.6" fill-opacity="0.08"/>
+        <rect x="524" y="56" width="84" height="14" rx="2" fill="#bf4520"/>
+        <text x="566" y="66" fill="#f5f5f5" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle">STAGE 3 · SIGN</text>
+        <text x="524" y="92" fill="#bf4520" font-size="13" font-weight="600" font-family="'Geist', sans-serif">Signed Artifacts</text>
+        <text x="524" y="114" fill="#2d3142" font-size="8.5" font-family="'Geist Mono', monospace">6× firmware-*.hex</text>
+        <text x="524" y="132" fill="#2d3142" font-size="8.5" font-family="'Geist Mono', monospace">SHA256SUMS + Cosign</text>
+        <text x="524" y="150" fill="#2d3142" font-size="8.5" font-family="'Geist Mono', monospace">SPDX SBOM (.spdx.json)</text>
+        <text x="524" y="168" fill="#2d3142" font-size="8.5" font-family="'Geist Mono', monospace">PyPI wheel + attestations</text>
+
+        <!-- Stage 4 -->
+        <rect x="768" y="44" width="168" height="144" rx="6" fill="#f5f5f5" stroke="#2d3142" stroke-width="1.2"/>
+        <rect x="780" y="56" width="56" height="14" rx="2" fill="#ececec"/>
+        <text x="808" y="66" fill="#4f5d75" font-size="7" font-family="'Geist Mono', monospace" text-anchor="middle">STAGE 4</text>
+        <text x="780" y="92" fill="#2d3142" font-size="13" font-weight="600" font-family="'Geist', sans-serif">Local Verify</text>
+        <text x="780" y="114" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">verify_release.py</text>
+        <text x="780" y="132" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">Web Serial SHA-256</text>
+        <text x="780" y="150" fill="#5a6580" font-size="8.5" font-family="'Geist Mono', monospace">Physical bench HIL</text>
+
+        <!-- Footer strip -->
+        <line x1="24" y1="224" x2="936" y2="224" stroke="#2d3142" stroke-width="1" stroke-opacity="0.12"/>
+        <text x="24" y="248" fill="#5a6580" font-size="9" font-family="'Geist Mono', monospace">EVIDENCE SEPARATION: CI/simulator checks are automated per release; physical Rev 1.2 bench &amp; soak tests are tracked separately.</text>
+      </svg>

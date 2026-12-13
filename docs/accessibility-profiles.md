@@ -2,6 +2,8 @@
 
 RubberOtter provides built-in accessibility profiles (`rubberotter.accessibility`) for alternative input hardware and user-approved assistive workflows.
 
+![RubberOtter Assistive Workflow Pipeline](assets/accessibility-flow.svg)
+
 ## Built-in Profiles
 
 | Profile | Target Use Case | Key Hold | Dwell | Haptic Feedback |

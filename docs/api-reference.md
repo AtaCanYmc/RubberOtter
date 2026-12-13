@@ -2,6 +2,8 @@
 
 Auto-generated from Python source signatures via `scripts/generate_api_docs.py`.
 
+![RubberOtter Python SDK Layer Stack](assets/sdk-layers.svg)
+
 ## `rubberotter.protocol`
 
 Rubber Otter Protocol Module

@@ -13,6 +13,8 @@ The Rubber Otter ecosystem uses a hybrid communication protocol designed for low
 
 ## 2. Framed ASCII Packet Structure
 
+![RubberOtter Wire Protocol v1 Packet Structure](assets/protocol-packet.svg)
+
 Every multi-byte command frame follows this strict framing format:
 
 ```text

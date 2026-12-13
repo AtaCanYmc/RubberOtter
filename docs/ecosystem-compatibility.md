@@ -2,6 +2,8 @@
 
 RubberOtter is part of a three-repository open-source hardware ecosystem sharing the RubberOtter v1 binary wire protocol (`STX 0x02 | VER 0x01 | SEQ | LEN_HI | LEN_LO | PAYLOAD | XOR(PAYLOAD) | ETX 0x03`).
 
+![RubberOtter Three-Repository Ecosystem](assets/ecosystem-architecture.svg)
+
 ## Project Roles
 
 | Repository | Hardware / Platform | Role |
