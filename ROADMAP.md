@@ -2,7 +2,7 @@
 
 Delivered milestones and planned technical work for RubberOtter (`ATmega32U4` + `HM-10`/`ESP32` hardware, Caterina 1200 bps Web Serial AVR109 flasher in `site/`, and `rubberotter` Python SDK/CLI/MCP).
 
-Current engineering priority is hardening security, reliability, testability, and hardware productization before adding new HID commands.
+Current release line: **`v1.5.0`**. Next engineering focus is **verification, physical hardware validation, website/developer experience, and long-term sustainability** — explicitly distinguishing code-complete / CI-verified capabilities from physically bench-verified production readiness.
 
 ---
 
@@ -14,6 +14,8 @@ Current engineering priority is hardening security, reliability, testability, an
 | [RubberOrca](https://github.com/AtaCanYmc/RubberOrca) | Next-generation single-chip ESP32-S3 hardware platform |
 | [RubberDeck](https://github.com/AtaCanYmc/RubberDeck) | Shared desktop, mobile, and PWA control UI |
 
+Shared standards across the three repositories: documentation conventions, security policies, wire-protocol compatibility tests, error-code taxonomy, and release acceptance criteria.
+
 ---
 
 ## Delivered Milestones
@@ -21,8 +23,7 @@ Current engineering priority is hardening security, reliability, testability, an
 ### v1.0.x – v1.2.x: Core ATmega32U4 Firmware & Framing
 - ATmega32U4 firmware (`firmware/`) with native USB HID keyboard and mouse emulation.
 - RubberOtter v1 binary framing (`STX`/`VER`/`SEQ`/`LEN`/`PAYLOAD`/`XOR`/`ETX`) with 6-byte ACK responses and single-byte fallback shortcuts (`0x11`–`0x85`).
-- 512-byte UART ring buffer state machine for `Serial1` (`9600` baud).
-- EEPROM non-volatile macro storage (`m0`–`m5`) and background mouse jiggler task.
+- 512-byte UART ring buffer state machine, EEPROM macro storage (`m0`–`m5`), and background mouse jiggler.
 
 ### v1.3.x: Python SDK, CLI & MCP Server
 - `rubberotter` Python package (`python/`) supporting BLE GATT (`0xFFE0`/`0xFFE1` via Bleak) and USB CDC Serial (PySerial).
@@ -30,87 +31,88 @@ Current engineering priority is hardening security, reliability, testability, an
 - Automated PyPI publishing via Trusted Publishing.
 
 ### v1.4.0: Hardware-Focused Split & Editorial Docs
-- Decoupled control PWA and Capacitor 8 mobile apps into [RubberDeck](https://github.com/AtaCanYmc/RubberDeck).
-- Extracted zero-build static Caterina 1200 bps Web Serial Flasher and live payload simulator into `site/` (GitHub Pages).
-- Unified Release Please versioning (`vX.Y.Z`) with automatic ATmega32U4 `.hex` release assets, PyPI Trusted Publishing, and Homebrew distribution (`AtaCanYmc/tap/rubberotter`).
-- Single-chip ESP32-S3 successor shipped separately as [RubberOrca](https://github.com/AtaCanYmc/RubberOrca).
-- Editorial HTML + SVG architecture, sequence, wiring, and MCP diagrams in `docs/assets/`.
+- Decoupled control PWA and Capacitor 8 mobile apps into [RubberDeck](https://github.com/AtaCanYmc/RubberDeck); shipped ESP32-S3 successor separately as [RubberOrca](https://github.com/AtaCanYmc/RubberOrca).
+- Extracted zero-build Caterina 1200 bps Web Serial AVR109 Flasher and live payload simulator into `site/` (GitHub Pages) with one-click GitHub Releases `.hex` fetching and first-page ACK latency logging.
+- Unified Release Please versioning (`vX.Y.Z`), Homebrew distribution (`AtaCanYmc/tap/rubberotter`), editorial SVG diagrams, and launch video.
 
-### Delivered on `main` (Post-v1.4.0)
-- Direct AVR109 Intel HEX flashing, one-click GitHub Releases `.hex` fetching, and first-page ACK latency logging in `site/`.
-- Host-side PlatformIO native unit tests (`firmware/test/test_protocol/`) running in `.github/workflows/ci-firmware.yml`.
-- Compile-time UART baud rate configuration (`BLE_UART_BAUD`) and non-US HID keymap tables (`firmware/src/Keymaps.h`: `KEYMAP_TR_Q`, `KEYMAP_DE`, `KEYMAP_UK`, plus `pro_micro_hid_trq` env).
-- Hardware Bill of Materials (`docs/hardware-bom.md`), 3D-printable enclosure STLs (`hardware/enclosure/`), and release firmware checksums (`SHA256SUMS-firmware.txt`).
-- Launch demo video embedded in `README.md` and `site/`.
+### v1.5.0: Security Hardening, Simulation, Testing & Open Hardware
+- **Firmware safety & quality:** `Safety` state machine (`SAFETY_PASSIVE` default via `SAFE_MODE_DEFAULT=1`, `SAFETY_ARMED`, `SAFETY_ESTOPPED`), Pin 3 Confirm & Pin 4 E-Stop support, USB disconnect fail-safe, `ACK code 4` (`ERR_SAFETY_BLOCKED`), `MacroStore` bounds fix, compile-time `BLE_UART_BAUD`, and `Keymaps.h` (`TR_Q`/`DE`/`UK`).
+- **Hardened Web API & MCP:** Per-app thread-safe `DeviceSessionManager` (no global mutable state), default-deny Bearer/API-Key auth, `X-Confirm-Action` confirmation, typed request validation, `GET /api/health` diagnostics, MCP `ApprovalPolicy`, `rubberotter_estop`, and privacy-safe `AuditLogger`.
+- **Simulation, diagnostics & accessibility:** Isolated `VirtualRubberOtter` simulator (zero OS HID injection), `DeviceHealthTracker`, `AccessibilityProfile` & `AssistiveWorkflowRunner`, optional Python extras (`[web]`, `[dev]`, `[docs]`), clean-venv wheel smoke tests, and Linux/macOS/Windows CI (`82` Python tests, `16` native firmware Unity tests, `3` `site/` Node tests).
+- **CI/CD & verified releases:** Enforced `platformio check --pattern="src/**" --fail-on-defect=high --fail-on-defect=medium`, all 6 firmware targets in CI, RAM (≤ 85%) / Flash (≤ 95%) budget checks, keyless Sigstore Cosign signing + GitHub build provenance + SPDX SBOM (`scripts/verify_release.py`), and HIL smoke harness (`scripts/hil_smoke.py`).
+- **Open hardware & community:** Editable OpenSCAD enclosure (`rubberotter-enclosure.scad`), KiCad 8 schematic (`rubberotter-rev1.kicad_sch`), versioned BOM (`bom-rev1.2.csv`), hardware revision & QC guide, versioned SDK API reference (`docs/api-reference.md`), `skills/` catalog, 12-page GitHub Wiki, and GitHub Discussions + templates.
 
 ---
 
 ## Planned Milestones
 
-### v1.4.1: Security & Quality Hardening *(P0 — Critical)*
-- **Safe operation defaults:** passive idle state on boot, physical user confirmation before HID execution, physical emergency-stop mechanism, and automatic safe-state recovery on disconnect.
-- **Web API hardening (`python/rubberotter/web/server.py`):** eliminate global mutable connection state (`active_otter` / `active_target`), enforce default-deny authentication, add typed request validation and structured error responses, and finalize scope (local diagnostics-only UI vs deprecation in favor of `RubberDeck`).
-- **MCP & Web API approval policy:** explicit user-approval gates for device actions and privacy-safe audit logging that never records sensitive payloads or keystrokes.
-- **CI quality gates:** remove `|| true` from `platformio check` in `.github/workflows/ci-firmware.yml`, pin PlatformIO version, add missing build targets (`pro_micro_hid_esp32`, `pro_micro_hid_trq`) to the CI matrix, and enforce flash/RAM memory budgets.
+### v1.5.1: Consistency & Security Verification *(P0 — Critical)*
+- **Version single source of truth:** Eliminate version drift across `SECURITY.md`, docs, and release metadata.
+- **Physical vs. software confirmation boundary:** Clarify and enforce the exact security boundary between physical Pin 3 confirmation and software `safety arm` (`Safety.h`, `SECURITY.md`, `docs/hil-testing.md`), and explicitly document HM-10 unencrypted link boundaries.
+- **Browser firmware verification audit:** Verify integrity (SHA-256), signature status, and target-board compatibility checks in the `site/` flasher flow.
+- **Release evidence baseline:** Collect and link CI/security verification evidence for `v1.5.x`.
 
-### v1.5.0: Testing & Simulation Foundation *(P1 — High)*
-- **Virtual Device Simulator:** isolated software simulator that exercises SDK, CLI, MCP, and UI flows without physical hardware or OS HID injection.
-- **Expanded firmware test suite:** host-side native tests beyond `test_protocol` covering command execution, malformed/corrupted frames, ring-buffer bounds, connection lifecycle, and emergency-stop recovery.
-- **Python & Web API test coverage:** SDK contract tests, unauthorized-access and concurrency/isolation tests for the Web API, and Windows runner coverage in `.github/workflows/ci-python.yml`.
-- **Hardware-in-the-loop (HIL) foundation:** documented HIL test plan and automated physical device health checks.
+### v1.6.0: Website 2.0 & Developer Experience *(P1 — Website)*
+- **Landing page information architecture:** Re-structure `site/` from a developer-only workbench into a product-first landing page (Home, Get Started, Web Flasher, Simulator, Hardware, Diagnostics, Docs, Ecosystem, Security, Community, Releases).
+- **Guided Setup Wizard:** Step-by-step OS, browser Web Serial, and board compatibility check before flashing.
+- **ES Module refactor (no framework rewrite):** Split `site/app.js` into focused ES modules (`release-service.js`, `verification.js`, `flasher-ui.js`, `simulator-ui.js`, `diagnostics-ui.js`, `accessibility.js`) while keeping zero-build GitHub Pages deployment.
+- **Firmware Verification Panel & Release Health Dashboard:** Display firmware version, target board, SHA-256/Cosign verification state, CI health, and memory usage.
+- **Interactive Learning Lab & Versioned Docs Portal:** Safe zero-HID interactive walkthroughs and searchable versioned MkDocs Material documentation.
+- **SEO, performance & accessibility:** Standardize custom domain (`atacanymc.com.tr/RubberOtter/`), add 1200×630 social card, self-hosted fonts, click-to-load YouTube, GitHub API rate-limit/offline handling, Lighthouse CI, and WCAG 2.2 AA audit.
 
-### v1.6.0: SDK & Developer Experience *(P1–P2)*
-- **Optional package dependencies:** split `python/pyproject.toml` into `rubberotter` (core SDK), `rubberotter[web]`, `rubberotter[dev]`, and `rubberotter[docs]`, and reassess the PyPI `Development Status` classifier until security and hardware test criteria are met.
-- **Release packaging checks:** clean-environment wheel installation smoke tests, static asset verification, and CLI entrypoint checks in CI/release.
-- **SDK quality & docs:** static type checking, standardized error hierarchy, and versioned SDK API reference documentation.
-- **Device Health Dashboard:** diagnostics reporting firmware version, link state, memory usage, error counters, and ACK latency telemetry.
+### v1.7.0: Engineering Quality & Verification *(P1 — Repository)*
+- **Fuzz & property-based testing:** Firmware `PacketParser` fuzz testing and Python property-based protocol/state tests.
+- **Strict static typing & coverage gates:** Strict Python type checking (`mypy`/`pyright`), coverage thresholds, and regression gates in CI.
+- **Reproducible builds & supply-chain hardening:** Deterministic firmware build verification, dependency security scanning, pinned GitHub Actions SHA hardening, and automated release evidence manifests.
+- **SDK public API compatibility:** Automated public API contract tests and Python 3.14 CI matrix coverage.
 
-### v1.7.0: Verified Distribution *(P1–P2)*
-- **Signed firmware releases:** cryptographic signing and signature verification alongside `SHA256SUMS`.
-- **Supply-chain transparency:** automated SBOM generation and reproducible firmware build verification.
-- **Flasher verification:** automated browser tests for the `site/` Web Serial / AVR109 flasher and release verification reports.
+### v1.8.0: Hardware Validation & Productization *(P2 — Productization)*
+- **Physical HIL test reports:** Run and publish real ATmega32U4 bench HIL reports alongside simulator runs.
+- **Endurance & electrical safety validation:** Long-duration hardware soak tests, ESD/USB electrical bench verification, and Rev 1.2 assembly QC reports.
+- **Interactive 3D Hardware Viewer:** Browser-based 3D inspection of enclosure models with dimensions and STL/STEP downloads.
 
-### v1.8.0: Hardware Productization *(P2 — Medium)*
-- **Editable hardware sources:** editable CAD/STEP enclosure files and KiCad schematics alongside existing `.stl` exports.
-- **Hardware revision management:** revision numbering, compatibility matrix, versioned BOM, ESD and USB electrical safety review, assembly guide, and production QC checklist.
-- **Hardware sign-off:** physical safety verification and HIL validation per hardware revision.
+### v1.9.0: Ecosystem Integration & Stabilization *(P2 — Productization)*
+- **Cross-repository compatibility CI:** Automated protocol/contract compatibility checks across `RubberOtter`, `RubberOrca`, and `RubberDeck`.
+- **Governance & stability:** Architecture Decision Records (ADRs), public API deprecation policy, privacy-safe diagnostic bundles, and real-user accessibility testing.
 
-### v2.0.0: Stable Ecosystem Release *(P2 — Medium)*
-- **Protocol hardening:** optional authenticated session layer and replay protection (monotonic sequence windows) on bridge modules with sufficient RAM.
-- **Ecosystem contracts:** verified cross-repo compatibility matrix and shared security/quality standards across `RubberOtter`, `RubberOrca`, and `RubberDeck`.
-- **Accessibility profiles:** alternative physical input device support and user-approved assistive automation workflows.
-- **Stability guarantees:** stable SDK and wire-protocol compatibility commitments.
+### v2.0.0: Stable Product Release *(P2 — Productization)*
+- **Protocol hardening (ESP32 bridges):** Optional authenticated session layer and monotonic sequence replay protection on bridge modules with sufficient RAM.
+- **Production release sign-off:** Stable API/protocol compatibility guarantees, verified physical hardware sign-off, migration guide, and formal release acceptance report.
 
 ---
 
 ## Prioritized Backlog
 
 ### P0 — Critical
-- [x] Web API security review and hardening (remove global mutable state, default-deny auth, typed validation)
-- [x] Physical user confirmation and emergency-stop mechanism
-- [x] MCP server user-approval policy and privacy-safe audit logging
-- [x] Enforce CI static analysis quality gate (remove `|| true` on `platformio check`)
+- [ ] Resolve version inconsistencies across `SECURITY.md`, docs, and release metadata
+- [x] Update `ROADMAP.md` milestone statuses to reflect `v1.5.0` delivery
+- [ ] Clarify and verify physical vs. software confirmation security policy (`Safety.h` / `SECURITY.md`)
+- [ ] Audit and enforce firmware integrity & board-compatibility checks in `site/`
 
-### P1 — High
-- [x] Isolated Virtual Device Simulator (no OS HID injection)
-- [x] Expanded native firmware test coverage
-- [x] Hardware-in-the-loop (HIL) test plan and automation
-- [x] Windows CI support in `ci-python.yml`
-- [x] Add missing firmware build targets (`pro_micro_hid_esp32`, `pro_micro_hid_trq`) to CI matrix
-- [x] Enforce firmware flash/RAM memory budget checks in CI
-- [x] Split Python dependencies into optional extras in `pyproject.toml`
-- [x] Clean-environment wheel installation and CLI smoke tests
-- [x] Cryptographic firmware signing and verification
-- [x] Automated SBOM generation
+### P1 — Website
+- [ ] Reorganize `site/` landing page information architecture
+- [ ] Build Guided Setup Wizard (OS, browser Web Serial, and board checks)
+- [ ] Refactor `site/app.js` into modular ES Modules (no framework rewrite)
+- [ ] Add Firmware Verification Panel (SHA-256, Cosign status, target board)
+- [ ] Deploy versioned MkDocs Material documentation portal
+- [ ] Standardize custom domain SEO metadata (`atacanymc.com.tr/RubberOtter/`) and 1200×630 social card
+- [ ] Add Lighthouse CI and WCAG 2.2 AA accessibility audits
 
-### P2 — Medium
-- [x] Device Health Dashboard and telemetry diagnostics
-- [x] Automated browser tests for `site/` Web Serial flasher
-- [x] Versioned SDK API reference documentation
-- [x] Editable CAD/STEP and KiCad hardware sources
-- [x] Hardware revision management, versioned BOM, and assembly/QC guides
-- [x] Cross-repo ecosystem compatibility matrix (`RubberOtter` / `RubberOrca` / `RubberDeck`)
-- [x] Accessibility profiles and assistive automation workflows
+### P1 — Repository
+- [ ] Add firmware `PacketParser` fuzz testing infrastructure
+- [ ] Add Python property-based tests for protocol and simulator state
+- [ ] Enforce strict Python static type checking in CI
+- [ ] Add test coverage reporting and regression quality gates
+- [ ] Verify reproducible firmware builds in CI
+- [ ] Generate automated release evidence manifest and harden GitHub Actions supply chain
+
+### P2 — Productization
+- [ ] Publish physical ATmega32U4 HIL test reports
+- [ ] Add Interactive 3D Hardware Viewer to `site/`
+- [ ] Execute long-duration hardware endurance and ESD/electrical safety bench tests
+- [ ] Set up cross-repository compatibility CI (`RubberOtter` / `RubberOrca` / `RubberDeck`)
+- [ ] Conduct accessibility profile user testing and document ADRs / deprecation policy
+- [ ] Finalize `v2.0.0` stable release acceptance criteria and migration guide
 
 ---
 
@@ -118,10 +120,11 @@ Current engineering priority is hardening security, reliability, testability, an
 
 | Area | Reason |
 | --- | --- |
-| Cloud backend | Operational and security overhead not justified for local hardware |
-| User account system | Unnecessary complexity for a local USB/BLE device |
-| New frontend framework | UI lives in [RubberDeck](https://github.com/AtaCanYmc/RubberDeck) |
-| Microservice architecture | Disproportionate to project scale |
+| Cloud backend & user accounts | Operational and security overhead not justified for local hardware |
+| React / Next.js website rewrite | Zero-build static HTML/CSS/ES Modules is faster and simpler for GitHub Pages |
+| New frontend control app | Shared UI lives in [RubberDeck](https://github.com/AtaCanYmc/RubberDeck) |
 | Additional MCU families | Classic ATmega32U4 (`RubberOtter`) and ESP32-S3 (`RubberOrca`) cover current hardware scope |
 | Extra AI provider SDKs | MCP already serves as the standard integration layer |
-| Full firmware rewrite | Existing modular C++ layout (`PacketParser`, `CommandExecutor`, `Hardware`, `MacroStore`) can be hardened incrementally |
+| Full firmware rewrite | Existing modular C++ layout can be hardened and verified incrementally |
+| Premature production-ready claims | Do not declare `v2.0.0` production-ready without physical bench HIL & safety verification |
+| Feature-count-only HID commands | Prioritize verification, reliability, and UX over adding unverified commands |
