@@ -2,7 +2,7 @@
 
 Delivered milestones and planned technical work for RubberOtter (`ATmega32U4` + `HM-10`/`ESP32` hardware, Caterina 1200 bps Web Serial AVR109 flasher in `site/`, and `rubberotter` Python SDK/CLI/MCP).
 
-Current release line: **`v1.6.0`**. Next engineering focus is **verification, physical hardware validation, website/developer experience, and long-term sustainability** — explicitly distinguishing code-complete / CI-verified capabilities from physically bench-verified production readiness.
+Current release: [`version.txt`](version.txt). P2 productization adds enclosure CAD validation, offline ecosystem checks, and a draft [release acceptance and migration plan](docs/productization.md). Physical validation and stable release sign-off require recorded bench evidence.
 
 ---
 
@@ -73,12 +73,12 @@ Shared standards across the three repositories: documentation conventions, secur
 ### v1.9.0: Hardware Validation & Ecosystem Stabilization *(P2 — Productization)*
 - **Physical HIL test reports:** Run and publish real ATmega32U4 bench HIL reports alongside simulator runs.
 - **Endurance & electrical safety validation:** Long-duration hardware soak tests, ESD/USB electrical bench verification, and Rev 1.2 assembly QC reports.
-- **Interactive 3D Hardware Viewer:** Browser-based 3D inspection of enclosure models with dimensions and STL/STEP downloads.
-- **Cross-repository compatibility CI & governance:** Automated protocol/contract compatibility checks across `RubberOtter`, `RubberOrca`, and `RubberDeck`, ADRs, public API deprecation policy, privacy-safe diagnostic bundles, and real-user accessibility testing.
+- **Interactive 3D Hardware Viewer:** The site previews each legacy STL, reports its mesh bounds, and offers the separate Rev 1.2 OpenSCAD source and verified top and bottom STEP solids.
+- **Cross-repository compatibility CI & governance:** The offline codec gate uses reviewed RubberOrca and RubberDeck commits. The documentation records the baseline decision and API deprecation policy, and the web flasher exports versioned diagnostic JSON. Transport verification and real-user accessibility testing remain open.
 
 ### v2.0.0: Stable Product Release *(P2 — Productization)*
-- **Protocol hardening (ESP32 bridges):** Optional authenticated session layer and monotonic sequence replay protection on bridge modules with sufficient RAM.
-- **Production release sign-off:** Stable API/protocol compatibility guarantees, verified physical hardware sign-off, migration guide, and formal release acceptance report.
+- **Protocol hardening (ESP32 bridges):** Optional authenticated session layer and monotonic sequence replay protection remain open. Implementation and validation depend on the bridge firmware and the clients that negotiate the session.
+- **Production release sign-off:** A draft acceptance and migration plan is available. Final API/protocol compatibility guarantees and sign-off require evidence from the release candidate, including physical validation.
 
 ---
 
@@ -109,11 +109,14 @@ Shared standards across the three repositories: documentation conventions, secur
 
 ### P2 — Productization
 - [ ] Publish physical ATmega32U4 HIL test reports
-- [ ] Add Interactive 3D Hardware Viewer to `site/`
+- [x] Add an interactive enclosure viewer with STL dimensions and downloads to `site/`
+- [x] Publish and verify the Rev 1.2 STEP exports
 - [ ] Execute long-duration hardware endurance and ESD/electrical safety bench tests
-- [ ] Set up cross-repository compatibility CI (`RubberOtter` / `RubberOrca` / `RubberDeck`)
-- [ ] Conduct accessibility profile user testing and document ADRs / deprecation policy
-- [ ] Finalize `v2.0.0` stable release acceptance criteria and migration guide
+- [x] Add an offline cross-repository codec gate for reviewed RubberOrca and RubberDeck revisions
+- [x] Document the compatibility ADR and deprecation policy and add a privacy-safe diagnostic export
+- [ ] Conduct accessibility profile testing with real users
+- [x] Draft `v2.0.0` acceptance criteria and the migration checklist
+- [ ] Complete release-candidate validation and record stable release sign-off
 
 ---
 

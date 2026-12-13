@@ -27,3 +27,15 @@ RubberOtter is part of a three-repository open-source hardware ecosystem sharing
 - All repositories follow Conventional Commits and automated Release Please versioning.
 - Wire framing truth is always big-endian `LEN_HI | LEN_LO` with XOR over payload bytes only and 6-byte ACK responses.
 - HID execution must fail safe on disconnect and honor `ACK code 4` (`ERR_SAFETY_BLOCKED`) without blind retries.
+
+## Offline interoperability gate
+
+The productization workflow checks RubberOtter and RubberOrca's Python wire codecs against RubberDeck's TypeScript codec and both device profiles. It checks the 384-byte and 1,024-byte limits, UTF-8 byte counts, big-endian length transitions, sequence wrap, payload XOR, truncated or corrupt frames, and six-byte ACKs including code 4. The RubberDeck baseline preserves the numeric code 4, while its error-description helper labels it generically. Verify the UI's handling separately when updating that baseline.
+
+The workflow selects reviewed peer commits by SHA. A change on either peer's default branch enters the gate when its pin is updated in [the productization workflow](https://github.com/AtaCanYmc/RubberOtter/blob/main/.github/workflows/ci-productization.yml). The gate exercises encoders and ACK decoders in memory. Physical transports, browser-to-board behavior, and user-facing recovery require their own evidence.
+
+```sh
+node scripts/check_ecosystem_protocol.mjs /path/to/RubberOrca /path/to/RubberDeck
+```
+
+Use Node 24+ and Python 3.12+. The tool loads only the peer protocol modules and needs no peer package installation.

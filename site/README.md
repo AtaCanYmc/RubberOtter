@@ -12,6 +12,7 @@ Zero-build static HTML, CSS, and ES Module application deployed to GitHub Pages 
 - `diagnostics-ui.js` — 3-step Guided Setup Wizard (OS, browser Web Serial, board check) and privacy-safe Diagnostics panel.
 - `simulator-ui.js` — Safe zero-HID Interactive Learning Lab and RubberOtter v1 wire-frame payload simulator.
 - `accessibility.js` — Keyboard roving-tabindex tablists, Invoker Command copy buttons, PCB hotspots, and click-to-load `youtube-nocookie.com` video facade.
+- `enclosure-model.js` and `enclosure-ui.js` — On-demand binary STL parsing and Canvas 2D enclosure preview with pointer and keyboard controls.
 
 ## Capabilities
 
@@ -20,6 +21,10 @@ Zero-build static HTML, CSS, and ES Module application deployed to GitHub Pages 
 - Enforces fail-closed SHA-256 verification (Web Crypto `SubtleCrypto` against `SHA256SUMS-firmware.txt` / GitHub Release API digest), Intel HEX record checksum validation, ATmega32U4 28,672-byte flash bounds, exact target-board compatibility matching, and AVR109 `0x0d` ACK verification.
 - Reports Sigstore Cosign bundle presence (`SHA256SUMS-firmware.txt.sigstore.json`) and directs users to offline signature verification via `python3 scripts/verify_release.py --cosign`.
 - Provides an offline RubberOtter v1 packet simulator.
+- Inspects the two enclosure STLs individually and shows their mesh bounds. Downloads remain available when the preview fails.
+- Offers STEP solids for the separate Rev 1.2 OpenSCAD design and a versioned, allowlisted browser diagnostic JSON download.
+
+The website serves copies of the enclosure files from `site/enclosure/` so GitHub Pages and the local static server use the same paths. When updating a file in `hardware/enclosure/`, update its website copy in the same change. The site tests compare the bytes and check the published mesh dimensions.
 
 ## Local Preview
 

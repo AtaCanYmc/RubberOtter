@@ -1,0 +1,71 @@
+name: CI - Enclosure CAD & ecosystem interoperability
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'hardware/enclosure/**'
+      - 'site/enclosure/**'
+      - 'python/rubberotter/protocol.py'
+      - 'scripts/export_enclosure_step.py'
+      - 'scripts/test_enclosure_step.py'
+      - 'scripts/check_ecosystem_protocol.*'
+      - '.github/workflows/ci-productization.yml'
+  pull_request:
+    branches: [main, master]
+    paths:
+      - 'hardware/enclosure/**'
+      - 'site/enclosure/**'
+      - 'python/rubberotter/protocol.py'
+      - 'scripts/export_enclosure_step.py'
+      - 'scripts/test_enclosure_step.py'
+      - 'scripts/check_ecosystem_protocol.*'
+      - '.github/workflows/ci-productization.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enclosure:
+    name: Verify STEP solids and website copies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install --only-binary=:all: cadquery-ocp-novtk==7.9.3.1.1
+      - run: python scripts/export_enclosure_step.py --check
+      - run: python scripts/test_enclosure_step.py
+
+
+  interoperability:
+    name: Check RubberOtter, RubberOrca & RubberDeck codecs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: AtaCanYmc/RubberOrca
+          ref: ad381c8cc68cbcd8bb41c5d5277266d6f2e0d77d
+          path: peers/RubberOrca
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: AtaCanYmc/RubberDeck
+          ref: 87456045bfef847a84455922c013866fbb2e11f5
+          path: peers/RubberDeck
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - run: node scripts/check_ecosystem_protocol.mjs peers/RubberOrca peers/RubberDeck

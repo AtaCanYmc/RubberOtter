@@ -455,6 +455,7 @@
       <div class="section-head">
         <span class="mono section-index" data-i18n>HARDWARE &amp; WIRING</span>
         <h2 data-i18n>Dual-chip HID with 3.3V BLE isolation &amp; Rev 1.2 safety.</h2>
+        <a href="#enclosure-viewer" class="enclosure-jump inline-link" data-i18n>Open the 3D enclosure viewer</a>
       </div>
 
       <div class="specs-container">
@@ -490,6 +491,50 @@
       </div>
     </section>
 
+    <section class="section container" id="enclosure-viewer" aria-labelledby="enclosureHeading">
+      <div class="section-head">
+        <h2 id="enclosureHeading" data-i18n>Inspect the enclosure in 3D.</h2>
+        <p class="enclosure-intro" data-i18n>The two STL files are shown individually. Check their dimensions against your hardware before printing.</p>
+      </div>
+
+      <div class="enclosure-layout">
+        <canvas width="640" height="400" aria-hidden="true" data-i18n>3D preview unavailable.</canvas>
+        <div class="enclosure-controls">
+          <label for="enclosurePart" data-i18n>Enclosure model</label>
+          <select class="file-input" id="enclosurePart" data-enclosure-part disabled>
+            <option value="top" data-i18n>Top shell</option>
+            <option value="bottom" data-i18n>Bottom base</option>
+          </select>
+          <button type="button" class="btn btn-primary" data-load-model hidden data-i18n>Load 3D preview</button>
+          <p class="field-hint" role="status"></p>
+          <dl class="enclosure-dimensions">
+            <dt data-i18n>Model bounds (X × Y × Z)</dt>
+            <dd class="mono">—</dd>
+          </dl>
+          <fieldset disabled>
+            <legend data-i18n>View controls</legend>
+            <label for="modelYaw" data-i18n>Rotate horizontally</label>
+            <input id="modelYaw" data-yaw type="range" min="-180" max="180" value="-30" />
+            <label for="modelPitch" data-i18n>Tilt</label>
+            <input id="modelPitch" data-pitch type="range" min="-90" max="90" value="32" />
+            <label for="modelZoom" data-i18n>Zoom</label>
+            <input id="modelZoom" data-zoom type="range" min="65" max="220" value="105" />
+            <button type="button" class="btn btn-ghost" data-i18n>Reset view</button>
+          </fieldset>
+        </div>
+      </div>
+
+      <ul class="enclosure-downloads mono" role="list">
+        <li><a href="./enclosure/otter-top.stl" download class="inline-link" data-i18n>Top shell STL</a></li>
+        <li><a href="./enclosure/ro-bottom.stl" download class="inline-link" data-i18n>Bottom base STL</a></li>
+        <li><a href="./enclosure/rubberotter-enclosure.scad" download class="inline-link" data-i18n>Rev 1.2 OpenSCAD source</a></li>
+        <li><a href="./enclosure/rev1.2-top.step" download class="inline-link" data-i18n>Rev 1.2 top shell STEP</a></li>
+        <li><a href="./enclosure/rev1.2-bottom.step" download class="inline-link" data-i18n>Rev 1.2 bottom base STEP</a></li>
+      </ul>
+      <p class="field-hint" data-i18n>The Rev 1.2 OpenSCAD source is a separate design with different dimensions.</p>
+      <noscript><p class="field-hint">Enable JavaScript to use the 3D preview. You can still download the models.</p></noscript>
+    </section>
+
     <!-- 05 // BROWSER DIAGNOSTICS & READINESS -->
     <section class="section container" id="diagnostics">
       <div class="section-head">
@@ -507,6 +552,7 @@
         </div>
         <div class="workbench-actions">
           <button type="button" id="copyDiagBtn" class="btn btn-ghost mono" data-i18n>Copy Privacy-Safe Diagnostic Summary</button>
+          <button type="button" id="downloadDiagBtn" class="btn btn-ghost mono" data-i18n>Download Diagnostic JSON</button>
           <span id="copyDiagStatus" class="mono field-hint" aria-live="polite"></span>
         </div>
       </div>

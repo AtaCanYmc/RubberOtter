@@ -64,6 +64,31 @@ export function collectBrowserCapabilities({
   return { os, webSerial, subtleCrypto, secureContext, clipboard, ready };
 }
 
+export function buildDiagnosticBundle(capabilities, state = {}) {
+  const osFamilies = ["Mobile", "ChromeOS", "macOS", "Windows", "Linux", "Desktop"];
+  const os = capabilities.os?.name;
+  const board = Object.hasOwn(BOARD_TARGETS, state.selectedBoard) ? state.selectedBoard : null;
+  const latency = state.lastAckMs;
+  const release = state.releaseSummary;
+  const releaseSource = release?.fromCache === true ? "cache"
+    : release?.rateLimited === true ? "rate-limited"
+    : release?.offline === true ? "offline"
+    : release ? "live" : "unknown";
+  return {
+    schemaVersion: 1,
+    os: osFamilies.includes(os) ? os : "unknown",
+    browser: {
+      webSerial: capabilities.webSerial === true,
+      sha256: capabilities.subtleCrypto === true,
+      secureContext: capabilities.secureContext === true,
+    },
+    board,
+    caterinaBaud: board ? BOARD_TARGETS[board].caterinaBaud : null,
+    releaseSource,
+    firstPageAckMs: Number.isFinite(latency) && latency >= 0 ? latency : null,
+  };
+}
+
 export function initSetupWizard({ doc = document, capabilities, getSelectedBoard, onSelectBoard }) {
   const osEl = doc.getElementById("wizOsStatus");
   const osHintEl = doc.getElementById("wizOsHint");
@@ -114,6 +139,7 @@ export function initDiagnosticsPanel({ doc = document, nav = navigator, capabili
   const releaseEl = doc.getElementById("diagRelease");
   const latencyEl = doc.getElementById("diagLatency");
   const copyDiagBtn = doc.getElementById("copyDiagBtn");
+  const downloadDiagBtn = doc.getElementById("downloadDiagBtn");
   const copyDiagStatus = doc.getElementById("copyDiagStatus");
 
   setText(serialEl, capabilities.webSerial ? "AVAILABLE" : "UNAVAILABLE");
@@ -156,6 +182,25 @@ export function initDiagnosticsPanel({ doc = document, nav = navigator, capabili
       }
     });
   }
+
+  downloadDiagBtn?.addEventListener("click", () => {
+    let url;
+    const link = doc.createElement("a");
+    try {
+      const json = JSON.stringify(buildDiagnosticBundle(capabilities, getState()), null, 2) + "\n";
+      url = URL.createObjectURL(new Blob([json], { type: "application/json" }));
+      link.href = url;
+      link.download = "rubberotter-diagnostics.json";
+      doc.body.append(link);
+      link.click();
+      setText(copyDiagStatus, "Diagnostic download started.");
+    } catch {
+      setText(copyDiagStatus, "Diagnostic download unavailable.");
+    } finally {
+      link.remove();
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  });
 
   return { update };
 }

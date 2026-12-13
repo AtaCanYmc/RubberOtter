@@ -29,8 +29,10 @@ import {
 } from "./js/verification.js";
 
 import { initLanguage, setText } from "./js/i18n.js";
+import { initEnclosureViewer } from "./js/enclosure-ui.js";
 
 initLanguage();
+initEnclosureViewer(document.getElementById("enclosure-viewer"));
 
 const motionQuery =
   typeof window !== "undefined" && typeof window.matchMedia === "function"
