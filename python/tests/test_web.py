@@ -208,6 +208,14 @@ class TestWebDashboardAPI(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertTrue(json.loads(res.data)["success"])
 
+    def test_api_health_endpoint(self):
+        res = self.client.get("/api/health", headers=self.auth_headers)
+        self.assertEqual(res.status_code, 200)
+        data = json.loads(res.data)
+        self.assertIn("sdk_version", data)
+        self.assertIn("telemetry", data)
+        self.assertEqual(data["telemetry"]["commands_sent"], 0)
+
     @patch("rubberotter.web.server.RubberOtter.send")
     @patch("rubberotter.web.server.RubberOtter.connect")
     def test_concurrent_requests_thread_safety(self, mock_connect, mock_send):

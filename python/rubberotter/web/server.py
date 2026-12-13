@@ -10,11 +10,13 @@ import hmac
 import os
 import secrets
 import threading
+import time
 from typing import Any
 
 from flask import Flask, jsonify, render_template, request
 
 from ..client import RubberOtter, RubberOtterConnectionError
+from ..diagnostics import DeviceHealthTracker, collect_health_report
 from ..protocol import PAYLOAD_MAX
 from ..scanner import scan_all
 
@@ -50,6 +52,7 @@ class DeviceSessionManager:
         self._lock = threading.RLock()
         self._otter: RubberOtter | None = None
         self._target: str | None = None
+        self._health = DeviceHealthTracker()
 
     def status(self) -> dict[str, Any]:
         with self._lock:
@@ -94,6 +97,10 @@ class DeviceSessionManager:
             self._disconnect_locked()
             return {"success": True, "message": "Disconnected"}
 
+    def health(self) -> dict[str, Any]:
+        with self._lock:
+            return collect_health_report(self._otter, tracker=self._health)
+
     def send(
         self,
         cmd_str: str,
@@ -115,7 +122,10 @@ class DeviceSessionManager:
                 self._otter = otter
                 self._target = otter.connection_target
 
-            return self._otter.send(cmd_str, raw=raw, no_ack=no_ack)
+            t0 = time.perf_counter()
+            res = self._otter.send(cmd_str, raw=raw, no_ack=no_ack)
+            self._health.record(res, (time.perf_counter() - t0) * 1000.0)
+            return res
 
     def _disconnect_locked(self) -> None:
         if self._otter is not None:
@@ -269,6 +279,10 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
     @app.route("/api/status", methods=["GET"])
     def api_status():
         return jsonify(session.status())
+
+    @app.route("/api/health", methods=["GET"])
+    def api_health():
+        return jsonify(session.health())
 
     @app.route("/api/connect", methods=["POST"])
     def api_connect():

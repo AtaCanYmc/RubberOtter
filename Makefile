@@ -1,5 +1,5 @@
-.PHONY: help venv install dev-python lint test test-firmware test-hil test-all \
-        build-firmware build-firmware-all check-firmware build smoke-wheel serve-site clean
+.PHONY: help venv install dev-python lint test test-firmware test-hil test-site test-all \
+        build-firmware build-firmware-all check-firmware build smoke-wheel docs-api serve-site clean
 
 PYTHON ?= python3
 VENV ?= python/.venv
@@ -18,7 +18,9 @@ help:
 	@echo "  make test               - Run Python SDK/CLI/Web/MCP/Simulator unit tests"
 	@echo "  make test-firmware      - Run PlatformIO host-side native Unity tests"
 	@echo "  make test-hil           - Run HIL smoke test suite in VirtualRubberOtter simulator mode"
-	@echo "  make test-all           - Run lint, Python tests, native firmware tests, and HIL simulator"
+	@echo "  make test-site          - Run automated Node tests for site/ Web Serial flasher"
+	@echo "  make test-all           - Run lint, Python tests, firmware tests, HIL, and site tests"
+	@echo "  make docs-api           - Regenerate versioned docs/api-reference.md"
 	@echo "  make build-firmware     - Compile PlatformIO firmware (override with ENV=<env>)"
 	@echo "  make build-firmware-all - Compile all 6 CI firmware environments"
 	@echo "  make check-firmware     - Run PlatformIO cppcheck static analysis gate (ENV=$(ENV))"
@@ -62,7 +64,13 @@ test-firmware:
 test-hil: venv
 	$(VENV_PYTHON) scripts/hil_smoke.py --simulate
 
-test-all: lint test test-firmware test-hil
+test-site:
+	node --test site/tests/flasher.test.mjs
+
+docs-api: venv
+	$(VENV_PYTHON) scripts/generate_api_docs.py
+
+test-all: lint test test-firmware test-hil test-site
 
 build-firmware:
 	cd firmware && platformio run -e $(ENV)

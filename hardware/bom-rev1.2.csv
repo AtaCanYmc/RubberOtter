@@ -1,0 +1,11 @@
+revision,refdes,qty,component,specification,notes
+1.2,U1,1,ATmega32U4 Board,SparkFun Pro Micro 5V/16MHz or Arduino Leonardo,Native USB HID + Serial1 UART
+1.2,U2,1,BLE Module,HM-10 or BT05 (CC2541 3.3V logic),Default 9600 baud; GATT 0xFFE0/0xFFE1
+1.2,R1,1,Resistor,1 kOhm 1/4W 1%,5V TX1 -> HM-10 RX voltage divider top leg
+1.2,R2,1,Resistor,2 kOhm 1/4W 1%,HM-10 RX -> GND voltage divider bottom leg
+1.2,M1,1,Vibration Motor,3V-5V Coin Motor 10mm x 2.7mm,Optional haptic feedback on Pin 2
+1.2,Q1,1,Driver Transistor,2N2222 NPN or logic-level N-MOSFET,Drives M1 from GPIO Pin 2
+1.2,SW1,1,Tactile Switch,6x6mm momentary NO pushbutton,Pin 3 Confirm -> GND (INPUT_PULLUP)
+1.2,SW2,1,Tactile Switch,6x6mm momentary NO pushbutton,Pin 4 E-Stop -> GND (INPUT_PULLUP)
+1.2,D1,1,ESD Protection Diode,USBLC6-2SC6 or equivalent TVS array,Recommended for production USB D+/D- ESD protection
+1.2,CBL1,1,USB Cable,Data-capable USB-C or Micro-USB,Matches U1 connector

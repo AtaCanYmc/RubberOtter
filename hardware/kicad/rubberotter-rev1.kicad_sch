@@ -1,0 +1,27 @@
+(kicad_sch
+  (version 20231120)
+  (generator "rubberotter-hw")
+  (generator_version "1.2")
+  (uuid "b4e5a2d0-8c1f-4e3a-9b2d-1f4e5a6b7c8d")
+  (paper "A4")
+  (title_block
+    (title "RubberOtter Rev 1.2 - ATmega32U4 + HM-10 + Safety Controls")
+    (date "2026-12-13")
+    (rev "1.2")
+    (company "RubberOtter Open Hardware")
+    (comment 1 "Pin 0/1: HM-10 UART (1k/2k divider on TX1->RX)")
+    (comment 2 "Pin 2: Haptic Motor via 2N2222 NPN")
+    (comment 3 "Pin 3: Physical Confirm (INPUT_PULLUP, active LOW)")
+    (comment 4 "Pin 4: Physical E-Stop (INPUT_PULLUP, active LOW)")
+  )
+  (lib_symbols)
+  (text "U1: SparkFun Pro Micro (ATmega32U4 5V/16MHz)\nU2: HM-10 / BT05 BLE Module (3.3V)\nR1: 1k Ohm (TX1 -> HM10_RX)\nR2: 2k Ohm (HM10_RX -> GND)\nQ1: 2N2222 NPN + M1 Coin Motor (Pin 2)\nSW1: Confirm Pushbutton (Pin 3 -> GND)\nSW2: E-Stop Pushbutton (Pin 4 -> GND)\nD1: USBLC6-2SC6 USB ESD Protection"
+    (exclude_from_sim no)
+    (at 40 40 0)
+    (effects (font (size 2 2)) (justify left top))
+    (uuid "c1d2e3f4-5678-49ab-8cde-0123456789ab")
+  )
+  (sheet_instances
+    (path "/" (page "1"))
+  )
+)

@@ -1,0 +1,29 @@
+name: CI - Web Serial Flasher (site)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'site/**'
+      - '.github/workflows/ci-site.yml'
+  pull_request:
+    branches: [ main, master ]
+    paths:
+      - 'site/**'
+      - '.github/workflows/ci-site.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-site:
+    name: Test Web Serial Flasher (Node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run site/ flasher tests
+        run: node --test site/tests/flasher.test.mjs

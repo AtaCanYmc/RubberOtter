@@ -104,13 +104,13 @@ Current engineering priority is hardening security, reliability, testability, an
 - [x] Automated SBOM generation
 
 ### P2 — Medium
-- [ ] Device Health Dashboard and telemetry diagnostics
-- [ ] Automated browser tests for `site/` Web Serial flasher
-- [ ] Versioned SDK API reference documentation
-- [ ] Editable CAD/STEP and KiCad hardware sources
-- [ ] Hardware revision management, versioned BOM, and assembly/QC guides
-- [ ] Cross-repo ecosystem compatibility matrix (`RubberOtter` / `RubberOrca` / `RubberDeck`)
-- [ ] Accessibility profiles and assistive automation workflows
+- [x] Device Health Dashboard and telemetry diagnostics
+- [x] Automated browser tests for `site/` Web Serial flasher
+- [x] Versioned SDK API reference documentation
+- [x] Editable CAD/STEP and KiCad hardware sources
+- [x] Hardware revision management, versioned BOM, and assembly/QC guides
+- [x] Cross-repo ecosystem compatibility matrix (`RubberOtter` / `RubberOrca` / `RubberDeck`)
+- [x] Accessibility profiles and assistive automation workflows
 
 ---
 
