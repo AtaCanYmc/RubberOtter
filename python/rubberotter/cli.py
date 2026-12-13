@@ -341,6 +341,10 @@ def handle_doctor(args):
 
 
 def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     parent_parser = argparse.ArgumentParser(add_help=False)
     parent_parser.add_argument("--ble-address", "-b", help="Target Bluetooth LE (BLE) device MAC or UUID address")
     parent_parser.add_argument("--target", default="Otter", help="Target BLE advertised name filter (default: Otter)")
