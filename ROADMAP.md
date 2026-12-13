@@ -86,10 +86,10 @@ Current engineering priority is hardening security, reliability, testability, an
 ## Prioritized Backlog
 
 ### P0 — Critical
-- [ ] Web API security review and hardening (remove global mutable state, default-deny auth, typed validation)
-- [ ] Physical user confirmation and emergency-stop mechanism
-- [ ] MCP server user-approval policy and privacy-safe audit logging
-- [ ] Enforce CI static analysis quality gate (remove `|| true` on `platformio check`)
+- [x] Web API security review and hardening (remove global mutable state, default-deny auth, typed validation)
+- [x] Physical user confirmation and emergency-stop mechanism
+- [x] MCP server user-approval policy and privacy-safe audit logging
+- [x] Enforce CI static analysis quality gate (remove `|| true` on `platformio check`)
 
 ### P1 — High
 - [ ] Isolated Virtual Device Simulator (no OS HID injection)

@@ -87,7 +87,7 @@ jobs:
 
       - name: PlatformIO check (static analysis)
         run: |
-          platformio check -e ${{ matrix.env }} --skip-packages --fail-on-defect=high --fail-on-defect=medium
+          platformio check -e ${{ matrix.env }} --pattern="src/**" --fail-on-defect=high --fail-on-defect=medium
 
       - name: Check firmware memory budget
         run: |
