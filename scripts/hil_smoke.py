@@ -41,7 +41,7 @@ def _run_check(name: str, fn) -> dict[str, Any]:
         }
 
 
-def run_hil_suite(client: Any) -> dict[str, Any]:
+def run_hil_suite(client: Any, *, require_physical_confirm: bool = False) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
     def check_connect():
@@ -85,13 +85,36 @@ def run_hil_suite(client: Any) -> dict[str, Any]:
             raise AssertionError(f"safety reset failed: {reset}")
         return {"estop": estop, "arm_blocked": blocked, "reset": reset}
 
+    def check_software_arm_blocked():
+        arm = client.send("safety arm")
+        if arm.get("success") or arm.get("code") != 4:
+            raise AssertionError(
+                f"Expected wire safety arm to be blocked (code 4) under PHYS_ONLY policy, got: {arm}"
+            )
+        return arm
+
+    def check_estop_blocks_software_reset():
+        estop = client.send("estop")
+        if not estop.get("success"):
+            raise AssertionError(f"estop failed: {estop}")
+        reset = client.send("safety reset")
+        if reset.get("success") or reset.get("code") != 4:
+            raise AssertionError(
+                f"Expected wire safety reset to be blocked (code 4) under PHYS_ONLY policy, got: {reset}"
+            )
+        return {"estop": estop, "reset_blocked": reset}
+
     try:
         checks.append(_run_check("connect", check_connect))
         if checks[-1]["passed"]:
             checks.append(_run_check("safety_status", check_safety_status))
             checks.append(_run_check("passive_blocks_hid", check_passive_blocks_hid))
-            checks.append(_run_check("arm_vibrate_disarm", check_arm_and_vibrate))
-            checks.append(_run_check("estop_and_reset", check_estop_and_reset))
+            if require_physical_confirm:
+                checks.append(_run_check("software_arm_blocked", check_software_arm_blocked))
+                checks.append(_run_check("estop_blocks_software_reset", check_estop_blocks_software_reset))
+            else:
+                checks.append(_run_check("arm_vibrate_disarm", check_arm_and_vibrate))
+                checks.append(_run_check("estop_and_reset", check_estop_and_reset))
     finally:
         try:
             client.disconnect()
@@ -115,10 +138,18 @@ def main() -> int:
     parser.add_argument("--baud", type=int, default=9600, help="Serial baud rate (default: 9600)")
     parser.add_argument("--timeout", type=float, default=3.0, help="ACK timeout in seconds")
     parser.add_argument("--json-report", help="Optional path to write JSON report")
+    parser.add_argument(
+        "--require-physical-confirm",
+        action="store_true",
+        help="Validate hardened REQUIRE_PHYSICAL_CONFIRM=1 policy (wire safety arm/reset must return code 4)",
+    )
     args = parser.parse_args()
 
     if args.simulate:
-        client = VirtualRubberOtter(safe_mode_default=True)
+        client = VirtualRubberOtter(
+            safe_mode_default=True,
+            require_physical_confirm=args.require_physical_confirm,
+        )
     elif args.port:
         client = RubberOtter(port=args.port, use_ble=False, baud=args.baud, timeout=args.timeout)
     elif args.ble_address:
@@ -126,7 +157,7 @@ def main() -> int:
     else:
         parser.error("Specify --simulate, --port <PORT>, or --ble-address <ADDR>")
 
-    report = run_hil_suite(client)
+    report = run_hil_suite(client, require_physical_confirm=args.require_physical_confirm)
     for chk in report["checks"]:
         status = "PASS" if chk["passed"] else "FAIL"
         print(f"[{status}] {chk['name']} ({chk['duration_ms']} ms)")

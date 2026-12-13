@@ -1,7 +1,107 @@
 (() => {
   const REPO = "AtaCanYmc/RubberOtter";
+  const ATMEGA32U4_MAX_FLASH = 28672; // 32 KB flash minus 4 KB Caterina bootloader
+  const BOARD_TARGETS = {
+    pro_micro: {
+      label: "PRO MICRO (ATmega32U4)",
+      primaryAsset: "firmware-pro_micro_hid.hex",
+      caterinaBaud: 57600,
+      filenameMatches: (name) => /pro_micro/i.test(name) && !/esp32/i.test(name),
+    },
+    leonardo: {
+      label: "LEONARDO (ATmega32U4)",
+      primaryAsset: "firmware-leonardo_hid.hex",
+      caterinaBaud: 57600,
+      filenameMatches: (name) => /leonardo/i.test(name),
+    },
+    esp32: {
+      label: "PRO MICRO + ESP32 BRIDGE (ATmega32U4)",
+      primaryAsset: "firmware-pro_micro_hid_esp32.hex",
+      caterinaBaud: 57600,
+      filenameMatches: (name) => /esp32/i.test(name),
+    },
+  };
   const motionQuery = window.matchMedia("(prefers-reduced-motion: no-preference)");
   const isSerialSupported = typeof navigator !== "undefined" && "serial" in navigator;
+
+  function detectBoardFromFilename(name) {
+    if (!name || typeof name !== "string") return null;
+    if (/esp32/i.test(name)) return "esp32";
+    if (/leonardo/i.test(name)) return "leonardo";
+    if (/pro_micro/i.test(name)) return "pro_micro";
+    return null;
+  }
+
+  function checkBoardCompatibility(filename, boardKey) {
+    const detectedBoard = detectBoardFromFilename(filename);
+    const target = BOARD_TARGETS[boardKey];
+    if (!target) {
+      return {
+        compatible: false,
+        status: "mismatch",
+        detectedBoard,
+        message: `UNKNOWN TARGET (${boardKey})`,
+      };
+    }
+    if (detectedBoard === null) {
+      return {
+        compatible: true,
+        status: "unverified",
+        detectedBoard: null,
+        message: `UNVERIFIED FILENAME (target: ${target.label})`,
+      };
+    }
+    if (detectedBoard !== boardKey) {
+      return {
+        compatible: false,
+        status: "mismatch",
+        detectedBoard,
+        message: `MISMATCH (${detectedBoard.toUpperCase()} image vs ${boardKey.toUpperCase()} target)`,
+      };
+    }
+    return {
+      compatible: true,
+      status: "match",
+      detectedBoard,
+      message: `MATCH (${boardKey.toUpperCase()} -> ${filename})`,
+    };
+  }
+
+  function selectReleaseHexAsset(assets, boardKey) {
+    const list = Array.isArray(assets) ? assets : [];
+    const target = BOARD_TARGETS[boardKey];
+    if (!target) return null;
+    return (
+      list.find((a) => a && a.name === target.primaryAsset) ||
+      list.find((a) => a && typeof a.name === "string" && a.name.endsWith(".hex") && target.filenameMatches(a.name)) ||
+      null
+    );
+  }
+
+  function parseSha256Sums(text) {
+    const map = new Map();
+    if (!text || typeof text !== "string") return map;
+    for (const raw of text.split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) continue;
+      const m = line.match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
+      if (m) {
+        map.set(m[2].trim(), m[1].toLowerCase());
+      }
+    }
+    return map;
+  }
+
+  async function computeSha256Hex(uint8Array) {
+    const cryptoApi = globalThis.crypto;
+    if (!cryptoApi || !cryptoApi.subtle) {
+      throw new Error("Web Crypto SubtleCrypto API unavailable for SHA-256 verification.");
+    }
+    const digest = await cryptoApi.subtle.digest("SHA-256", uint8Array);
+    return Array.from(new Uint8Array(digest))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
 
   // 1. Target board selector (Pro Micro / Leonardo / ESP32 Bridge)
   let selectedBoard = "pro_micro";
@@ -19,10 +119,18 @@
       b.setAttribute("aria-pressed", String(active));
     });
     selectedBoard = btn.dataset.board;
-    selectedBaud = Number(btn.dataset.baud) || 57600;
+    selectedBaud = (BOARD_TARGETS[selectedBoard] && BOARD_TARGETS[selectedBoard].caterinaBaud) || 57600;
     boardSpec.textContent = btn.dataset.spec;
     baudReadout.textContent = `${selectedBaud} BAUD`;
-    log("INFO", `Target board switched to ${selectedBoard.toUpperCase()} (${selectedBaud} baud).`);
+    log("INFO", `Target board switched to ${selectedBoard.toUpperCase()} (${selectedBaud} baud Caterina).`);
+    if (loadedMeta) {
+      loadedMeta.boardCheck = checkBoardCompatibility(loadedMeta.name, selectedBoard);
+      renderVerification();
+      refreshButtons();
+      if (!loadedMeta.boardCheck.compatible) {
+        log("ERROR", `Board compatibility check failed: ${loadedMeta.boardCheck.message}`);
+      }
+    }
   });
 
   // 2. Fetch latest GitHub Release tag and date
@@ -95,9 +203,15 @@
   const statusLine = document.getElementById("statusLine");
   const logOutput = document.getElementById("logOutput");
   const unsupportedBanner = document.getElementById("unsupportedBanner");
+  const verifyPanel = document.getElementById("verifyPanel");
+  const verifyStatus = document.getElementById("verifyStatus");
+  const verifySha256 = document.getElementById("verifySha256");
+  const verifyBoard = document.getElementById("verifyBoard");
+  const verifySignature = document.getElementById("verifySignature");
 
   let port = null;
   let firmwareBytes = null;
+  let loadedMeta = null;
 
   function log(level, message) {
     const ts = new Date().toLocaleTimeString("en-GB", { hour12: false });
@@ -114,10 +228,68 @@
     }
   }
 
+  function isFlashAllowed() {
+    if (!port || !firmwareBytes || !loadedMeta) return false;
+    if (!loadedMeta.boardCheck || !loadedMeta.boardCheck.compatible) return false;
+    if (loadedMeta.source === "release" && !loadedMeta.checksumVerified) return false;
+    return true;
+  }
+
+  function renderVerification(override) {
+    if (!verifyPanel) return;
+    if (override) {
+      verifyPanel.setAttribute("data-state", override.state || "error");
+      if (verifyStatus) verifyStatus.textContent = override.status || "BLOCKED";
+      if (verifySha256) verifySha256.textContent = override.sha256 || "—";
+      if (verifyBoard) verifyBoard.textContent = override.board || "—";
+      if (verifySignature) verifySignature.textContent = override.signature || "—";
+      return;
+    }
+    if (!loadedMeta) {
+      verifyPanel.setAttribute("data-state", "idle");
+      if (verifyStatus) verifyStatus.textContent = "NO IMAGE LOADED";
+      if (verifySha256) verifySha256.textContent = "—";
+      if (verifyBoard) verifyBoard.textContent = "—";
+      if (verifySignature) verifySignature.textContent = "Verify Cosign offline via scripts/verify_release.py --cosign";
+      return;
+    }
+    const boardOk = loadedMeta.boardCheck && loadedMeta.boardCheck.compatible;
+    let state = "verified";
+    let statusText = "SHA-256 VERIFIED (SubtleCrypto)";
+    if (!boardOk) {
+      state = "error";
+      statusText = "BLOCKED: BOARD MISMATCH";
+    } else if (loadedMeta.source === "release" && !loadedMeta.checksumVerified) {
+      state = "error";
+      statusText = "BLOCKED: CHECKSUM UNVERIFIED";
+    } else if (loadedMeta.source === "local") {
+      state = "warn";
+      statusText = "LOCAL IMAGE (UNVERIFIED SIGNATURE)";
+    }
+    verifyPanel.setAttribute("data-state", state);
+    if (verifyStatus) verifyStatus.textContent = statusText;
+    if (verifySha256) {
+      verifySha256.textContent = loadedMeta.sha256 ? `${loadedMeta.sha256.slice(0, 16)}…${loadedMeta.sha256.slice(-8)}` : "—";
+      if (typeof verifySha256.setAttribute === "function" && loadedMeta.sha256) {
+        verifySha256.setAttribute("title", loadedMeta.sha256);
+      }
+    }
+    if (verifyBoard) verifyBoard.textContent = loadedMeta.boardCheck ? loadedMeta.boardCheck.message : "—";
+    if (verifySignature) {
+      if (loadedMeta.source === "release") {
+        verifySignature.textContent = loadedMeta.sigstorePresent
+          ? `Sigstore bundle present (${loadedMeta.tagName}) — verify offline: scripts/verify_release.py --cosign`
+          : `Sigstore bundle MISSING on release ${loadedMeta.tagName}`;
+      } else {
+        verifySignature.textContent = "Local file — compare SHA-256 against SHA256SUMS-firmware.txt";
+      }
+    }
+  }
+
   function refreshButtons() {
     connectBtn.hidden = Boolean(port);
     disconnectBtn.hidden = !port;
-    flashBtn.disabled = !port || !firmwareBytes;
+    flashBtn.disabled = !isFlashAllowed();
   }
 
   if (!isSerialSupported) {
@@ -198,40 +370,112 @@
     const file = event.target.files && event.target.files[0];
     if (!file) {
       firmwareBytes = null;
+      loadedMeta = null;
       fileHint.textContent = "No firmware loaded. Select a .hex release image.";
+      renderVerification();
       refreshButtons();
       return;
     }
-    firmwareBytes = new Uint8Array(await file.arrayBuffer());
-    const kb = (firmwareBytes.length / 1024).toFixed(1);
-    fileHint.textContent = `Loaded ${file.name} (${kb} KB)`;
-    log("INFO", `Loaded ${file.name} (${kb} KB).`);
-    refreshButtons();
+    try {
+      const rawBytes = new Uint8Array(await file.arrayBuffer());
+      const isHexText = rawBytes.length > 0 && rawBytes[0] === 0x3a; // ':'
+      const parsed = isHexText ? parseIntelHex(new TextDecoder().decode(rawBytes)) : rawBytes;
+      if (!parsed.length || parsed.length > ATMEGA32U4_MAX_FLASH) {
+        throw new Error(`Firmware image size (${parsed.length} B) exceeds ATmega32U4 ${ATMEGA32U4_MAX_FLASH}-byte flash limit.`);
+      }
+      const sha256 = await computeSha256Hex(rawBytes);
+      const boardCheck = checkBoardCompatibility(file.name, selectedBoard);
+      firmwareBytes = parsed;
+      loadedMeta = {
+        name: file.name,
+        source: "local",
+        sha256,
+        checksumVerified: false,
+        sigstorePresent: false,
+        sbomPresent: false,
+        boardCheck,
+      };
+      const kb = (parsed.length / 1024).toFixed(1);
+      fileHint.textContent = `Loaded ${file.name} (${kb} KB binary)`;
+      log("INFO", `Loaded local ${file.name} (${kb} KB, SHA-256 ${sha256.slice(0, 16)}...).`);
+      if (!boardCheck.compatible) {
+        log("ERROR", `Board compatibility check failed: ${boardCheck.message}`);
+      }
+      renderVerification();
+    } catch (err) {
+      firmwareBytes = null;
+      loadedMeta = null;
+      const msg = err instanceof Error ? err.message : String(err);
+      fileHint.textContent = `Invalid firmware image: ${msg}`;
+      log("ERROR", `Rejected ${file.name}: ${msg}`);
+      renderVerification({
+        state: "error",
+        status: "BLOCKED: INVALID IMAGE",
+        sha256: "—",
+        board: file.name,
+        signature: msg,
+      });
+    } finally {
+      refreshButtons();
+    }
   });
 
   function parseIntelHex(hexText) {
+    if (!hexText || typeof hexText !== "string") {
+      throw new Error("Empty Intel HEX input.");
+    }
     const chunks = [];
     let maxAddr = 0;
     let extAddr = 0;
-    for (const raw of hexText.split(/\r?\n/)) {
-      const line = raw.trim();
-      if (!line.startsWith(":")) continue;
-      const len = parseInt(line.slice(1, 3), 16);
-      const addr = parseInt(line.slice(3, 7), 16);
-      const type = parseInt(line.slice(7, 9), 16);
+    let sawEof = false;
+    const lines = hexText.split(/\r?\n/);
+    for (let idx = 0; idx < lines.length; idx++) {
+      const line = lines[idx].trim();
+      if (!line) continue;
+      if (!line.startsWith(":")) {
+        throw new Error(`Invalid Intel HEX record on line ${idx + 1}.`);
+      }
+      const hexBody = line.slice(1);
+      if (hexBody.length < 10 || hexBody.length % 2 !== 0 || !/^[0-9a-fA-F]+$/.test(hexBody)) {
+        throw new Error(`Malformed Intel HEX line ${idx + 1}.`);
+      }
+      const len = parseInt(hexBody.slice(0, 2), 16);
+      const expectedHexLen = (len + 5) * 2;
+      if (hexBody.length !== expectedHexLen) {
+        throw new Error(`Intel HEX length mismatch on line ${idx + 1}.`);
+      }
+      let sum = 0;
+      for (let i = 0; i < hexBody.length; i += 2) {
+        sum = (sum + parseInt(hexBody.slice(i, i + 2), 16)) & 0xff;
+      }
+      if (sum !== 0) {
+        throw new Error(`Intel HEX checksum mismatch on line ${idx + 1}.`);
+      }
+      const addr = parseInt(hexBody.slice(2, 6), 16);
+      const type = parseInt(hexBody.slice(6, 8), 16);
       if (type === 0x00) {
         const fullAddr = extAddr + addr;
         const data = new Uint8Array(len);
-        for (let i = 0; i < len; i++) data[i] = parseInt(line.slice(9 + i * 2, 11 + i * 2), 16);
+        for (let i = 0; i < len; i++) data[i] = parseInt(hexBody.slice(8 + i * 2, 10 + i * 2), 16);
         chunks.push({ addr: fullAddr, data });
         if (fullAddr + len > maxAddr) maxAddr = fullAddr + len;
       } else if (type === 0x01) {
+        sawEof = true;
         break;
       } else if (type === 0x02) {
-        extAddr = parseInt(line.slice(9, 13), 16) << 4;
+        extAddr = parseInt(hexBody.slice(8, 12), 16) << 4;
       } else if (type === 0x04) {
-        extAddr = parseInt(line.slice(9, 13), 16) << 16;
+        extAddr = parseInt(hexBody.slice(8, 12), 16) << 16;
       }
+    }
+    if (!sawEof) {
+      throw new Error("Intel HEX missing EOF (:00000001FF) record.");
+    }
+    if (maxAddr === 0) {
+      throw new Error("Intel HEX contains no flash data records.");
+    }
+    if (maxAddr > ATMEGA32U4_MAX_FLASH) {
+      throw new Error(`Firmware image (${maxAddr} B) exceeds ATmega32U4 ${ATMEGA32U4_MAX_FLASH}-byte flash limit.`);
     }
     const pageSize = 128;
     const total = Math.ceil(maxAddr / pageSize) * pageSize;
@@ -243,16 +487,26 @@
   async function avr109Flash(serialPort, bin, onProgress) {
     const writer = serialPort.writable.getWriter();
     const reader = serialPort.readable ? serialPort.readable.getReader() : null;
-    const readByte = async () => {
-      if (!reader) return 0x0d;
+    const readAck = async (stepName) => {
+      if (!reader) return;
       const { value } = await reader.read();
-      return value && value.length ? value[0] : 0x0d;
+      const ack = value && value.length ? value[0] : null;
+      if (ack !== 0x0d) {
+        const hex = ack === null ? "EOF" : `0x${ack.toString(16).padStart(2, "0")}`;
+        throw new Error(`AVR109 bootloader rejected ${stepName} (expected 0x0d, got ${hex}).`);
+      }
     };
     try {
       await writer.write(new Uint8Array([0x53])); // 'S' software ID
-      if (reader) await reader.read();
+      if (reader) {
+        const { value } = await reader.read();
+        if (value && value.length) {
+          const id = new TextDecoder().decode(value).replace(/[^\x20-\x7e]/g, "").trim();
+          if (id) log("INFO", `AVR109 bootloader ID: ${id}`);
+        }
+      }
       await writer.write(new Uint8Array([0x41, 0x00, 0x00])); // 'A' address 0x0000
-      await readByte();
+      await readAck("set-address");
       const pageSize = 128;
       for (let offset = 0; offset < bin.length; offset += pageSize) {
         const page = bin.slice(offset, offset + pageSize);
@@ -262,15 +516,15 @@
         cmd[2] = page.length;
         cmd[3] = 0x46; // 'F' flash
         cmd.set(page, 4);
-        const t0 = performance.now();
+        const t0 = typeof performance !== "undefined" ? performance.now() : Date.now();
         await writer.write(cmd);
-        await readByte();
-        const ackMs = (performance.now() - t0).toFixed(1);
+        await readAck(`page-write@${offset}`);
+        const ackMs = ((typeof performance !== "undefined" ? performance.now() : Date.now()) - t0).toFixed(1);
         if (offset === 0) log("INFO", `First page ACK latency: ${ackMs} ms`);
         onProgress(Math.min(100, Math.round(((offset + page.length) / bin.length) * 100)));
       }
       await writer.write(new Uint8Array([0x45])); // 'E' exit bootloader
-      await readByte();
+      await readAck("exit-bootloader");
     } finally {
       writer.releaseLock();
       if (reader) reader.releaseLock();
@@ -281,40 +535,101 @@
   if (fetchReleaseBtn) {
     fetchReleaseBtn.addEventListener("click", async () => {
       fetchReleaseBtn.disabled = true;
-      log("INFO", "Fetching latest release .hex from GitHub Releases...");
+      log("INFO", `Fetching latest release .hex for ${selectedBoard.toUpperCase()} from GitHub Releases...`);
       try {
-        const res = await fetch("https://api.github.com/repos/AtaCanYmc/RubberOtter/releases/latest");
+        const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rel = await res.json();
         const assets = Array.isArray(rel.assets) ? rel.assets : [];
-        const match = assets.find((a) => a.name.endsWith(".hex") && a.name.includes(selectedBoard))
-          || assets.find((a) => a.name.endsWith(".hex"));
-        if (!match) throw new Error("No .hex asset found in latest release.");
+        const match = selectReleaseHexAsset(assets, selectedBoard);
+        if (!match) {
+          throw new Error(`No compatible .hex asset found for ${selectedBoard.toUpperCase()} in release ${rel.tag_name || "latest"}.`);
+        }
         const hexRes = await fetch(match.browser_download_url);
         if (!hexRes.ok) throw new Error(`Asset download HTTP ${hexRes.status}`);
-        const hexText = await hexRes.text();
-        firmwareBytes = parseIntelHex(hexText);
-        const kb = (firmwareBytes.length / 1024).toFixed(1);
-        fileHint.textContent = `Loaded ${match.name} (${kb} KB binary)`;
-        log("OK", `Fetched ${match.name} (${kb} KB).`);
-        refreshButtons();
+        const rawBytes = new Uint8Array(await hexRes.arrayBuffer());
+        const parsedBin = parseIntelHex(new TextDecoder().decode(rawBytes));
+        const actualSha256 = await computeSha256Hex(rawBytes);
+
+        // Gather expected SHA-256 from SHA256SUMS-firmware.txt and/or GitHub API asset.digest
+        let sumsSha256 = null;
+        const sumsAsset = assets.find((a) => a && a.name === "SHA256SUMS-firmware.txt");
+        if (sumsAsset && sumsAsset.browser_download_url) {
+          try {
+            const sumsRes = await fetch(sumsAsset.browser_download_url);
+            if (sumsRes.ok) {
+              const sumsMap = parseSha256Sums(await sumsRes.text());
+              sumsSha256 = sumsMap.get(match.name) || null;
+            }
+          } catch (_) {
+            log("WARN", "Could not fetch SHA256SUMS-firmware.txt in-browser; falling back to GitHub API asset digest.");
+          }
+        }
+        let apiSha256 = null;
+        if (typeof match.digest === "string" && match.digest.toLowerCase().startsWith("sha256:")) {
+          apiSha256 = match.digest.slice(7).trim().toLowerCase();
+        }
+        if (sumsSha256 && apiSha256 && sumsSha256 !== apiSha256) {
+          throw new Error("Checksum source conflict between SHA256SUMS-firmware.txt and GitHub API digest.");
+        }
+        const expectedSha256 = sumsSha256 || apiSha256;
+        if (!expectedSha256) {
+          throw new Error(`No SHA-256 checksum metadata available for ${match.name}; refusing unverified remote image.`);
+        }
+        if (actualSha256 !== expectedSha256) {
+          throw new Error(`SHA-256 mismatch for ${match.name}: expected ${expectedSha256.slice(0, 16)}..., got ${actualSha256.slice(0, 16)}...`);
+        }
+
+        const sigstorePresent = assets.some((a) => a && a.name === "SHA256SUMS-firmware.txt.sigstore.json");
+        const sbomPresent = assets.some((a) => a && a.name === "rubberotter-sbom.spdx.json");
+        const boardCheck = checkBoardCompatibility(match.name, selectedBoard);
+
+        firmwareBytes = parsedBin;
+        loadedMeta = {
+          name: match.name,
+          tagName: rel.tag_name || "latest",
+          source: "release",
+          sha256: actualSha256,
+          checksumVerified: true,
+          sigstorePresent,
+          sbomPresent,
+          boardCheck,
+        };
+        const kb = (parsedBin.length / 1024).toFixed(1);
+        fileHint.textContent = `Verified ${match.name} (${kb} KB binary · ${loadedMeta.tagName})`;
+        log("OK", `Verified ${match.name} (${kb} KB, SHA-256 ${actualSha256.slice(0, 16)}...).`);
+        if (sigstorePresent) {
+          log("INFO", "Sigstore Cosign bundle present on release. Verify offline via: python3 scripts/verify_release.py --cosign");
+        } else {
+          log("WARN", "Sigstore Cosign bundle not found on this release.");
+        }
+        renderVerification();
       } catch (err) {
-        log("ERROR", `Release fetch failed: ${err instanceof Error ? err.message : String(err)}`);
+        firmwareBytes = null;
+        loadedMeta = null;
+        const msg = err instanceof Error ? err.message : String(err);
+        log("ERROR", `Release verification failed: ${msg}`);
+        renderVerification({
+          state: "error",
+          status: "BLOCKED: VERIFICATION FAILED",
+          sha256: "—",
+          board: selectedBoard.toUpperCase(),
+          signature: msg,
+        });
       } finally {
         fetchReleaseBtn.disabled = false;
+        refreshButtons();
       }
     });
   }
 
   flashBtn.addEventListener("click", async () => {
-    if (!port || !firmwareBytes || !port.writable) return;
+    if (!isFlashAllowed() || !port.writable) return;
     flashBtn.disabled = true;
     setStatus("FLASHING AVR109...", 5);
     try {
-      const isHexText = firmwareBytes[0] === 0x3a; // ':'
-      const payload = isHexText ? parseIntelHex(new TextDecoder().decode(firmwareBytes)) : firmwareBytes;
-      await avr109Flash(port, payload, (pct) => setStatus(`FLASHING ${pct}%`, pct));
-      log("OK", `Flashed ${payload.length} bytes via AVR109 to ${selectedBoard.toUpperCase()}.`);
+      await avr109Flash(port, firmwareBytes, (pct) => setStatus(`FLASHING ${pct}%`, pct));
+      log("OK", `Flashed ${firmwareBytes.length} bytes via AVR109 to ${selectedBoard.toUpperCase()}.`);
       setStatus("COMPLETE", 100);
     } catch (err) {
       log("ERROR", `Flash failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -365,7 +680,7 @@
       ]
     },
     haptic: {
-      script: `vibrate 150 && type "make test" && enter\nmacro save m0 "vibrate 100 && type \\"git status\\" && enter"`,
+      script: `vibrate 150 && type "make test" && enter\nmacro define m0 { vibrate 100 && type "git status" && enter }`,
       events: [
         { delay: 240, type: "hid", text: "[BLE 0xFFE1] RX STX VER=0x01 SEQ=0x02 XOR=OK" },
         { delay: 280, type: "hid", text: "[GPIO PIN 2] HAPTIC PULSE HIGH (150ms)" },
@@ -579,4 +894,16 @@ with RubberOtter() as otter:
       if (target) copyTarget(button, target);
     });
   }
+
+  globalThis.__rubberOtterFlasher = {
+    ATMEGA32U4_MAX_FLASH,
+    BOARD_TARGETS,
+    detectBoardFromFilename,
+    checkBoardCompatibility,
+    selectReleaseHexAsset,
+    parseSha256Sums,
+    computeSha256Hex,
+    parseIntelHex,
+    avr109Flash,
+  };
 })();

@@ -18,6 +18,10 @@
         {
           "type": "generic",
           "path": "site/index.html"
+        },
+        {
+          "type": "generic",
+          "path": "docs/api-reference.md"
         }
       ],
       "changelog-sections": [

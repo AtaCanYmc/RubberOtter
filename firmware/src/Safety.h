@@ -18,6 +18,24 @@ enum SafetyState : uint8_t {
 #define SAFE_MODE_DEFAULT 1
 #endif
 
+// Confirmation policy:
+// - REQUIRE_PHYSICAL_CONFIRM=0 (default): Allows both physical Pin 3 button
+//   and wire `safety arm` / `safety reset` (for Rev 1.0/1.1 without buttons
+//   and automated USB HIL suites). Hardware-triggered E-Stop (Pin 4) still
+//   requires physical Pin 3 confirmation (or reset) to clear.
+// - REQUIRE_PHYSICAL_CONFIRM=1: Enforces physical-only confirmation (Pin 3)
+//   for arming and E-Stop clearing; wire `safety arm` and `safety reset`
+//   return ACK code 4 (ERR_SAFETY_BLOCKED). Required for untrusted RF
+//   environments with unencrypted HM-10 BLE modules.
+#ifndef REQUIRE_PHYSICAL_CONFIRM
+#define REQUIRE_PHYSICAL_CONFIRM 0
+#endif
+
+enum SafetyOrigin : uint8_t {
+  SAFETY_ORIGIN_SOFTWARE = 0,
+  SAFETY_ORIGIN_PHYSICAL = 1,
+};
+
 #ifndef CONFIRM_PIN
 #define CONFIRM_PIN 3
 #endif
@@ -32,6 +50,13 @@ enum SafetyState : uint8_t {
 
 // Host-testable pure state machine API
 void safety_init_state(bool safeDefault);
+void safety_set_require_physical_confirm(bool requirePhysical);
+bool safety_requires_physical_confirm();
+bool safety_is_physical_estop_latched();
+const char *safety_policy_name();
+bool safety_arm_with_origin(SafetyOrigin origin);
+void safety_trigger_estop_with_origin(SafetyOrigin origin);
+bool safety_clear_estop_with_origin(SafetyOrigin origin);
 bool safety_arm();
 void safety_disarm();
 void safety_trigger_estop();

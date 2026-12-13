@@ -79,9 +79,9 @@ Commands can be chained using `&&` or `;`.
 | `jiggler <cmd>` | `start`, `stop`, `toggle`, `status` | Controls non-blocking background mouse jiggler |
 | `macro define <slot> {<cmd>}`| `m0` - `m5`, command string | Persists macro chain to EEPROM |
 | `macro run <slot>` | `m0` - `m5` | Executes saved EEPROM macro |
-| `safety status` | None | Reports current safety state (`PASSIVE`, `ARMED`, `ESTOPPED`) |
-| `safety arm` / `safety disarm` | None | Arms HID execution or returns device to passive safe state |
-| `estop` / `safety reset` | None | Latches emergency stop (releases all HID keys) or clears latch to `PASSIVE` |
+| `safety status` | None | Reports current safety state and policy (`SAFETY:<PASSIVE\|ARMED\|ESTOPPED> POLICY:<SOFT_OR_PHYS\|PHYS_ONLY>`) |
+| `safety arm` / `safety disarm` | None | Arms HID execution (rejected with `ACK code 4` when `REQUIRE_PHYSICAL_CONFIRM=1` or `ESTOPPED`) or returns device to passive safe state |
+| `estop` / `safety reset` | None | Latches emergency stop (releases all HID keys) or clears software latch to `PASSIVE` (rejected with `ACK code 4` if latched by physical Pin 4 or when `REQUIRE_PHYSICAL_CONFIRM=1`) |
 
 ---
 

@@ -16,16 +16,47 @@ VALID_MACRO_SLOTS = frozenset({f"m{i}" for i in range(6)})
 class VirtualRubberOtter:
     """In-memory RubberOtter device simulator compatible with the RubberOtter SDK."""
 
-    def __init__(self, *, safe_mode_default: bool = True, ble_name: str = "Otter") -> None:
+    def __init__(
+        self,
+        *,
+        safe_mode_default: bool = True,
+        require_physical_confirm: bool = False,
+        ble_name: str = "Otter",
+    ) -> None:
         self.connection_type = "simulator"
         self.connection_target = "virtual://rubberotter"
         self._connected = False
         self._seq = 1
         self.safety_state = "PASSIVE" if safe_mode_default else "ARMED"
+        self.require_physical_confirm = require_physical_confirm
+        self.physical_estop_latched = False
         self.ble_name = ble_name
         self.jiggler_active = False
         self.macros: dict[str, str] = {f"m{i}": "" for i in range(6)}
         self.event_log: list[dict[str, Any]] = []
+
+    @property
+    def safety_policy(self) -> str:
+        """Active confirmation policy ('PHYS_ONLY' or 'SOFT_OR_PHYS')."""
+        return "PHYS_ONLY" if self.require_physical_confirm else "SOFT_OR_PHYS"
+
+    def press_confirm_button(self) -> str:
+        """Simulate debounced physical Pin 3 (CONFIRM_PIN) button press."""
+        if self.safety_state == "ESTOPPED":
+            self.safety_state = "PASSIVE"
+            self.physical_estop_latched = False
+        elif self.safety_state == "PASSIVE":
+            self.safety_state = "ARMED"
+        self.event_log.append({"type": "physical_confirm", "state": self.safety_state})
+        return self.safety_state
+
+    def press_estop_button(self) -> str:
+        """Simulate physical Pin 4 (ESTOP_PIN) emergency-stop button press."""
+        self.safety_state = "ESTOPPED"
+        self.physical_estop_latched = True
+        self.jiggler_active = False
+        self.event_log.append({"type": "physical_estop"})
+        return self.safety_state
 
     def connect(self) -> None:
         self._connected = True
@@ -87,7 +118,9 @@ class VirtualRubberOtter:
             return True, 0
 
         if lower == "safety status":
-            self.event_log.append({"type": "safety_status", "state": self.safety_state})
+            self.event_log.append(
+                {"type": "safety_status", "state": self.safety_state, "policy": self.safety_policy}
+            )
             return True, 0
 
         if lower == "estop":
@@ -105,12 +138,15 @@ class VirtualRubberOtter:
 
         if lower == "safety reset":
             if self.safety_state == "ESTOPPED":
+                if self.require_physical_confirm or self.physical_estop_latched:
+                    return False, 4
                 self.safety_state = "PASSIVE"
+                self.physical_estop_latched = False
             self.event_log.append({"type": "safety_reset", "state": self.safety_state})
             return True, 0
 
         if lower == "safety arm":
-            if self.safety_state == "ESTOPPED":
+            if self.safety_state == "ESTOPPED" or self.require_physical_confirm:
                 return False, 4
             self.safety_state = "ARMED"
             self.event_log.append({"type": "safety_arm"})

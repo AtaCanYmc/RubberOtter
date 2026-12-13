@@ -357,6 +357,54 @@ void test_safety_clear_estop_does_not_disarm_armed_state(void) {
   TEST_ASSERT_TRUE(safety_is_armed());
 }
 
+void test_safety_require_physical_confirm_blocks_software_arm_and_reset(void) {
+  safety_init_state(true);
+  safety_set_require_physical_confirm(true);
+  TEST_ASSERT_TRUE(safety_requires_physical_confirm());
+  TEST_ASSERT_EQUAL_STRING("PHYS_ONLY", safety_policy_name());
+
+  // Software arm must be rejected; physical Pin 3 arm succeeds
+  TEST_ASSERT_FALSE(safety_arm());
+  TEST_ASSERT_FALSE(safety_arm_with_origin(SAFETY_ORIGIN_SOFTWARE));
+  TEST_ASSERT_FALSE(safety_is_armed());
+  TEST_ASSERT_TRUE(safety_arm_with_origin(SAFETY_ORIGIN_PHYSICAL));
+  TEST_ASSERT_TRUE(safety_is_armed());
+
+  // Software estop latches ESTOPPED; software reset must be rejected under PHYS_ONLY
+  safety_trigger_estop_with_origin(SAFETY_ORIGIN_SOFTWARE);
+  TEST_ASSERT_TRUE(safety_is_estopped());
+  TEST_ASSERT_FALSE(safety_clear_estop_with_origin(SAFETY_ORIGIN_SOFTWARE));
+  TEST_ASSERT_TRUE(safety_is_estopped());
+
+  // Physical Pin 3 press clears ESTOPPED -> PASSIVE
+  TEST_ASSERT_TRUE(safety_clear_estop_with_origin(SAFETY_ORIGIN_PHYSICAL));
+  TEST_ASSERT_EQUAL_UINT8(SAFETY_PASSIVE, safety_get_state());
+}
+
+void test_safety_physical_estop_resists_software_reset_and_downgrade(void) {
+  safety_init_state(false);
+  TEST_ASSERT_FALSE(safety_requires_physical_confirm());
+  TEST_ASSERT_EQUAL_STRING("SOFT_OR_PHYS", safety_policy_name());
+
+  // Physical Pin 4 E-Stop sets sticky physical latch
+  safety_trigger_estop_with_origin(SAFETY_ORIGIN_PHYSICAL);
+  TEST_ASSERT_TRUE(safety_is_estopped());
+  TEST_ASSERT_TRUE(safety_is_physical_estop_latched());
+
+  // Subsequent software estop must NOT downgrade physical latch
+  safety_trigger_estop_with_origin(SAFETY_ORIGIN_SOFTWARE);
+  TEST_ASSERT_TRUE(safety_is_physical_estop_latched());
+
+  // Software reset must fail even when REQUIRE_PHYSICAL_CONFIRM=0
+  TEST_ASSERT_FALSE(safety_clear_estop_with_origin(SAFETY_ORIGIN_SOFTWARE));
+  TEST_ASSERT_TRUE(safety_is_estopped());
+
+  // Physical Pin 3 clear succeeds and resets physical latch
+  TEST_ASSERT_TRUE(safety_clear_estop_with_origin(SAFETY_ORIGIN_PHYSICAL));
+  TEST_ASSERT_EQUAL_UINT8(SAFETY_PASSIVE, safety_get_state());
+  TEST_ASSERT_FALSE(safety_is_physical_estop_latched());
+}
+
 void test_keymap_control_and_special_chars(void) {
   TEST_ASSERT_EQUAL_CHAR('\0', translateKeymapChar('\0', KEYMAP_LAYOUT_TR_Q));
   TEST_ASSERT_EQUAL_CHAR('\n', translateKeymapChar('\n', KEYMAP_LAYOUT_DE));
@@ -383,5 +431,7 @@ int main(void) {
   RUN_TEST(test_safety_disconnect_resets_to_passive);
   RUN_TEST(test_safety_estop_latch_resists_disarm_and_reset_to_passive);
   RUN_TEST(test_safety_clear_estop_does_not_disarm_armed_state);
+  RUN_TEST(test_safety_require_physical_confirm_blocks_software_arm_and_reset);
+  RUN_TEST(test_safety_physical_estop_resists_software_reset_and_downgrade);
   return UNITY_END();
 }

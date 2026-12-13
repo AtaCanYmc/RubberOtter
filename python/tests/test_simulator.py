@@ -146,6 +146,43 @@ class TestVirtualRubberOtter(unittest.TestCase):
         self.assertTrue(sim.safety_disarm()["success"])
         self.assertEqual(sim.safety_state, "ESTOPPED")
 
+    def test_require_physical_confirm_and_physical_estop_latch(self):
+        # 1. Hardened PHYS_ONLY mode blocks software arm and software reset
+        hardened = VirtualRubberOtter(safe_mode_default=True, require_physical_confirm=True)
+        self.assertEqual(hardened.safety_policy, "PHYS_ONLY")
+        arm_res = hardened.safety_arm()
+        self.assertFalse(arm_res["success"])
+        self.assertEqual(arm_res["code"], 4)
+        self.assertEqual(hardened.safety_state, "PASSIVE")
+
+        # Physical Pin 3 button arms the device
+        self.assertEqual(hardened.press_confirm_button(), "ARMED")
+        self.assertTrue(hardened.vibrate(25)["success"])
+
+        # Software estop latches; software reset is blocked under PHYS_ONLY
+        self.assertTrue(hardened.estop()["success"])
+        reset_res = hardened.safety_reset()
+        self.assertFalse(reset_res["success"])
+        self.assertEqual(reset_res["code"], 4)
+        self.assertEqual(hardened.press_confirm_button(), "PASSIVE")
+
+        # 2. Even in SOFT_OR_PHYS mode, physical Pin 4 E-Stop cannot be cleared via wire
+        std = VirtualRubberOtter(safe_mode_default=False, require_physical_confirm=False)
+        self.assertEqual(std.safety_policy, "SOFT_OR_PHYS")
+        self.assertEqual(std.press_estop_button(), "ESTOPPED")
+        self.assertTrue(std.physical_estop_latched)
+        # Subsequent software estop must not downgrade physical latch
+        self.assertTrue(std.estop()["success"])
+        wire_reset = std.safety_reset()
+        self.assertFalse(wire_reset["success"])
+        self.assertEqual(wire_reset["code"], 4)
+        self.assertEqual(std.safety_state, "ESTOPPED")
+
+        # Physical Pin 3 press clears physical E-Stop latch
+        self.assertEqual(std.press_confirm_button(), "PASSIVE")
+        self.assertFalse(std.physical_estop_latched)
+        self.assertTrue(std.safety_arm()["success"])
+
 
 if __name__ == "__main__":
     unittest.main()

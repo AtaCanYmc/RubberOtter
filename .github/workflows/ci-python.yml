@@ -30,6 +30,9 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install ruff && ruff check .
+      - name: Verify version single source of truth
+        working-directory: .
+        run: python scripts/check_version_sync.py
 
   test:
     name: Test (Python ${{ matrix.python-version }} on ${{ matrix.os }})

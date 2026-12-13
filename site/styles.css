@@ -619,6 +619,59 @@ input:disabled {
   color: var(--muted);
 }
 
+.verify-panel {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-size: 0.72rem;
+}
+
+.verify-panel[data-state="verified"] {
+  border-color: var(--accent);
+}
+
+.verify-panel[data-state="warn"] {
+  border-color: var(--warn);
+}
+
+.verify-panel[data-state="error"] {
+  border-color: #f87171;
+}
+
+.verify-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.verify-row .label {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.verify-row .val {
+  color: var(--text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.verify-panel[data-state="verified"] #verifyStatus {
+  color: var(--accent);
+}
+
+.verify-panel[data-state="warn"] #verifyStatus {
+  color: var(--warn);
+}
+
+.verify-panel[data-state="error"] #verifyStatus,
+.verify-panel[data-state="error"] #verifyBoard {
+  color: #f87171;
+}
+
 .workbench-actions {
   display: flex;
   flex-wrap: wrap;

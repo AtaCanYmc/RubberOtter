@@ -118,6 +118,8 @@ flowchart LR
 | **HM-10 TX** | Pin 0 (`RX1`) | Input | Hardware UART receive line. |
 | **HM-10 RX** | Pin 1 (`TX1`) | Output (via Divider) | Hardware UART transmit line stepped down to 3.3V. |
 | **Vibration Motor** | Pin 2 (`VIB_PIN`) | Output (Digital) | Drives the gate of an N-channel MOSFET. |
+| **Confirm Button** | Pin 3 (`CONFIRM_PIN`) | Input (`INPUT_PULLUP`) | Active-LOW physical confirmation button (arms HID / clears E-Stop). |
+| **E-Stop Button** | Pin 4 (`ESTOP_PIN`) | Input (`INPUT_PULLUP`) | Active-LOW physical emergency-stop latch (cannot be cleared over wire). |
 | **Status LED** | Pin 17 (`RXLED`) / Pin 30 (`TXLED`) | Output | Built-in board activity indicators. |
 
 > [!IMPORTANT]
@@ -148,7 +150,7 @@ Communication packets are enclosed in binary frames with length headers and an X
 | `1` | 1 byte | `0x01` | `VERSION` | Protocol Version. |
 | `2` | 1 byte | `0x00 - 0xFF` | `SEQ` | Sequence number matching request frame. |
 | `3` | 1 byte | `0x00 / 0x01` | `STATUS` | `0x01` indicates Success, `0x00` indicates Error. |
-| `4` | 1 byte | `0x00 - 0x03` | `CODE` | Error code: `0`: OK, `1`: Parse Error, `2`: Overflow, `3`: Checksum Error. |
+| `4` | 1 byte | `0x00 - 0x04` | `CODE` | Error code: `0`: OK, `1`: Parse Error, `2`: Overflow, `3`: Checksum Error, `4`: Safety Blocked (`PASSIVE` / `ESTOPPED` / `PHYS_ONLY`). |
 | `5` | 1 byte | `0x03` | `ETX` | End of Text delimiter. |
 
 ## Command Set Reference
@@ -175,6 +177,11 @@ Commands are supplied as ASCII strings inside the framed packet payload. Multipl
 | `jiggler` | `<on\|off\|toggle>` | Controls the background mouse jiggler. | `jiggler toggle` |
 | `macro define` | `mX { <cmd> }` | Writes macro sequence to EEPROM slot `m0`..`m5`. | `macro define m0 { type "hi" }` |
 | `macro run` | `mX` | Executes macro stored in EEPROM slot `m0`..`m5`. | `macro run m0` |
+| `safety status` | None | Reports safety state and active confirmation policy. | `safety status` |
+| `safety arm` | None | Arms HID execution (blocked with `ACK code 4` if `REQUIRE_PHYSICAL_CONFIRM=1` or `ESTOPPED`). | `safety arm` |
+| `safety disarm` | None | Returns `ARMED` state back to `PASSIVE` and releases HID keys. | `safety disarm` |
+| `estop` | None | Latches `ESTOPPED` and releases all HID keys immediately. | `estop` |
+| `safety reset` | None | Clears software `ESTOPPED` latch to `PASSIVE` (blocked if latched by Pin 4 or `REQUIRE_PHYSICAL_CONFIRM=1`). | `safety reset` |
 
 ## EEPROM Macro Storage
 
@@ -196,6 +203,10 @@ PlatformIO Core is the recommended build system.
 | `leonardo` | Arduino Leonardo | 16 MHz | Standard Arduino HID |
 | `pro_micro_hid` | SparkFun Pro Micro | 16 MHz | Extended `HID-Project` library |
 | `leonardo_hid` | Arduino Leonardo | 16 MHz | Extended `HID-Project` library |
+| `pro_micro_hid_esp32` | SparkFun Pro Micro | 16 MHz | `HID-Project` + `Serial1` @ `115200` baud (ESP32 bridge) |
+| `pro_micro_hid_trq` | SparkFun Pro Micro | 16 MHz | `HID-Project` + `KEYMAP_TR_Q` (Turkish Q layout) |
+
+For untrusted RF environments with unencrypted HM-10 modules on Rev 1.2 hardware, compile with `-D REQUIRE_PHYSICAL_CONFIRM=1` to enforce physical Pin 3 confirmation.
 
 ### Compilation and Upload Commands
 

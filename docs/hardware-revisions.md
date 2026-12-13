@@ -6,7 +6,7 @@
 | :---: | :--- | :--- | :---: | :---: | :---: | :---: |
 | **Rev 1.0** | ATmega32U4 | HM-10 (9600 baud) | No | No | No | `v1.0.0` (compile `-D SAFE_MODE_DEFAULT=0` if no Pin 3 button) |
 | **Rev 1.1** | ATmega32U4 | HM-10 / ESP32 | Yes | No | No | `v1.2.0` |
-| **Rev 1.2** | ATmega32U4 | HM-10 / ESP32 | Yes | Yes (`INPUT_PULLUP`) | Yes (`INPUT_PULLUP`) | `v1.5.0` (`SAFE_MODE_DEFAULT=1`) |
+| **Rev 1.2** | ATmega32U4 | HM-10 / ESP32 | Yes | Yes (`INPUT_PULLUP`) | Yes (`INPUT_PULLUP`) | `v1.5.0` (`SAFE_MODE_DEFAULT=1`; add `-D REQUIRE_PHYSICAL_CONFIRM=1` for untrusted RF) |
 
 Machine-readable BOM: [hardware/bom-rev1.2.csv](../hardware/bom-rev1.2.csv).
 Editable sources: [rubberotter-enclosure.scad](../hardware/enclosure/rubberotter-enclosure.scad) and [rubberotter-rev1.kicad_sch](../hardware/kicad/rubberotter-rev1.kicad_sch).

@@ -20,6 +20,7 @@ def _load_script(name: str, rel_path: str):
 
 verify_release = _load_script("verify_release", "scripts/verify_release.py")
 hil_smoke = _load_script("hil_smoke", "scripts/hil_smoke.py")
+check_version_sync = _load_script("check_version_sync", "scripts/check_version_sync.py")
 
 
 class TestReleaseAndHilScripts(unittest.TestCase):
@@ -75,6 +76,21 @@ class TestReleaseAndHilScripts(unittest.TestCase):
         self.assertFalse(bad_report["passed"])
         failed_names = [c["name"] for c in bad_report["checks"] if not c["passed"]]
         self.assertIn("passive_blocks_hid", failed_names)
+
+    def test_hil_smoke_require_physical_confirm_mode(self):
+        hardened = VirtualRubberOtter(safe_mode_default=True, require_physical_confirm=True)
+        report = hil_smoke.run_hil_suite(hardened, require_physical_confirm=True)
+        self.assertTrue(report["passed"])
+        self.assertEqual(len(report["checks"]), 5)
+
+        soft_dev = VirtualRubberOtter(safe_mode_default=True, require_physical_confirm=False)
+        bad_report = hil_smoke.run_hil_suite(soft_dev, require_physical_confirm=True)
+        self.assertFalse(bad_report["passed"])
+        failed_names = [c["name"] for c in bad_report["checks"] if not c["passed"]]
+        self.assertIn("software_arm_blocked", failed_names)
+
+    def test_check_version_sync_passes(self):
+        self.assertEqual(check_version_sync.check_version_sync(REPO_ROOT), [])
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 Delivered milestones and planned technical work for RubberOtter (`ATmega32U4` + `HM-10`/`ESP32` hardware, Caterina 1200 bps Web Serial AVR109 flasher in `site/`, and `rubberotter` Python SDK/CLI/MCP).
 
-Current release line: **`v1.5.0`**. Next engineering focus is **verification, physical hardware validation, website/developer experience, and long-term sustainability** — explicitly distinguishing code-complete / CI-verified capabilities from physically bench-verified production readiness.
+Current release line: **`v1.6.0`**. Next engineering focus is **verification, physical hardware validation, website/developer experience, and long-term sustainability** — explicitly distinguishing code-complete / CI-verified capabilities from physically bench-verified production readiness.
 
 ---
 
@@ -42,17 +42,21 @@ Shared standards across the three repositories: documentation conventions, secur
 - **CI/CD & verified releases:** Enforced `platformio check --pattern="src/**" --fail-on-defect=high --fail-on-defect=medium`, all 6 firmware targets in CI, RAM (≤ 85%) / Flash (≤ 95%) budget checks, keyless Sigstore Cosign signing + GitHub build provenance + SPDX SBOM (`scripts/verify_release.py`), and HIL smoke harness (`scripts/hil_smoke.py`).
 - **Open hardware & community:** Editable OpenSCAD enclosure (`rubberotter-enclosure.scad`), KiCad 8 schematic (`rubberotter-rev1.kicad_sch`), versioned BOM (`bom-rev1.2.csv`), hardware revision & QC guide, versioned SDK API reference (`docs/api-reference.md`), `skills/` catalog, 12-page GitHub Wiki, and GitHub Discussions + templates.
 
+### v1.6.0: Accessibility Profiles & Security Log Hardening
+- **Assistive automation profiles:** Added `AccessibilityProfile`, `AssistiveWorkflowRunner`, and documented workflows (`docs/accessibility-profiles.md`).
+- **Privacy-safe logging:** Removed clear-text sensitive data from local web server and audit logs, forced UTF-8 CLI console encoding on Windows, and published 6-target firmware releases with Cosign signatures and SPDX SBOM.
+
 ---
 
 ## Planned Milestones
 
-### v1.5.1: Consistency & Security Verification *(P0 — Critical)*
-- **Version single source of truth:** Eliminate version drift across `SECURITY.md`, docs, and release metadata.
-- **Physical vs. software confirmation boundary:** Clarify and enforce the exact security boundary between physical Pin 3 confirmation and software `safety arm` (`Safety.h`, `SECURITY.md`, `docs/hil-testing.md`), and explicitly document HM-10 unencrypted link boundaries.
-- **Browser firmware verification audit:** Verify integrity (SHA-256), signature status, and target-board compatibility checks in the `site/` flasher flow.
-- **Release evidence baseline:** Collect and link CI/security verification evidence for `v1.5.x`.
+### v1.6.1: Consistency & Security Verification *(P0 — Critical)*
+- **Version single source of truth:** Eliminated version drift across `SECURITY.md`, docs, and release metadata with automated `scripts/check_version_sync.py` (`make check-versions` + CI gate).
+- **Physical vs. software confirmation boundary:** Enforced `REQUIRE_PHYSICAL_CONFIRM` and sticky physical Pin 4 E-Stop latch across `Safety.h`/`Safety.cpp`, `CommandExecutor.cpp`, `VirtualRubberOtter`, `scripts/hil_smoke.py`, `SECURITY.md`, and `docs/hil-testing.md`, with explicit HM-10 unencrypted link boundaries.
+- **Browser firmware verification audit:** Enforced fail-closed SubtleCrypto SHA-256 verification, Intel HEX checksum & 28,672-byte flash bounds, exact target-board compatibility matching, AVR109 `0x0d` ACK validation, and Cosign bundle status reporting in `site/`.
+- **Release evidence baseline:** Consolidated CI, memory budget, and supply-chain verification evidence in [docs/release-evidence.md](docs/release-evidence.md).
 
-### v1.6.0: Website 2.0 & Developer Experience *(P1 — Website)*
+### v1.7.0: Website 2.0 & Developer Experience *(P1 — Website)*
 - **Landing page information architecture:** Re-structure `site/` from a developer-only workbench into a product-first landing page (Home, Get Started, Web Flasher, Simulator, Hardware, Diagnostics, Docs, Ecosystem, Security, Community, Releases).
 - **Guided Setup Wizard:** Step-by-step OS, browser Web Serial, and board compatibility check before flashing.
 - **ES Module refactor (no framework rewrite):** Split `site/app.js` into focused ES modules (`release-service.js`, `verification.js`, `flasher-ui.js`, `simulator-ui.js`, `diagnostics-ui.js`, `accessibility.js`) while keeping zero-build GitHub Pages deployment.
@@ -60,20 +64,17 @@ Shared standards across the three repositories: documentation conventions, secur
 - **Interactive Learning Lab & Versioned Docs Portal:** Safe zero-HID interactive walkthroughs and searchable versioned MkDocs Material documentation.
 - **SEO, performance & accessibility:** Standardize custom domain (`atacanymc.com.tr/RubberOtter/`), add 1200×630 social card, self-hosted fonts, click-to-load YouTube, GitHub API rate-limit/offline handling, Lighthouse CI, and WCAG 2.2 AA audit.
 
-### v1.7.0: Engineering Quality & Verification *(P1 — Repository)*
+### v1.8.0: Engineering Quality & Verification *(P1 — Repository)*
 - **Fuzz & property-based testing:** Firmware `PacketParser` fuzz testing and Python property-based protocol/state tests.
 - **Strict static typing & coverage gates:** Strict Python type checking (`mypy`/`pyright`), coverage thresholds, and regression gates in CI.
 - **Reproducible builds & supply-chain hardening:** Deterministic firmware build verification, dependency security scanning, pinned GitHub Actions SHA hardening, and automated release evidence manifests.
 - **SDK public API compatibility:** Automated public API contract tests and Python 3.14 CI matrix coverage.
 
-### v1.8.0: Hardware Validation & Productization *(P2 — Productization)*
+### v1.9.0: Hardware Validation & Ecosystem Stabilization *(P2 — Productization)*
 - **Physical HIL test reports:** Run and publish real ATmega32U4 bench HIL reports alongside simulator runs.
 - **Endurance & electrical safety validation:** Long-duration hardware soak tests, ESD/USB electrical bench verification, and Rev 1.2 assembly QC reports.
 - **Interactive 3D Hardware Viewer:** Browser-based 3D inspection of enclosure models with dimensions and STL/STEP downloads.
-
-### v1.9.0: Ecosystem Integration & Stabilization *(P2 — Productization)*
-- **Cross-repository compatibility CI:** Automated protocol/contract compatibility checks across `RubberOtter`, `RubberOrca`, and `RubberDeck`.
-- **Governance & stability:** Architecture Decision Records (ADRs), public API deprecation policy, privacy-safe diagnostic bundles, and real-user accessibility testing.
+- **Cross-repository compatibility CI & governance:** Automated protocol/contract compatibility checks across `RubberOtter`, `RubberOrca`, and `RubberDeck`, ADRs, public API deprecation policy, privacy-safe diagnostic bundles, and real-user accessibility testing.
 
 ### v2.0.0: Stable Product Release *(P2 — Productization)*
 - **Protocol hardening (ESP32 bridges):** Optional authenticated session layer and monotonic sequence replay protection on bridge modules with sufficient RAM.
@@ -84,10 +85,10 @@ Shared standards across the three repositories: documentation conventions, secur
 ## Prioritized Backlog
 
 ### P0 — Critical
-- [ ] Resolve version inconsistencies across `SECURITY.md`, docs, and release metadata
-- [x] Update `ROADMAP.md` milestone statuses to reflect `v1.5.0` delivery
-- [ ] Clarify and verify physical vs. software confirmation security policy (`Safety.h` / `SECURITY.md`)
-- [ ] Audit and enforce firmware integrity & board-compatibility checks in `site/`
+- [x] Resolve version inconsistencies across `SECURITY.md`, docs, and release metadata
+- [x] Update `ROADMAP.md` milestone statuses to reflect `v1.5.0` / `v1.6.0` delivery
+- [x] Clarify and verify physical vs. software confirmation security policy (`Safety.h` / `SECURITY.md`)
+- [x] Audit and enforce firmware integrity & board-compatibility checks in `site/`
 
 ### P1 — Website
 - [ ] Reorganize `site/` landing page information architecture

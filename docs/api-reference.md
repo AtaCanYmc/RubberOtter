@@ -1,4 +1,4 @@
-# RubberOtter Python SDK API Reference (`v1.5.0`)
+# RubberOtter Python SDK API Reference (`v1.6.0`) <!-- x-release-please-version -->
 
 Auto-generated from Python source signatures via `scripts/generate_api_docs.py`.
 
@@ -100,7 +100,7 @@ Isolated Virtual Device Simulator for RubberOtter (zero OS HID injection).
 ### `class VirtualRubberOtter`
 In-memory RubberOtter device simulator compatible with the RubberOtter SDK.
 
-- `__init__(self, *, safe_mode_default: 'bool' = True, ble_name: 'str' = 'Otter') -> 'None'` — Initialize self.  See help(type(self)) for accurate signature.
+- `__init__(self, *, safe_mode_default: 'bool' = True, require_physical_confirm: 'bool' = False, ble_name: 'str' = 'Otter') -> 'None'` — Initialize self.  See help(type(self)) for accurate signature.
 - `combo(self, *keys: 'str') -> 'dict[str, Any]'`
 - `connect(self) -> 'None'`
 - `disconnect(self) -> 'None'`
@@ -112,6 +112,8 @@ In-memory RubberOtter device simulator compatible with the RubberOtter SDK.
 - `mouse_move(self, dx: 'int', dy: 'int') -> 'dict[str, Any]'`
 - `mouse_scroll(self, amount: 'int') -> 'dict[str, Any]'`
 - `press(self, key: 'str') -> 'dict[str, Any]'`
+- `press_confirm_button(self) -> 'str'` — Simulate debounced physical Pin 3 (CONFIRM_PIN) button press.
+- `press_estop_button(self) -> 'str'` — Simulate physical Pin 4 (ESTOP_PIN) emergency-stop button press.
 - `process_frame(self, frame: 'bytes') -> 'bytes'` — Parse a raw RubberOtter v1 binary frame and return a 6-byte ACK frame.
 - `safety_arm(self) -> 'dict[str, Any]'`
 - `safety_disarm(self) -> 'dict[str, Any]'`

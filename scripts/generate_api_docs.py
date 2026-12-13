@@ -36,7 +36,7 @@ def _first_line(doc: str | None) -> str:
 
 def render_api_docs() -> str:
     lines: list[str] = [
-        f"# RubberOtter Python SDK API Reference (`v{rubberotter.__version__}`)",
+        f"# RubberOtter Python SDK API Reference (`v{rubberotter.__version__}`) <!-- x-release-please-version -->",
         "",
         "Auto-generated from Python source signatures via `scripts/generate_api_docs.py`.",
         "",

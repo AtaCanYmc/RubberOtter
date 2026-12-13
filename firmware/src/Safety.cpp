@@ -14,18 +14,39 @@
 
 static SafetyState g_safetyState =
     (SAFE_MODE_DEFAULT != 0) ? SAFETY_PASSIVE : SAFETY_ARMED;
+static bool g_requirePhysicalConfirm = (REQUIRE_PHYSICAL_CONFIRM != 0);
+static bool g_physicalEstopLatched = false;
 
 void safety_init_state(bool safeDefault) {
   g_safetyState = safeDefault ? SAFETY_PASSIVE : SAFETY_ARMED;
+  g_requirePhysicalConfirm = (REQUIRE_PHYSICAL_CONFIRM != 0);
+  g_physicalEstopLatched = false;
 }
 
-bool safety_arm() {
+void safety_set_require_physical_confirm(bool requirePhysical) {
+  g_requirePhysicalConfirm = requirePhysical;
+}
+
+bool safety_requires_physical_confirm() { return g_requirePhysicalConfirm; }
+
+bool safety_is_physical_estop_latched() { return g_physicalEstopLatched; }
+
+const char *safety_policy_name() {
+  return g_requirePhysicalConfirm ? "PHYS_ONLY" : "SOFT_OR_PHYS";
+}
+
+bool safety_arm_with_origin(SafetyOrigin origin) {
   if (g_safetyState == SAFETY_ESTOPPED) {
+    return false;
+  }
+  if (g_requirePhysicalConfirm && origin != SAFETY_ORIGIN_PHYSICAL) {
     return false;
   }
   g_safetyState = SAFETY_ARMED;
   return true;
 }
+
+bool safety_arm() { return safety_arm_with_origin(SAFETY_ORIGIN_SOFTWARE); }
 
 void safety_disarm() {
   if (g_safetyState != SAFETY_ESTOPPED) {
@@ -33,12 +54,32 @@ void safety_disarm() {
   }
 }
 
-void safety_trigger_estop() { g_safetyState = SAFETY_ESTOPPED; }
+void safety_trigger_estop_with_origin(SafetyOrigin origin) {
+  g_safetyState = SAFETY_ESTOPPED;
+  if (origin == SAFETY_ORIGIN_PHYSICAL) {
+    g_physicalEstopLatched = true;
+  }
+}
+
+void safety_trigger_estop() {
+  safety_trigger_estop_with_origin(SAFETY_ORIGIN_SOFTWARE);
+}
+
+bool safety_clear_estop_with_origin(SafetyOrigin origin) {
+  if (g_safetyState != SAFETY_ESTOPPED) {
+    return true;
+  }
+  if (origin != SAFETY_ORIGIN_PHYSICAL &&
+      (g_requirePhysicalConfirm || g_physicalEstopLatched)) {
+    return false;
+  }
+  g_safetyState = SAFETY_PASSIVE;
+  g_physicalEstopLatched = false;
+  return true;
+}
 
 void safety_clear_estop() {
-  if (g_safetyState == SAFETY_ESTOPPED) {
-    g_safetyState = SAFETY_PASSIVE;
-  }
+  (void)safety_clear_estop_with_origin(SAFETY_ORIGIN_SOFTWARE);
 }
 
 void safety_reset_to_passive() {
@@ -89,8 +130,9 @@ void safety_poll() {
   // Active-LOW physical emergency stop takes immediate priority
   bool estopPressed = (digitalRead(ESTOP_PIN) == LOW);
   if (estopPressed) {
-    if (!safety_is_estopped()) {
-      safety_trigger_estop();
+    bool wasEstopped = safety_is_estopped();
+    safety_trigger_estop_with_origin(SAFETY_ORIGIN_PHYSICAL);
+    if (!wasEstopped) {
       safety_release_all_hid();
     }
     return;
@@ -103,10 +145,11 @@ void safety_poll() {
       (now - g_lastConfirmEdgeMs >= SAFETY_DEBOUNCE_MS)) {
     g_lastConfirmEdgeMs = now;
     if (safety_is_estopped()) {
-      safety_clear_estop();
+      (void)safety_clear_estop_with_origin(SAFETY_ORIGIN_PHYSICAL);
     } else if (!safety_is_armed()) {
-      safety_arm();
-      vibrate_pulse_hw(40);
+      if (safety_arm_with_origin(SAFETY_ORIGIN_PHYSICAL)) {
+        vibrate_pulse_hw(40);
+      }
     }
   }
   g_prevConfirmPressed = confirmPressed;

@@ -115,6 +115,7 @@ make test
 - [Hardware BOM & 3D Enclosure](docs/hardware-bom.md)
 - [Hardware Revisions & Production QC](docs/hardware-revisions.md)
 - [HIL Testing Guide](docs/hil-testing.md)
+- [Release Evidence Baseline](docs/release-evidence.md)
 - [Ecosystem Compatibility Matrix](docs/ecosystem-compatibility.md)
 - [Agent Skills Catalog](skills/README.md)
 - [Engineering Roadmap](ROADMAP.md)

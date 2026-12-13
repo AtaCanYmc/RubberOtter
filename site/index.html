@@ -107,7 +107,7 @@
           <button type="button" class="board-btn" aria-pressed="false" data-board="leonardo" data-baud="57600" data-spec="Arduino Leonardo (ATmega32U4 · 57600)">
             LEONARDO
           </button>
-          <button type="button" class="board-btn" aria-pressed="false" data-board="esp32" data-baud="115200" data-spec="ESP32 BLE Bridge (115200 baud)">
+          <button type="button" class="board-btn" aria-pressed="false" data-board="esp32" data-baud="57600" data-spec="ATmega32U4 Pro Micro + ESP32 Bridge (57600 Caterina · 115200 UART)">
             ESP32 BRIDGE
           </button>
         </div>
@@ -242,6 +242,25 @@
               <span class="mono field-hint" id="fileHint">No firmware loaded. Select a .hex release image.</span>
             </div>
 
+            <div class="verify-panel mono" id="verifyPanel" data-state="idle" aria-live="polite">
+              <div class="verify-row">
+                <span class="label">INTEGRITY</span>
+                <span class="val" id="verifyStatus">NO IMAGE LOADED</span>
+              </div>
+              <div class="verify-row">
+                <span class="label">SHA-256</span>
+                <span class="val" id="verifySha256">—</span>
+              </div>
+              <div class="verify-row">
+                <span class="label">BOARD CHECK</span>
+                <span class="val" id="verifyBoard">—</span>
+              </div>
+              <div class="verify-row">
+                <span class="label">SIGNATURE</span>
+                <span class="val" id="verifySignature">Verify Cosign offline via scripts/verify_release.py --cosign</span>
+              </div>
+            </div>
+
             <div class="workbench-actions">
               <button type="button" id="connectBtn" class="btn btn-primary">Connect USB Serial</button>
               <button type="button" id="disconnectBtn" class="btn btn-ghost" hidden>Disconnect</button>
@@ -276,7 +295,7 @@
           <div class="step-num mono">STEP 01</div>
           <h3>Load Firmware Image</h3>
           <p>
-            Download <code>RubberOtter-pro_micro.hex</code> or <code>RubberOtter-leonardo.hex</code> from GitHub Releases and load it above.
+            Click <strong>Fetch Release .HEX</strong> for automatic SHA-256 verification, or load <code>firmware-pro_micro_hid.hex</code> / <code>firmware-leonardo_hid.hex</code> from GitHub Releases.
           </p>
           <div class="step-meta mono">FORMAT: INTEL HEX / BIN</div>
         </li>

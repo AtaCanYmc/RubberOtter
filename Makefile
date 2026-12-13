@@ -1,4 +1,4 @@
-.PHONY: help venv install dev-python lint test test-firmware test-hil test-site test-all \
+.PHONY: help venv install dev-python check-versions lint test test-firmware test-hil test-site test-all \
         build-firmware build-firmware-all check-firmware build smoke-wheel docs-api serve-site clean
 
 PYTHON ?= python3
@@ -14,6 +14,7 @@ help:
 	@echo "Available commands:"
 	@echo "  make install            - Create venv and install Python package with [dev] extras"
 	@echo "  make dev-python         - Install Python package in editable mode with [dev] extras"
+	@echo "  make check-versions     - Verify version single source of truth across metadata & docs"
 	@echo "  make lint               - Run Ruff (Python) and clang-format (C++ firmware) checks"
 	@echo "  make test               - Run Python SDK/CLI/Web/MCP/Simulator unit tests"
 	@echo "  make test-firmware      - Run PlatformIO host-side native Unity tests"
@@ -40,6 +41,9 @@ install: venv
 
 dev-python: venv
 	$(VENV_PIP) install -e "./python[dev]"
+
+check-versions: venv
+	$(VENV_PYTHON) scripts/check_version_sync.py
 
 lint:
 	@if command -v ruff >/dev/null 2>&1; then \
@@ -70,7 +74,7 @@ test-site:
 docs-api: venv
 	$(VENV_PYTHON) scripts/generate_api_docs.py
 
-test-all: lint test test-firmware test-hil test-site
+test-all: check-versions lint test test-firmware test-hil test-site
 
 build-firmware:
 	cd firmware && platformio run -e $(ENV)

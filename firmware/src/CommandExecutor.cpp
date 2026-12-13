@@ -40,17 +40,21 @@ void execute_command(const char *payload, uint8_t seq) {
   if (iequals(s, "safety status")) {
     if (Serial) {
       Serial.print(F("SAFETY:"));
-      Serial.println(safety_state_name());
+      Serial.print(safety_state_name());
+      Serial.print(F(" POLICY:"));
+      Serial.println(safety_policy_name());
     }
     if (BLE_SERIAL && BLE_SERIAL != &Serial) {
       BLE_SERIAL->print(F("SAFETY:"));
-      BLE_SERIAL->println(safety_state_name());
+      BLE_SERIAL->print(safety_state_name());
+      BLE_SERIAL->print(F(" POLICY:"));
+      BLE_SERIAL->println(safety_policy_name());
     }
     sendAck(seq, true, 0);
     return;
   }
   if (iequals(s, "estop")) {
-    safety_trigger_estop();
+    safety_trigger_estop_with_origin(SAFETY_ORIGIN_SOFTWARE);
     safety_release_all_hid();
     sendAck(seq, true, 0);
     return;
@@ -62,12 +66,15 @@ void execute_command(const char *payload, uint8_t seq) {
     return;
   }
   if (iequals(s, "safety reset")) {
-    safety_clear_estop();
-    sendAck(seq, true, 0);
+    if (safety_clear_estop_with_origin(SAFETY_ORIGIN_SOFTWARE)) {
+      sendAck(seq, true, 0);
+    } else {
+      sendAck(seq, false, 4);
+    }
     return;
   }
   if (iequals(s, "safety arm")) {
-    if (safety_arm()) {
+    if (safety_arm_with_origin(SAFETY_ORIGIN_SOFTWARE)) {
       sendAck(seq, true, 0);
     } else {
       sendAck(seq, false, 4);
