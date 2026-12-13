@@ -1,0 +1,28 @@
+meta {
+  name: Press combo
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/combo
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "keys": [
+      "shift",
+      "a"
+    ]
+  }
+}
+
+docs {
+  Send a modifier and character to a test editor.
+}

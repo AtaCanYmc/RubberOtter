@@ -1,0 +1,19 @@
+meta {
+  name: Status
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/status
+  body: none
+  auth: inherit
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Read the current device session.
+}

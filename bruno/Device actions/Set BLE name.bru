@@ -1,0 +1,25 @@
+meta {
+  name: Set BLE name
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{baseUrl}}/api/ble-name
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "name": ""
+  }
+}
+
+docs {
+  Enter the desired BLE name before confirming this request.
+}

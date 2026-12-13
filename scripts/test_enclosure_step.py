@@ -14,7 +14,9 @@ from export_enclosure_step import (
     parameters,
     read_step,
     verify_geometry,
+    volume,
 )
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut
 from OCP.BRepClass3d import BRepClass3d_SolidClassifier
 from OCP.gp import gp_Pnt
 from OCP.TopAbs import TopAbs_IN, TopAbs_OUT
@@ -78,6 +80,56 @@ class EnclosureStepTests(unittest.TestCase):
                         ).State(),
                         expected,
                     )
+
+    def test_premium_removes_material_only_outside_protected_mechanics(self):
+        baseline = build_parts(parameters(self.source), premium=False)
+        for part, height, details, seam_z in (
+            ("bottom", 9.7, [(20, 0.2, 0.2), (27, 0.15, 4.9), (27, 27.85, 4.9)], 9.65),
+            ("top", 8.3, [(20, 0.2, 8.1)], 0),
+        ):
+            with self.subTest(part=part):
+                filename = f"rev1.2-{part}.step"
+                original = baseline[filename]
+                finish = read_step(CAD / filename)
+                self.assertAlmostEqual(
+                    volume(BRepAlgoAPI_Cut(finish, original).Shape()), 0, places=6
+                )
+                removed = BRepAlgoAPI_Cut(original, finish).Shape()
+                self.assertGreater(volume(removed), 1)
+
+                protected = [
+                    box(
+                        1.6, 1.6, 0, 54.8, 24.8, height
+                    ),  # Includes the full cavity and button passages
+                    box(
+                        0, 0, seam_z, 58, 28, 0.05
+                    ),  # The original split-plane perimeter
+                ]
+                if part == "bottom":
+                    protected.append(box(0, 8.5, 3.3, 2.6, 11, 6.4))  # USB opening and clearances
+                for zone in protected:
+                    self.assertAlmostEqual(
+                        volume(BRepAlgoAPI_Common(removed, zone).Shape()), 0, places=6
+                    )
+                for detail in details:
+                    point = gp_Pnt(*detail)
+                    self.assertEqual(
+                        BRepClass3d_SolidClassifier(original, point, 1e-7).State(),
+                        TopAbs_IN,
+                    )
+                    self.assertEqual(
+                        BRepClass3d_SolidClassifier(finish, point, 1e-7).State(),
+                        TopAbs_OUT,
+                    )
+
+    def test_finish_rejects_dimensions_that_reach_mechanical_reserves(self):
+        params = parameters(self.source)
+        for key, value in (("lid_chamfer", 2), ("reveal_depth", 1), ("reveal_z", 9)):
+            with (
+                self.subTest(key=key),
+                self.assertRaisesRegex(ValueError, "shell envelope"),
+            ):
+                build_parts({**params, key: value})
 
     def test_solid_with_matching_bounds_but_wrong_interior_fails(self):
         with TemporaryDirectory() as directory:

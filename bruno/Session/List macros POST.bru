@@ -1,0 +1,15 @@
+meta {
+  name: List macros POST
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/macro/list
+  body: none
+  auth: inherit
+}
+
+docs {
+  Alternate HTTP method for reading the macro catalog.
+}

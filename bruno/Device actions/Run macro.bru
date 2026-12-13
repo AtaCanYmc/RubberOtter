@@ -1,0 +1,25 @@
+meta {
+  name: Run macro
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/macro/run
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "slot": ""
+  }
+}
+
+docs {
+  Select a test slot from m0 through m5 and review its contents before confirming.
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Scan
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/scan
+  body: none
+  auth: inherit
+}
+
+params:query {
+  timeout: 3
+  target: Otter
+}
+
+assert {
+  res.status: eq 200
+}
+
+docs {
+  Scan USB serial ports and BLE. Timeout range is above 0 through 30 seconds.
+}

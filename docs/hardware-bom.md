@@ -18,23 +18,23 @@
 
 ## 3D-Printable Enclosure (`hardware/enclosure/`)
 
-Open the [interactive enclosure viewer](https://atacanymc.com.tr/RubberOtter/#enclosure-viewer) to rotate either STL using pointer drag or the keyboard-operated sliders. The preview loads on request. Downloads are available independently of the preview.
+Open the [interactive enclosure viewer](https://atacanymc.com.tr/RubberOtter/#enclosure-viewer) to rotate the assembled Rev 1.2 enclosure or inspect either shell using pointer drag or the keyboard-operated sliders. The preview loads on request. Downloads are available independently of the preview.
 
-The viewer reports each STL's bounding box in millimetres, assuming millimetres for the repository's unitless STL coordinates. These values describe the individual files. Confirm the actual fit against your board, connectors, and switches before printing.
+The assembled Rev 1.2 envelope is 58 × 28 × 18 mm. The exterior uses a 0.9 mm lid chamfer, a 0.7 mm base chamfer, and two 0.35 mm-deep side reveals. These features leave the nominal 54 × 24 × 14 mm internal envelope, mating faces, USB opening, and both button openings as originally designed. The browser also retains the legacy STLs, which have different dimensions. Verify fit and finish on a test print with your board, connectors, and switches.
 
 | Part | File | Print Settings |
 | :--- | :--- | :--- |
-| Top Shell | [otter-top.stl](https://atacanymc.com.tr/RubberOtter/enclosure/otter-top.stl) | 51.1 × 26.8 × 9.2 mm mesh. PLA/PETG, 0.2 mm layer height, 20% infill. |
-| Bottom Base | [ro-bottom.stl](https://atacanymc.com.tr/RubberOtter/enclosure/ro-bottom.stl) | 45.8 × 26.7 × 7.8 mm mesh. PLA/PETG, 0.2 mm layer height, 20% infill. |
-| Editable Parametric CAD | [rubberotter-enclosure.scad](https://atacanymc.com.tr/RubberOtter/enclosure/rubberotter-enclosure.scad) | Separate Rev 1.2 design with a nominal 58 × 28 mm shell footprint. |
-| Rev 1.2 top solid | [rev1.2-top.step](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-top.step) | 58 × 28 × 8.3 mm. Includes the two button openings. |
-| Rev 1.2 bottom solid | [rev1.2-bottom.step](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-bottom.step) | 58 × 28 × 9.7 mm. Includes the USB opening. |
+| Rev 1.2 top shell | [STL](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-top.stl) · [STEP](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-top.step) | 58 × 28 × 8.3 mm. Includes the two button openings. |
+| Rev 1.2 bottom shell | [STL](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-bottom.stl) · [STEP](https://atacanymc.com.tr/RubberOtter/enclosure/rev1.2-bottom.step) | 58 × 28 × 9.7 mm. Includes the USB opening. |
+| Editable parametric CAD | [rubberotter-enclosure.scad](https://atacanymc.com.tr/RubberOtter/enclosure/rubberotter-enclosure.scad) | Set `premium = false` to inspect the original exterior in OpenSCAD. |
+| Legacy top shell | [otter-top.stl](https://atacanymc.com.tr/RubberOtter/enclosure/otter-top.stl) | 51.1 × 26.8 × 9.2 mm mesh. |
+| Legacy bottom shell | [ro-bottom.stl](https://atacanymc.com.tr/RubberOtter/enclosure/ro-bottom.stl) | 45.8 × 26.7 × 7.8 mm mesh. |
 | Editable KiCad Schematic | [rubberotter-rev1.kicad_sch](../hardware/kicad/rubberotter-rev1.kicad_sch) | KiCad 8 schematic (Rev 1.2) |
 | Versioned BOM CSV | [bom-rev1.2.csv](../hardware/bom-rev1.2.csv) | Machine-readable Rev 1.2 BOM |
 
 See [docs/hardware-revisions.md](hardware-revisions.md) for revision history, ESD safety, and production QC checklists.
 
-### Rebuild or verify the STEP files
+### Rebuild or verify the CAD exports
 
 The STEP files contain separate millimetre-based solids for the Rev 1.2 OpenSCAD design, with circular arcs for the rounded corners and button openings. Both use a local origin. OpenSCAD displays the parts side by side and tessellates curved surfaces. The legacy STL downloads shown in the browser use different geometry.
 
@@ -42,8 +42,9 @@ In a Python 3.12 virtual environment at the repository root, run:
 
 ```sh
 python -m pip install --only-binary=:all: cadquery-ocp-novtk==7.9.3.1.1
-python scripts/export_enclosure_step.py       # Regenerate both solids and website copies
+python scripts/export_enclosure_step.py       # Regenerate STEP, STL, and website copies
 python scripts/export_enclosure_step.py --check
+python scripts/test_enclosure_step.py
 ```
 
-The check reimports each STEP, requires a single valid solid, compares bounds and shared volume with the reconstructed source design, and checks that each website copy matches. If the OpenSCAD module geometry changes beyond its literal dimensions, update the matching operations in the exporter.
+The check reimports each STEP, compares the reconstructed solid, validates closed and consistently oriented STL meshes, and verifies that each website copy matches. The CAD tests compare the new solids to the original finish at the cavity, mating planes, and opening clearances. If the OpenSCAD module geometry changes beyond its literal dimensions, update the matching operations in the exporter.

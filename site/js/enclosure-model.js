@@ -61,3 +61,29 @@ export function parseEnclosureStl(buffer) {
 
   return { vertices: mesh, normals: normals.subarray(0, faces * 3), dimensions };
 }
+
+export function assembleEnclosure(base, lid) {
+  const height = base.dimensions[2] + lid.dimensions[2];
+  const dimensions = [
+    Math.max(base.dimensions[0], lid.dimensions[0]),
+    Math.max(base.dimensions[1], lid.dimensions[1]),
+    height,
+  ];
+  const diameter = Math.hypot(...dimensions);
+  const vertices = new Float32Array(base.vertices.length + lid.vertices.length);
+  const normals = new Float32Array(base.normals.length + lid.normals.length);
+  const lidVertexStart = base.vertices.length;
+  for (const [model, start, normalStart, z] of [
+    [base, 0, 0, -lid.dimensions[2] / 2],
+    [lid, lidVertexStart, base.normals.length, base.dimensions[2] / 2],
+  ]) {
+    const scale = Math.hypot(...model.dimensions) / diameter;
+    for (let i = 0; i < model.vertices.length; i += 3) {
+      vertices[start + i] = model.vertices[i] * scale;
+      vertices[start + i + 1] = model.vertices[i + 1] * scale;
+      vertices[start + i + 2] = model.vertices[i + 2] * scale + z / diameter;
+    }
+    normals.set(model.normals, normalStart);
+  }
+  return { vertices, normals, dimensions, lidVertexStart };
+}

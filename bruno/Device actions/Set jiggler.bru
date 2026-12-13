@@ -1,0 +1,25 @@
+meta {
+  name: Set jiggler
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/jiggler
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "action": "off"
+  }
+}
+
+docs {
+  Turn off motion. Supported actions are on, off, and toggle.
+}

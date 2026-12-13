@@ -1,10 +1,12 @@
-"""Export or verify the Rev 1.2 enclosure as two Open Cascade STEP solids."""
+"""Export or verify the Rev 1.2 enclosure as STEP solids and STL meshes."""
 
 from __future__ import annotations
 
 import argparse
 import math
 import re
+import struct
+from collections import Counter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -12,13 +14,15 @@ from OCP.Bnd import Bnd_Box
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepCheck import BRepCheck_Analyzer
-from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
+from OCP.BRepFilletAPI import BRepFilletAPI_MakeChamfer, BRepFilletAPI_MakeFillet
 from OCP.BRepGProp import BRepGProp
+from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.BRepPrimAPI import BRepPrimAPI_MakeBox, BRepPrimAPI_MakeCylinder
 from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Reader, STEPControl_Writer
+from OCP.StlAPI import StlAPI_Writer
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_SOLID
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS, TopoDS_Shape
@@ -39,12 +43,20 @@ PARAMETER_NAMES = (
     "confirm_x",
     "estop_x",
 )
+FINISH_NAMES = (
+    "lid_chamfer",
+    "foot_chamfer",
+    "reveal_length",
+    "reveal_depth",
+    "reveal_height",
+    "reveal_z",
+)
 
 
 def parameters(source: str) -> dict[str, float]:
     """Read the OpenSCAD source's top-level literal dimensions."""
     result = {}
-    for name in PARAMETER_NAMES:
+    for name in (*PARAMETER_NAMES, *FINISH_NAMES):
         matches = re.findall(
             rf"^{name}\s*=\s*(\d+(?:\.\d+)?)\s*;", source, re.MULTILINE
         )
@@ -100,6 +112,25 @@ def volume(shape: TopoDS_Shape) -> float:
     return properties.Mass()
 
 
+def chamfer_rim(shape: TopoDS_Shape, z: float, depth: float) -> TopoDS_Shape:
+    chamfer = BRepFilletAPI_MakeChamfer(shape)
+    edges = TopExp_Explorer(shape, TopAbs_EDGE)
+    while edges.More():
+        edge = TopoDS.Edge_s(edges.Current())
+        _, _, low, _, _, high = bounds(edge)
+        if math.isclose(low, z, abs_tol=1e-6) and math.isclose(high, z, abs_tol=1e-6):
+            # The rounded rectangle is one tangential contour.
+            chamfer.Add(depth, edge)
+            break
+        edges.Next()
+    chamfer.Build()
+    if not chamfer.IsDone():
+        raise ValueError("Could not chamfer the exterior rim")
+    result = chamfer.Shape()
+    verify_solid(result)
+    return result
+
+
 def verify_solid(shape: TopoDS_Shape) -> None:
     if shape.IsNull() or not BRepCheck_Analyzer(shape).IsValid():
         raise ValueError("Expected valid enclosure geometry")
@@ -122,7 +153,9 @@ def cut(shape: TopoDS_Shape, tool: TopoDS_Shape) -> TopoDS_Shape:
     return result
 
 
-def build_parts(params: dict[str, float]) -> dict[str, TopoDS_Shape]:
+def build_parts(
+    params: dict[str, float], *, premium: bool = True
+) -> dict[str, TopoDS_Shape]:
     length, width, height, wall, radius, usb_width, usb_height, bore, confirm, estop = (
         params[name] for name in PARAMETER_NAMES
     )
@@ -131,17 +164,45 @@ def build_parts(params: dict[str, float]) -> dict[str, TopoDS_Shape]:
     base_height = height * 0.55 + wall
     lid_height = height * 0.45 + wall
     inner_radius = max(1.0, radius - wall)
+    crown, foot, reveal_length, reveal_depth, reveal_height, reveal_z = (
+        params[name] for name in FINISH_NAMES
+    )
+    if premium and (
+        max(crown, foot) >= min(wall, radius)
+        or reveal_depth >= min(wall, 0.65)
+        or reveal_length <= 1.3
+        or reveal_length >= outer_length - 2 * (radius + wall)
+        or reveal_z < foot + wall
+        or reveal_z + reveal_height >= base_height - wall
+    ):
+        raise ValueError("Exterior finish exceeds the available shell envelope")
 
     # These operations mirror bottom_shell() and top_shell() in the OpenSCAD source.
     base = rounded_box(0, 0, 0, outer_length, outer_width, base_height, radius)
+    if premium:
+        base = chamfer_rim(base, 0, foot)
     cavity = rounded_box(wall, wall, wall, length, width, base_height, inner_radius)
     base = cut(base, cavity)
     usb = box(
         -0.5, (outer_width - usb_width) / 2, wall + 1.5, wall + 1, usb_width, usb_height
     )
     base = cut(base, usb)
+    if premium:
+        for y in (reveal_depth - 1.4, outer_width - reveal_depth):
+            reveal = rounded_box(
+                (outer_length - reveal_length) / 2,
+                y,
+                reveal_z,
+                reveal_length,
+                1.4,
+                reveal_height,
+                0.65,
+            )
+            base = cut(base, reveal)
 
     lid = rounded_box(0, 0, 0, outer_length, outer_width, lid_height, radius)
+    if premium:
+        lid = chamfer_rim(lid, lid_height, crown)
     cavity = rounded_box(
         wall, wall, -0.5, length, width, lid_height - wall + 0.5, inner_radius
     )
@@ -194,22 +255,29 @@ def main() -> None:
         with TemporaryDirectory() as directory:
             staged = Path(directory)
             for filename, shape in parts.items():
-                export_step(staged / filename, shape)
-                verify_geometry(staged / filename, shape)
-            for filename in parts:
-                data = (staged / filename).read_bytes()
-                (CAD / filename).write_bytes(data)
-                (PUBLISHED / filename).write_bytes(data)
+                step = staged / filename
+                stl = step.with_suffix(".stl")
+                export_step(step, shape)
+                verify_geometry(step, shape)
+                export_stl(stl, shape)
+                verify_mesh(stl, shape)
+            for asset in staged.iterdir():
+                data = asset.read_bytes()
+                (CAD / asset.name).write_bytes(data)
+                (PUBLISHED / asset.name).write_bytes(data)
     for filename, shape in parts.items():
         path = CAD / filename
+        mesh = path.with_suffix(".stl")
         if check:
             verify_geometry(path, shape)
-        if path.read_bytes() != (PUBLISHED / filename).read_bytes():
-            raise ValueError(
-                f"Website STEP file differs from the CAD export: {filename}"
-            )
+            verify_mesh(mesh, shape)
+        for asset in (path, mesh):
+            if asset.read_bytes() != (PUBLISHED / asset.name).read_bytes():
+                raise ValueError(
+                    f"Website file differs from the CAD export: {asset.name}"
+                )
         print(
-            f"Verified {filename}: one solid, source geometry, and matching website copy."
+            f"Verified {filename} and {mesh.name}: CAD geometry and matching website copies."
         )
 
 
@@ -222,6 +290,53 @@ def export_step(path: Path, shape: TopoDS_Shape) -> None:
     path.write_bytes(
         b"\n".join(line.rstrip() for line in path.read_bytes().splitlines()) + b"\n"
     )
+
+
+def export_stl(path: Path, shape: TopoDS_Shape) -> None:
+    mesh = BRepMesh_IncrementalMesh(shape, 0.03, False, 0.18, False)
+    writer = StlAPI_Writer()
+    writer.ASCIIMode = False
+    if not mesh.IsDone() or not writer.Write(shape, str(path)):
+        raise ValueError(f"Could not export the STL mesh: {path}")
+
+
+def verify_mesh(path: Path, shape: TopoDS_Shape) -> None:
+    data = path.read_bytes()
+    count = struct.unpack_from("<I", data, 80)[0] if len(data) >= 84 else 0
+    if not 0 < count <= 20_000 or len(data) != 84 + 50 * count:
+        raise ValueError(f"Invalid binary STL data: {path}")
+
+    points = []
+    edges = Counter()
+    mesh_volume = 0.0
+    for face in range(count):
+        offset = 96 + face * 50
+        a, b, c = (struct.unpack_from("<3f", data, offset + i * 12) for i in range(3))
+        if not all(math.isfinite(value) for point in (a, b, c) for value in point):
+            raise ValueError(f"Non-finite STL vertex: {path}")
+        points.extend((a, b, c))
+        mesh_volume += (
+            a[0] * (b[1] * c[2] - b[2] * c[1])
+            + a[1] * (b[2] * c[0] - b[0] * c[2])
+            + a[2] * (b[0] * c[1] - b[1] * c[0])
+        ) / 6
+        for start, end in ((a, b), (b, c), (c, a)):
+            edges[(start, end)] += 1
+
+    if any(
+        count != 1 or edges.get((end, start)) != 1
+        for (start, end), count in edges.items()
+    ):
+        raise ValueError(f"STL mesh is not closed and consistently oriented: {path}")
+    coordinates = list(zip(*points, strict=True))
+    limits = (*map(min, coordinates), *map(max, coordinates))
+    if not all(
+        math.isclose(a, b, abs_tol=0.06)
+        for a, b in zip(limits, bounds(shape), strict=True)
+    ):
+        raise ValueError(f"STL bounds differ from the enclosure geometry: {path}")
+    if not math.isclose(mesh_volume, volume(shape), rel_tol=0.005):
+        raise ValueError(f"STL volume differs from the enclosure geometry: {path}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,26 @@
+meta {
+  name: Save macro
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/macro/save
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "slot": "",
+    "body": "vibrate 100"
+  }
+}
+
+docs {
+  Select an expendable test slot from m0 through m5 before confirming. Saving changes that slot.
+}

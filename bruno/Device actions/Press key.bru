@@ -1,0 +1,25 @@
+meta {
+  name: Press key
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/press
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "key": "escape"
+  }
+}
+
+docs {
+  Send a single key to the paired host.
+}

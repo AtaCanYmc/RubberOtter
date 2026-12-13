@@ -106,6 +106,8 @@ make test
 
 ## Documentation
 
+The [Bruno collection](bruno/README.md) covers the local Flask API, including authenticated health and status checks and individual device requests.
+
 - [System Architecture](docs/architecture.md)
 - [Protocol Specification (v1)](docs/protocol-spec.md)
 - [Python SDK API Reference](docs/api-reference.md)

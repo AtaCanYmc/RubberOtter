@@ -1,0 +1,25 @@
+meta {
+  name: Vibrate
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/vibrate
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "duration": 100
+  }
+}
+
+docs {
+  Request a 100 ms haptic pulse.
+}

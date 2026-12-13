@@ -1,0 +1,25 @@
+meta {
+  name: Type text
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/type
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "text": "RubberOtter test"
+  }
+}
+
+docs {
+  Use a test editor on the paired host.
+}

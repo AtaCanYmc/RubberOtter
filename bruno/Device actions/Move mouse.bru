@@ -1,0 +1,27 @@
+meta {
+  name: Move mouse
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/mouse
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "action": "move",
+    "dx": 0,
+    "dy": 0
+  }
+}
+
+docs {
+  The move example starts at zero displacement. The endpoint also supports click and wheel.
+}

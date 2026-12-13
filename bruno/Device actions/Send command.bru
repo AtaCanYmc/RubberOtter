@@ -1,0 +1,25 @@
+meta {
+  name: Send command
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/send
+  body: json
+  auth: inherit
+}
+
+headers {
+  X-Confirm-Action: false
+}
+
+body:json {
+  {
+    "cmd": "safety status"
+  }
+}
+
+docs {
+  Send the firmware status query through the authenticated command endpoint.
+}

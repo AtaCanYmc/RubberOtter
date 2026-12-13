@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { parseEnclosureStl } from "../js/enclosure-model.js";
+import { assembleEnclosure, parseEnclosureStl } from "../js/enclosure-model.js";
 import { drawEnclosure } from "../js/enclosure-ui.js";
 
 const TRIANGLE = [0, 0, 0, 2, 0, 0, 0, 3, 0];
@@ -23,6 +23,8 @@ test("published downloads match the canonical assets and report documented bound
   for (const [file, expected] of [
     ["otter-top.stl", ["51.1", "26.8", "9.2"]],
     ["ro-bottom.stl", ["45.8", "26.7", "7.8"]],
+    ["rev1.2-top.stl", ["58.0", "28.0", "8.3"]],
+    ["rev1.2-bottom.stl", ["58.0", "28.0", "9.7"]],
     ["rubberotter-enclosure.scad", null],
     ["rev1.2-top.step", null],
     ["rev1.2-bottom.step", null],
@@ -37,6 +39,25 @@ test("published downloads match the canonical assets and report documented bound
     assert.ok(vertices.length > 0);
     assert.ok(vertices.every((coordinate) => Math.abs(coordinate) <= 0.5));
   }
+});
+
+test("assembled view stacks the two centered shells at the unchanged split plane", () => {
+  function load(file) {
+    const bytes = readFileSync(new URL(`../enclosure/${file}`, import.meta.url));
+    return parseEnclosureStl(new Uint8Array(bytes).buffer);
+  }
+  const base = load("rev1.2-bottom.stl");
+  const lid = load("rev1.2-top.stl");
+  const model = assembleEnclosure(base, lid);
+  assert.deepEqual(model.dimensions.map((value) => value.toFixed(2)), ["58.00", "28.00", "18.00"]);
+  assert.equal(model.lidVertexStart, base.vertices.length);
+  assert.equal(model.vertices.length, base.vertices.length + lid.vertices.length);
+  const z = model.vertices.filter((_, i) => i % 3 === 2);
+  const seam = (base.dimensions[2] - lid.dimensions[2]) / 2 / Math.hypot(...model.dimensions);
+  const baseFaces = z.slice(0, model.lidVertexStart / 3);
+  const lidFaces = z.slice(model.lidVertexStart / 3);
+  assert.ok(Math.abs(Math.max(...baseFaces) - seam) < 1e-7);
+  assert.ok(Math.abs(Math.min(...lidFaces) - seam) < 1e-7);
 });
 
 test("binary STL rejects invalid sizes and face counts, even with a plausible header", () => {

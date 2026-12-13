@@ -1,0 +1,15 @@
+meta {
+  name: Disconnect
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/disconnect
+  body: none
+  auth: inherit
+}
+
+docs {
+  Close the current device session.
+}

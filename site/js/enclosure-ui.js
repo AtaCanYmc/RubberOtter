@@ -1,9 +1,11 @@
-import { parseEnclosureStl } from "./enclosure-model.js";
+import { assembleEnclosure, parseEnclosureStl } from "./enclosure-model.js";
 import { setText } from "./i18n.js";
 
 const MODELS = {
-  top: new URL("../enclosure/otter-top.stl", import.meta.url),
-  bottom: new URL("../enclosure/ro-bottom.stl", import.meta.url),
+  top: new URL("../enclosure/rev1.2-top.stl", import.meta.url),
+  bottom: new URL("../enclosure/rev1.2-bottom.stl", import.meta.url),
+  legacyTop: new URL("../enclosure/otter-top.stl", import.meta.url),
+  legacyBottom: new URL("../enclosure/ro-bottom.stl", import.meta.url),
 };
 
 const PALETTES = {
@@ -35,7 +37,7 @@ export function drawEnclosure(context, model, { yaw, pitch, zoom, palette }) {
   const cp = Math.cos(elevation);
   const sp = Math.sin(elevation);
   const scale = Math.min(width, height) * zoom / 100;
-  const { vertices, normals } = model;
+  const { vertices, normals, lidVertexStart } = model;
   const projected = new Float32Array(vertices.length);
   const faces = [];
 
@@ -57,7 +59,8 @@ export function drawEnclosure(context, model, { yaw, pitch, zoom, palette }) {
     const j = i * 3;
     const depth = projected[j + 2] + projected[j + 5] + projected[j + 8];
     const light = (sp * nAway + cp * normals[i + 2]) * 0.65 - depthNormal * 0.75;
-    faces.push({ j, depth, shade: Math.round(15 * Math.max(0, Math.min(1, light))) });
+    const shade = Math.round(15 * Math.max(0, Math.min(1, light)));
+    faces.push({ j, depth, shade: j < lidVertexStart ? Math.max(0, shade - 2) : shade });
   }
 
   faces.sort((left, right) => right.depth - left.depth);
@@ -123,9 +126,20 @@ export function initEnclosureViewer(root) {
     });
   }
 
+  function cachedModel(key) {
+    if (!cache.has(key)) {
+      const pending = fetchModel(MODELS[key]).catch((error) => {
+        cache.delete(key);
+        throw error;
+      });
+      cache.set(key, pending);
+    }
+    return cache.get(key);
+  }
+
   async function load() {
     const key = select.value;
-    if (!Object.hasOwn(MODELS, key)) return;
+    if (key !== "assembled" && !Object.hasOwn(MODELS, key)) return;
     const operation = ++request;
     select.disabled = false;
     if (document.activeElement === loadButton) select.focus();
@@ -137,14 +151,9 @@ export function initEnclosureViewer(root) {
     redraw();
 
     try {
-      if (!cache.has(key)) {
-        const model = fetchModel(MODELS[key]).catch((error) => {
-          cache.delete(key);
-          throw error;
-        });
-        cache.set(key, model);
-      }
-      const loaded = await cache.get(key);
+      const loaded = key === "assembled"
+        ? assembleEnclosure(...await Promise.all([cachedModel("bottom"), cachedModel("top")]))
+        : await cachedModel(key);
       if (operation !== request) return;
       mesh = loaded;
       controls.disabled = false;

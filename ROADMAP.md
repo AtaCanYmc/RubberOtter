@@ -73,7 +73,7 @@ Shared standards across the three repositories: documentation conventions, secur
 ### v1.9.0: Hardware Validation & Ecosystem Stabilization *(P2 — Productization)*
 - **Physical HIL test reports:** Run and publish real ATmega32U4 bench HIL reports alongside simulator runs.
 - **Endurance & electrical safety validation:** Long-duration hardware soak tests, ESD/USB electrical bench verification, and Rev 1.2 assembly QC reports.
-- **Interactive 3D Hardware Viewer:** The site previews each legacy STL, reports its mesh bounds, and offers the separate Rev 1.2 OpenSCAD source and verified top and bottom STEP solids.
+- **Interactive 3D Hardware Viewer:** The site previews the chamfered Rev 1.2 enclosure assembled or shell by shell, provides verified STEP and STL exports, and retains separate legacy STL views.
 - **Cross-repository compatibility CI & governance:** The offline codec gate uses reviewed RubberOrca and RubberDeck commits. The documentation records the baseline decision and API deprecation policy, and the web flasher exports versioned diagnostic JSON. Transport verification and real-user accessibility testing remain open.
 
 ### v2.0.0: Stable Product Release *(P2 — Productization)*
