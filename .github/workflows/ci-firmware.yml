@@ -97,8 +97,8 @@ jobs:
           python3 -c '
           import re, sys
           text = sys.argv[1]
-          ram = re.search(r"RAM:\s+\[[^\]]*\]\s+([0-9.]+)%", text)
-          flash = re.search(r"Flash:\s+\[[^\]]*\]\s+([0-9.]+)%", text)
+          ram = re.search(r"(?:RAM:\s+\[[^\]]*\]\s+|Data:\s+\d+\s+bytes\s+\()([0-9.]+)%", text)
+          flash = re.search(r"(?:Flash:\s+\[[^\]]*\]\s+|Program:\s+\d+\s+bytes\s+\()([0-9.]+)%", text)
           if not ram or not flash:
               sys.exit("Could not parse RAM/Flash usage from PlatformIO size output")
           ram_pct, flash_pct = float(ram.group(1)), float(flash.group(1))
