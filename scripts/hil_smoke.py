@@ -19,7 +19,7 @@ REPO_PYTHON = Path(__file__).resolve().parent.parent / "python"
 if str(REPO_PYTHON) not in sys.path:
     sys.path.insert(0, str(REPO_PYTHON))
 
-from rubberotter import RubberOtter, VirtualRubberOtter  # noqa: E402
+from rubberotter import RubberOtter, VirtualRubberOtter
 
 
 def _run_check(name: str, fn) -> dict[str, Any]:
@@ -41,7 +41,9 @@ def _run_check(name: str, fn) -> dict[str, Any]:
         }
 
 
-def run_hil_suite(client: Any, *, require_physical_confirm: bool = False) -> dict[str, Any]:
+def run_hil_suite(
+    client: Any, *, require_physical_confirm: bool = False, status_only: bool = False
+) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
 
     def check_connect():
@@ -55,22 +57,30 @@ def run_hil_suite(client: Any, *, require_physical_confirm: bool = False) -> dic
         return res
 
     def check_passive_blocks_hid():
-        client.send("safety disarm")
+        disarm = client.send("safety disarm")
+        if not disarm.get("success"):
+            raise AssertionError(
+                f"safety disarm failed before the passive check: {disarm}"
+            )
         res = client.send("vibrate 20")
         if res.get("success") or res.get("code") != 4:
-            raise AssertionError(f"Expected HID blocked (code 4) in PASSIVE state, got: {res}")
+            raise AssertionError(
+                f"Expected HID blocked (code 4) in PASSIVE state, got: {res}"
+            )
         return res
 
     def check_arm_and_vibrate():
-        arm = client.send("safety arm")
-        if not arm.get("success"):
-            raise AssertionError(f"safety arm failed: {arm}")
-        vib = client.send("vibrate 30")
-        if not vib.get("success"):
-            raise AssertionError(f"vibrate 30 failed while ARMED: {vib}")
-        disarm = client.send("safety disarm")
-        if not disarm.get("success"):
-            raise AssertionError(f"safety disarm failed: {disarm}")
+        try:
+            arm = client.send("safety arm")
+            if not arm.get("success"):
+                raise AssertionError(f"safety arm failed: {arm}")
+            vib = client.send("vibrate 30")
+            if not vib.get("success"):
+                raise AssertionError(f"vibrate 30 failed while ARMED: {vib}")
+        finally:
+            disarm = client.send("safety disarm")
+            if not disarm.get("success"):
+                raise AssertionError(f"safety disarm failed: {disarm}")
         return {"arm": arm, "vibrate": vib, "disarm": disarm}
 
     def check_estop_and_reset():
@@ -78,8 +88,9 @@ def run_hil_suite(client: Any, *, require_physical_confirm: bool = False) -> dic
         if not estop.get("success"):
             raise AssertionError(f"estop failed: {estop}")
         blocked = client.send("safety arm")
-        if blocked.get("success"):
-            raise AssertionError(f"Expected safety arm to fail while ESTOPPED, got: {blocked}")
+        if blocked.get("success") or blocked.get("code") != 4:
+            client.send("safety disarm")
+            raise AssertionError(f"Expected ACK code 4 while ESTOPPED, got: {blocked}")
         reset = client.send("safety reset")
         if not reset.get("success"):
             raise AssertionError(f"safety reset failed: {reset}")
@@ -104,40 +115,72 @@ def run_hil_suite(client: Any, *, require_physical_confirm: bool = False) -> dic
             )
         return {"estop": estop, "reset_blocked": reset}
 
+    plan = [("connect", check_connect), ("safety_status", check_safety_status)]
+    if not status_only:
+        plan.append(("passive_blocks_hid", check_passive_blocks_hid))
+        if require_physical_confirm:
+            plan.extend(
+                [
+                    ("software_arm_blocked", check_software_arm_blocked),
+                    ("estop_blocks_software_reset", check_estop_blocks_software_reset),
+                ]
+            )
+        else:
+            plan.extend(
+                [
+                    ("arm_vibrate_disarm", check_arm_and_vibrate),
+                    ("estop_and_reset", check_estop_and_reset),
+                ]
+            )
+
     try:
-        checks.append(_run_check("connect", check_connect))
-        if checks[-1]["passed"]:
-            checks.append(_run_check("safety_status", check_safety_status))
-            checks.append(_run_check("passive_blocks_hid", check_passive_blocks_hid))
-            if require_physical_confirm:
-                checks.append(_run_check("software_arm_blocked", check_software_arm_blocked))
-                checks.append(_run_check("estop_blocks_software_reset", check_estop_blocks_software_reset))
-            else:
-                checks.append(_run_check("arm_vibrate_disarm", check_arm_and_vibrate))
-                checks.append(_run_check("estop_and_reset", check_estop_and_reset))
+        for name, check in plan:
+            result = _run_check(name, check)
+            checks.append(result)
+            if not result["passed"]:
+                break
     finally:
-        try:
-            client.disconnect()
-        except Exception:
-            pass
+        skipped = [name for name, _ in plan[len(checks) :]]
+        disconnected = _run_check("disconnect", client.disconnect)
+        if not disconnected["passed"]:
+            checks.append(disconnected)
 
     all_passed = all(c["passed"] for c in checks)
     return {
         "passed": all_passed,
+        "status_only": status_only,
         "mode": getattr(client, "connection_type", "unknown"),
         "target": getattr(client, "connection_target", "unknown"),
         "checks": checks,
+        "skipped": skipped,
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="RubberOtter HIL smoke test harness")
-    parser.add_argument("--simulate", action="store_true", help="Run against isolated VirtualRubberOtter simulator")
-    parser.add_argument("--port", help="USB CDC Serial port of attached ATmega32U4 device")
-    parser.add_argument("--ble-address", help="BLE MAC/UUID address of attached RubberOtter device")
-    parser.add_argument("--baud", type=int, default=9600, help="Serial baud rate (default: 9600)")
-    parser.add_argument("--timeout", type=float, default=3.0, help="ACK timeout in seconds")
+    parser.add_argument(
+        "--simulate",
+        action="store_true",
+        help="Run against isolated VirtualRubberOtter simulator",
+    )
+    parser.add_argument(
+        "--port", help="USB CDC Serial port of attached ATmega32U4 device"
+    )
+    parser.add_argument(
+        "--ble-address", help="BLE MAC/UUID address of attached RubberOtter device"
+    )
+    parser.add_argument(
+        "--baud", type=int, default=9600, help="Serial baud rate (default: 9600)"
+    )
+    parser.add_argument(
+        "--timeout", type=float, default=3.0, help="ACK timeout in seconds"
+    )
     parser.add_argument("--json-report", help="Optional path to write JSON report")
+    parser.add_argument(
+        "--status-only",
+        action="store_true",
+        help="Connect and query safety status only",
+    )
     parser.add_argument(
         "--require-physical-confirm",
         action="store_true",
@@ -151,13 +194,25 @@ def main() -> int:
             require_physical_confirm=args.require_physical_confirm,
         )
     elif args.port:
-        client = RubberOtter(port=args.port, use_ble=False, baud=args.baud, timeout=args.timeout)
+        client = RubberOtter(
+            port=args.port,
+            use_ble=False,
+            baud=args.baud,
+            timeout=args.timeout,
+            retries=0,
+        )
     elif args.ble_address:
-        client = RubberOtter(ble_address=args.ble_address, use_ble=True, timeout=args.timeout)
+        client = RubberOtter(
+            ble_address=args.ble_address, use_ble=True, timeout=args.timeout, retries=0
+        )
     else:
         parser.error("Specify --simulate, --port <PORT>, or --ble-address <ADDR>")
 
-    report = run_hil_suite(client, require_physical_confirm=args.require_physical_confirm)
+    report = run_hil_suite(
+        client,
+        require_physical_confirm=args.require_physical_confirm,
+        status_only=args.status_only,
+    )
     for chk in report["checks"]:
         status = "PASS" if chk["passed"] else "FAIL"
         print(f"[{status}] {chk['name']} ({chk['duration_ms']} ms)")
@@ -165,7 +220,9 @@ def main() -> int:
             print(f"       error: {chk.get('error')}")
 
     if args.json_report:
-        Path(args.json_report).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        Path(args.json_report).write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8"
+        )
 
     return 0 if report["passed"] else 1
 

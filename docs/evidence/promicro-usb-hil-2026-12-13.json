@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "observed_at_utc": "2026-12-13T19:43:32+00:00",
+  "board": "Pro Micro 16 MHz (ATmega32U4)",
+  "transport": "USB CDC",
+  "usb_application_vid_pid": "1B4F:9206",
+  "source_commit": "b570014c6676b1ada91bf233d82ebf6cc9804b33",
+  "build_target": "pro_micro_hid",
+  "flash": {
+    "variant_mhz": 16,
+    "bootloader": "2341:0036",
+    "hex_sha256": "d7a8000e8985c369309d87995b771d2ac6d624af33c8b5d18c62a308cb3b1f11",
+    "verified": true,
+    "bootloader_reference_matched_bytes": 4058,
+    "application_verified_bytes": 19234
+  },
+  "initial_safety": {
+    "state": "PASSIVE",
+    "policy": "SOFT_OR_PHYS"
+  },
+  "smoke_checks": [
+    {
+      "name": "connect",
+      "passed": true,
+      "duration_ms": 306.8,
+      "ack_codes": {}
+    },
+    {
+      "name": "safety_status",
+      "passed": true,
+      "duration_ms": 304.01,
+      "ack_codes": {
+        "code": 0
+      }
+    },
+    {
+      "name": "passive_blocks_hid",
+      "passed": true,
+      "duration_ms": 506.5,
+      "ack_codes": {
+        "code": 4
+      }
+    },
+    {
+      "name": "arm_vibrate_disarm",
+      "passed": true,
+      "duration_ms": 746.53,
+      "ack_codes": {
+        "arm": 0,
+        "vibrate": 0,
+        "disarm": 0
+      }
+    },
+    {
+      "name": "estop_and_reset",
+      "passed": true,
+      "duration_ms": 683.45,
+      "ack_codes": {
+        "estop": 0,
+        "arm_blocked": 4,
+        "reset": 0
+      }
+    }
+  ],
+  "usb_reconnect_sampling": {
+    "schema_version": 1,
+    "observed_at_utc": "2026-12-13T19:43:35+00:00",
+    "mode": "physical-usb-cdc-read-only",
+    "confirmed_passive": true,
+    "duration_seconds": 116.57,
+    "baud": 9600,
+    "sessions_opened": 3,
+    "planned_samples_per_session": 100,
+    "interval_seconds": 0.1,
+    "checks": 300,
+    "passed": 300,
+    "ack_codes": {
+      "0": 300
+    },
+    "states": {
+      "PASSIVE": 300
+    },
+    "policies": {
+      "SOFT_OR_PHYS": 300
+    },
+    "transport_failures": {},
+    "ack_ms": {
+      "min": 270.97,
+      "median": 275.98,
+      "p95": 293.16,
+      "max": 293.85
+    }
+  },
+  "cdc_line_drop": {
+    "before": {
+      "ack_code": 0,
+      "state": "PASSIVE"
+    },
+    "arm": {
+      "ack_code": 0,
+      "state": null
+    },
+    "armed": {
+      "ack_code": 0,
+      "state": "ARMED"
+    },
+    "after": {
+      "ack_code": 0,
+      "state": "PASSIVE"
+    },
+    "passed": true,
+    "cleanup": {
+      "ack_code": 0,
+      "state": null
+    },
+    "final": {
+      "ack_code": 0,
+      "state": "PASSIVE"
+    }
+  },
+  "pending_physical_checks": [
+    "Pin 3 Confirm",
+    "Pin 4 E-Stop",
+    "motor motion",
+    "long-duration endurance",
+    "ESD and electrical bench tests"
+  ]
+}

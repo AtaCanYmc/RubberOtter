@@ -21,6 +21,8 @@ This is the acceptance plan for a stable release candidate. Record the candidate
 
 **Consequence.** The baseline is reproducible and can run without a device. Update a peer pin in a reviewed change and record any compatibility differences. Runtime compatibility claims require separate evidence for each supported transport, board revision, and client release.
 
+The [Pro Micro USB bench record](hil-bench-2026-12-13.md) documents the device-specific preflight and candidate build identity.
+
 ## Public API deprecation policy
 
 The public surfaces are SDK exports listed in the [API reference](api-reference.md), documented CLI commands and structured outputs, and the documented wire framing and ACK contract. Announce replacement APIs in the release notes and migration guide. For an ordinary deprecation, preserve the existing behavior for at least two stable minor releases before removing it in a major release. If an urgent safety fix requires an earlier behavior change, document the affected versions, reason, and available migration or downgrade path in the release notes.

@@ -47,5 +47,6 @@ nav:
       - Hardware BOM & 3D Enclosure: hardware-bom.md
       - Hardware Revisions & QC: hardware-revisions.md
       - HIL Testing Guide: hil-testing.md
+      - Pro Micro USB Bench Record (2026-12-13): hil-bench-2026-12-13.md
       - Release Evidence Baseline: release-evidence.md
       - P2 Release Acceptance & Migration: productization.md

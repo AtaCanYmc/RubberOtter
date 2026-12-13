@@ -71,8 +71,8 @@ Shared standards across the three repositories: documentation conventions, secur
 - **SDK public API compatibility:** Automated public API contract tests and Python 3.14 CI matrix coverage.
 
 ### v1.9.0: Hardware Validation & Ecosystem Stabilization *(P2 — Productization)*
-- **Physical HIL test reports:** Run and publish real ATmega32U4 bench HIL reports alongside simulator runs.
-- **Endurance & electrical safety validation:** Long-duration hardware soak tests, ESD/USB electrical bench verification, and Rev 1.2 assembly QC reports.
+- **Physical HIL test reports:** The [Pro Micro USB bench record](docs/hil-bench-2026-12-13.md) records a verified flash and five passing smoke checks on a 16 MHz Pro Micro. Board/bridge matrix coverage and physical button actuation remain open.
+- **Endurance & electrical safety validation:** The first Pro Micro run passed 300 passive-state queries across three USB CDC sessions and returned to passive after CDC line loss while armed. Long-duration runs, electrical bench verification and Rev 1.2 assembly QC reports remain open.
 - **Interactive 3D Hardware Viewer:** The site previews the chamfered Rev 1.2 enclosure assembled or shell by shell, provides verified STEP and STL exports, and retains separate legacy STL views.
 - **Cross-repository compatibility CI & governance:** The offline codec gate uses reviewed RubberOrca and RubberDeck commits. The documentation records the baseline decision and API deprecation policy, and the web flasher exports versioned diagnostic JSON. Transport verification and real-user accessibility testing remain open.
 
@@ -108,7 +108,9 @@ Shared standards across the three repositories: documentation conventions, secur
 - [x] Generate automated release evidence manifest and harden GitHub Actions supply chain
 
 ### P2 — Productization
-- [ ] Publish physical ATmega32U4 HIL test reports
+- [x] Record the first passing physical ATmega32U4 USB HIL smoke run (Pro Micro)
+- [ ] Extend physical HIL coverage to the remaining boards, bridges, and external Confirm / E-Stop controls
+- [x] Verify Pro Micro USB CDC reconnect sampling and the armed-to-passive line-loss transition
 - [x] Add an interactive enclosure viewer with STL dimensions and downloads to `site/`
 - [x] Publish and verify the Rev 1.2 STEP exports
 - [ ] Execute long-duration hardware endurance and ESD/electrical safety bench tests
