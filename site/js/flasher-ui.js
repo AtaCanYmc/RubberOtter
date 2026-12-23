@@ -55,7 +55,7 @@ export function initFlasher({
 
   function log(level, message) {
     if (!logOutput) return;
-    const ts = new Date().toLocaleTimeString("en-GB", { hour12: false });
+    const ts = new Date().toTimeString().slice(0, 8);
     logOutput.textContent += `[${ts}] [${level}] ${message}\n`;
     logOutput.scrollTop = logOutput.scrollHeight;
   }
@@ -158,7 +158,7 @@ export function initFlasher({
       renderVerification();
       refreshButtons();
       if (!loadedMeta.boardCheck.compatible) {
-        log("Error", `Board compatibility check failed: ${loadedMeta.boardCheck.message}`);
+        log("ERROR", `Board compatibility check failed: ${loadedMeta.boardCheck.message}`);
       }
     }
   }
@@ -184,7 +184,7 @@ export function initFlasher({
         log("OK", `Serial port opened at ${selectedBaud} baud for ${selectedBoard.toUpperCase()}.`);
         refreshButtons();
       } catch (err) {
-        log("Error", err instanceof Error ? err.message : String(err));
+        log("ERROR", err instanceof Error ? err.message : String(err));
       }
     });
   }
@@ -196,7 +196,7 @@ export function initFlasher({
         await port.close();
         log("INFO", "Serial port closed.");
       } catch (err) {
-        log("Error", err instanceof Error ? err.message : String(err));
+        log("ERROR", err instanceof Error ? err.message : String(err));
       } finally {
         port = null;
         setStatus("Disconnected", 0);
@@ -245,7 +245,7 @@ export function initFlasher({
         }
         refreshButtons();
       } catch (err) {
-        log("Error", `Bootloader reset failed: ${err instanceof Error ? err.message : String(err)}`);
+        log("ERROR", `Bootloader reset failed: ${err instanceof Error ? err.message : String(err)}`);
       }
     });
   }
@@ -286,7 +286,7 @@ export function initFlasher({
         setText(fileHint, "Loaded {file} ({size} KB binary)", { file: file.name, size: kb });
         log("INFO", `Loaded local ${file.name} (${kb} KB, SHA-256 ${sha256.slice(0, 16)}...).`);
         if (!boardCheck.compatible) {
-          log("Error", `Board compatibility check failed: ${boardCheck.message}`);
+          log("ERROR", `Board compatibility check failed: ${boardCheck.message}`);
         }
         renderVerification();
       } catch (err) {
@@ -294,7 +294,7 @@ export function initFlasher({
         loadedMeta = null;
         const msg = err instanceof Error ? err.message : String(err);
         setText(fileHint, "Invalid firmware image: {detail}", { detail: msg });
-        log("Error", `Rejected ${file.name}: ${msg}`);
+        log("ERROR", `Rejected ${file.name}: ${msg}`);
         renderVerification({
           state: "error",
           status: "Blocked: invalid firmware file",
@@ -342,7 +342,7 @@ export function initFlasher({
         firmwareBytes = null;
         loadedMeta = null;
         const msg = err instanceof Error ? err.message : String(err);
-        log("Error", `Release verification failed: ${msg}`);
+        log("ERROR", `Release verification failed: ${msg}`);
         renderVerification({
           state: "error",
           status: "Blocked: verification failed",
@@ -375,7 +375,7 @@ export function initFlasher({
         log("OK", `Flashed ${firmwareBytes.length} bytes via AVR109 to ${getSelectedBoard().toUpperCase()}.`);
         setStatus("Complete", 100);
       } catch (err) {
-        log("Error", `Flash failed: ${err instanceof Error ? err.message : String(err)}`);
+        log("ERROR", `Flash failed: ${err instanceof Error ? err.message : String(err)}`);
         setStatus("Error", 0);
       } finally {
         refreshButtons();
