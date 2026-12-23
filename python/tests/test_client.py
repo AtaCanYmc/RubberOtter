@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 from rubberotter.client import RubberOtter
 from rubberotter.protocol import ETX, STX, VERSION
+from rubberotter.simulator import VirtualRubberOtter
 
 
 class TestClientSDK(unittest.TestCase):
@@ -45,6 +46,22 @@ class TestClientSDK(unittest.TestCase):
         self.assertTrue(res.get("success"))
 
         otter.disconnect()
+
+    def test_mouse_helpers_send_firmware_commands(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        otter = RubberOtter(port="/dev/test_port")
+        cases = [
+            (lambda: otter.mouse_click(), "mouse click left"),
+            (lambda: otter.mouse_click("RIGHT"), "mouse click right"),
+            (lambda: otter.mouse_click("middle"), "mouse click middle"),
+            (lambda: otter.mouse_move(5, -3), "mouse move 5 -3"),
+            (lambda: otter.mouse_move(wheel=-2), "mouse scroll -2"),
+            (lambda: otter.mouse_scroll(4), "mouse scroll 4"),
+        ]
+        with patch.object(otter._transport, "send", side_effect=sim.send) as mock_send:
+            for call, wire in cases:
+                self.assertTrue(call()["success"], wire)
+                self.assertEqual(mock_send.call_args.args[0], wire)
 
 
 if __name__ == "__main__":

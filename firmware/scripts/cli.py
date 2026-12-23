@@ -242,7 +242,7 @@ def handle_macro(args):
         if not args.slot or not args.body:
             print(colorize("[!] Usage: otter macro save mX \"<body_command>\"", Colors.FAIL))
             sys.exit(1)
-        cmd = f'macro save {args.slot} "{args.body}"'
+        cmd = f"macro define {args.slot} {{{args.body}}}"
     elif args.action == "run":
         if not args.slot:
             print(colorize("[!] Usage: otter macro run mX", Colors.FAIL))

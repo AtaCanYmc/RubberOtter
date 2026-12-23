@@ -3,11 +3,13 @@ Unit tests for RubberOtter Web Dashboard REST API endpoints and security control
 """
 
 import json
+import re
 import threading
 import unittest
 from unittest.mock import patch
 
 from rubberotter.client import RubberOtterConnectionError
+from rubberotter.simulator import VirtualRubberOtter
 from rubberotter.web.server import create_app
 
 
@@ -116,6 +118,10 @@ class TestWebDashboardAPI(unittest.TestCase):
             "/api/mouse", json={"action": "click", "button": "left"}, headers=self.confirm_headers
         )
         self.assertEqual(res.status_code, 200)
+        mock_send.assert_called_with("mouse click left", raw=None, no_ack=None)
+        res = self.client.post("/api/mouse", json={"action": "wheel", "wheel": -2}, headers=self.confirm_headers)
+        self.assertEqual(res.status_code, 200)
+        mock_send.assert_called_with("mouse scroll -2", raw=None, no_ack=None)
 
         # Test /api/vibrate
         res = self.client.post("/api/vibrate", json={"duration": 200}, headers=self.confirm_headers)
@@ -143,6 +149,16 @@ class TestWebDashboardAPI(unittest.TestCase):
         # Test /api/macro/list
         res = self.client.get("/api/macro/list", headers=self.auth_headers)
         self.assertEqual(res.status_code, 200)
+
+    def test_dashboard_macro_edit_sends_a_command_the_device_accepts(self):
+        with self.client.get("/static/js/app.js") as res:
+            script = res.get_data(as_text=True)
+        templates = re.findall(r"sendCmd\(`(macro [^`]*\$\{newCmd\}[^`]*)`\)", script)
+        self.assertEqual(len(templates), 1)
+        body = 'type "hi"'
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        self.assertTrue(sim.send(templates[0].replace("${slot}", "m2").replace("${newCmd}", body))["success"])
+        self.assertEqual(sim.macros["m2"], body)
 
     def test_non_object_json_body_rejected(self):
         res = self.client.post(

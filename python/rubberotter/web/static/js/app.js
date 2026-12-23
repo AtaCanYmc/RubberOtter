@@ -433,7 +433,7 @@ document.addEventListener('DOMContentLoaded', () => {
           } else {
             setText(bodyEl, 'Empty');
           }
-          sendCmd(`macro save ${slot} "${newCmd}"`);
+          sendCmd(`macro define ${slot} {${newCmd}}`);
         }
       });
     });

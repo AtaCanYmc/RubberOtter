@@ -385,14 +385,14 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
             button = _require_str(data, "button", default="left", max_bytes=16)
             if button not in VALID_MOUSE_BUTTONS:
                 raise RequestValidationError("Field 'button' must be one of: left, right, middle")
-            cmd = f"mouse {button}"
+            cmd = f"mouse click {button}"
         elif action == "move":
             dx = _require_int_range(data, "dx", default=0, min_val=-127, max_val=127)
             dy = _require_int_range(data, "dy", default=0, min_val=-127, max_val=127)
             cmd = f"mouse move {dx} {dy}"
         else:
             wheel = _require_int_range(data, "wheel", default=1, min_val=-127, max_val=127)
-            cmd = f"mouse wheel {wheel}"
+            cmd = f"mouse scroll {wheel}"
         return _send_checked(
             cmd,
             raw=_require_optional_bool(data, "raw"),

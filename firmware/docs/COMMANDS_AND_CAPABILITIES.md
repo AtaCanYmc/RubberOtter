@@ -27,11 +27,11 @@ Executes single keypress or combination.
 
 ### 3. `mouse <action>`
 Emulates USB HID Mouse.
-- `mouse left`: Left mouse click
-- `mouse right`: Right mouse click
-- `mouse middle`: Middle mouse click
+- `mouse click left`: Left mouse click
+- `mouse click right`: Right mouse click
+- `mouse click middle`: Middle mouse click
 - `mouse move <dx> <dy>`: Relative cursor move in pixels
-- `mouse wheel <val>`: Scroll wheel movement (`1` up, `-1` down)
+- `mouse scroll <amount>`: Scroll wheel movement (`1` up, `-1` down)
 
 ### 4. `jiggler <action>`
 Toggles background non-blocking Mouse Jiggler loop.
@@ -45,8 +45,8 @@ Drives `Pin 2` (`VIB_PIN`) HIGH for `<duration_ms>` milliseconds, then pulls LOW
 ### 6. `macro <subcommand>`
 Non-volatile EEPROM storage routines for slots `m0`..`m5`.
 - `macro list`: Prints list of all 6 stored macro slots
-- `macro save <slot> "<commands>"`: Writes command sequence into EEPROM slot
-- `macro run <slot>`: Reads and executes stored command sequence
+- `macro define <slot> { <command> }`: Writes the command into an EEPROM slot (max 255 bytes)
+- `macro run <slot>`: Executes the stored command and returns one ACK with its result; an empty slot or a nested `macro run` returns code `1`
 
 ### 7. `delay <duration_ms>`
 Non-blocking or block delay for specified milliseconds.

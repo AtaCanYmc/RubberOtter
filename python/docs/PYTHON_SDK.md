@@ -131,6 +131,13 @@ otter.mouse_move(wheel=1)   # Scroll up
 otter.mouse_move(wheel=-1)  # Scroll down
 ```
 
+#### `mouse_scroll(amount: int) -> dict`
+Scrolls the wheel (positive = up, negative = down). Same as `mouse_move(wheel=amount)`.
+
+```python
+otter.mouse_scroll(-3)
+```
+
 #### `jiggler_toggle() -> dict` / `jiggler_start()` / `jiggler_stop()`
 Controls non-blocking background Mouse Jiggler mode.
 
