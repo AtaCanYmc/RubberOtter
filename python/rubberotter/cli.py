@@ -42,9 +42,33 @@ def colorize(text: str, color: str, disable_color: bool = False) -> str:
     return f"{color}{text}{Colors.ENDC}"
 
 
+def _create_client(args: argparse.Namespace) -> RubberOtter | VirtualRubberOtter:
+    """Returns the simulator for --simulate, otherwise a client for the requested transport."""
+    if args.simulate:
+        # Start armed: a one-shot command cannot arm a fresh simulator first.
+        return VirtualRubberOtter(safe_mode_default=False)
+    return RubberOtter(
+        port=args.port,
+        ble_address=args.ble_address,
+        ble_target=args.target,
+        baud=args.baud,
+        timeout=args.timeout,
+        retries=args.retries,
+        raw=args.raw,
+        no_ack=args.no_ack,
+    )
+
+
 def handle_scan(args):
     """Handles device discovery scanning."""
     result: dict[str, Any] = {"serial_ports": [], "ble_devices": []}
+
+    if args.simulate:
+        if args.json:
+            print(json.dumps(result, indent=2))
+        else:
+            print(colorize("[*] Simulation mode: hardware scan skipped.", Colors.OKCYAN))
+        return
 
     with contextlib.ExitStack() as stack:
         if args.json:
@@ -90,21 +114,12 @@ def handle_scan(args):
 def handle_send(args):
     """Handles sending framed payloads."""
     try:
-        otter = RubberOtter(
-            port=args.port,
-            ble_address=args.ble_address,
-            ble_target=args.target,
-            baud=args.baud,
-            timeout=args.timeout,
-            retries=args.retries,
-            raw=getattr(args, "raw", False),
-            no_ack=getattr(args, "no_ack", False),
-        )
+        otter = _create_client(args)
         if not args.json:
             mode_str = " (RAW)" if args.raw else ""
             print(colorize(f"Sending payload to {otter.connection_target}{mode_str}: ", Colors.OKBLUE) + f"'{args.cmd}' (seq={args.seq})")
 
-        res = otter.send(args.cmd, seq=args.seq)
+        res = otter.send(args.cmd, seq=args.seq, raw=args.raw, no_ack=args.no_ack)
         otter.disconnect()
 
         if args.json:
@@ -178,16 +193,7 @@ def handle_blename(args):
 def handle_shell(args):
     """Launches interactive REPL command prompt."""
     try:
-        otter = RubberOtter(
-            port=args.port,
-            ble_address=args.ble_address,
-            ble_target=args.target,
-            baud=args.baud,
-            timeout=args.timeout,
-            retries=args.retries,
-            raw=getattr(args, "raw", False),
-            no_ack=getattr(args, "no_ack", False),
-        )
+        otter = _create_client(args)
         otter.connect()
     except RubberOtterConnectionError as e:
         print(colorize(f"[!] {e}", Colors.FAIL))
@@ -225,7 +231,7 @@ def handle_shell(args):
                     os.system("clear")
                     continue
 
-                res = otter.send(line, seq=seq)
+                res = otter.send(line, seq=seq, raw=args.raw, no_ack=args.no_ack)
                 seq = (seq % 254) + 1
 
                 if res.get("success"):
@@ -345,31 +351,45 @@ def handle_doctor(args):
         client.disconnect()
 
 
+def _shared_options(*, suppress_defaults: bool = False) -> argparse.ArgumentParser:
+    """Builds the parent parser holding the options accepted before or after the subcommand.
+
+    Subcommands need suppressed defaults: argparse copies every subparser value onto the
+    main namespace, so a real default would overwrite an option given before the subcommand.
+    """
+    parser = argparse.ArgumentParser(add_help=False)
+    actions = [
+        parser.add_argument("--ble-address", "-b", help="Target Bluetooth LE (BLE) device MAC or UUID address"),
+        parser.add_argument("--target", default="Otter", help="Target BLE advertised name filter (default: Otter)"),
+        parser.add_argument("--port", help="Target USB Serial port (if explicitly connecting over USB)"),
+        parser.add_argument("--baud", type=int, default=9600, help="Serial baud rate (default: 9600)"),
+        parser.add_argument("--seq", type=int, default=1, help="Sequence number (0-255)"),
+        parser.add_argument("--timeout", type=float, default=3.0, help="ACK timeout in seconds (default: 3.0)"),
+        parser.add_argument("--retries", type=int, default=2, help="Number of retry attempts (default: 2)"),
+        parser.add_argument("--raw", action="store_true", help="Send un-framed raw string payload (for custom/simple MCU sketches)"),
+        parser.add_argument("--no-ack", action="store_true", help="Transmit payload without waiting for ACK response"),
+        parser.add_argument("--simulate", action="store_true", help="Use isolated VirtualRubberOtter simulator (no physical hardware or HID)"),
+        parser.add_argument("--json", action="store_true", help="Output machine-readable JSON format"),
+    ]
+    if suppress_defaults:
+        for action in actions:
+            action.default = argparse.SUPPRESS
+    return parser
+
+
 def main():
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
-    parent_parser = argparse.ArgumentParser(add_help=False)
-    parent_parser.add_argument("--ble-address", "-b", help="Target Bluetooth LE (BLE) device MAC or UUID address")
-    parent_parser.add_argument("--target", default="Otter", help="Target BLE advertised name filter (default: Otter)")
-    parent_parser.add_argument("--port", help="Target USB Serial port (if explicitly connecting over USB)")
-    parent_parser.add_argument("--baud", type=int, default=9600, help="Serial baud rate (default: 9600)")
-    parent_parser.add_argument("--seq", type=int, default=1, help="Sequence number (0-255)")
-    parent_parser.add_argument("--timeout", type=float, default=3.0, help="ACK timeout in seconds (default: 3.0)")
-    parent_parser.add_argument("--retries", type=int, default=2, help="Number of retry attempts (default: 2)")
-    parent_parser.add_argument("--raw", action="store_true", help="Send un-framed raw string payload (for custom/simple MCU sketches)")
-    parent_parser.add_argument("--no-ack", action="store_true", help="Transmit payload without waiting for ACK response")
-    parent_parser.add_argument("--simulate", action="store_true", help="Use isolated VirtualRubberOtter simulator (no physical hardware or HID)")
-    parent_parser.add_argument("--json", action="store_true", help="Output machine-readable JSON format")
-
     parser = argparse.ArgumentParser(
         prog="rubberotter",
         description="Rubber Otter Device Discovery, Management, MCP Server & Web Dashboard CLI",
-        parents=[parent_parser],
+        parents=[_shared_options()],
         formatter_class=argparse.RawTextHelpFormatter,
     )
 
+    parent_parser = _shared_options(suppress_defaults=True)
     subparsers = parser.add_subparsers(dest="subcommand", help="Subcommands")
 
     # scan
