@@ -108,7 +108,8 @@ class VirtualRubberOtter:
         ok, code = self._execute_command(cmd)
         return self._build_ack(seq, ok, code)
 
-    def _execute_command(self, cmd: str) -> tuple[bool, int]:
+    def _execute_command(self, cmd: str, *, in_macro: bool = False) -> tuple[bool, int]:
+        cmd = cmd.strip()
         if not cmd:
             return False, 1
 
@@ -191,7 +192,7 @@ class VirtualRubberOtter:
             self.event_log.append({"type": "media", "action": cmd[6:].strip()})
             return True, 0
 
-        if cmd.startswith("mouse "):
+        if cmd.startswith(("mouse move ", "mouse click ", "mouse scroll ")):
             self.event_log.append({"type": "mouse", "cmd": cmd})
             return True, 0
 
@@ -230,12 +231,9 @@ class VirtualRubberOtter:
 
         if cmd.startswith("macro run "):
             slot = cmd[10:].strip()
-            if slot in VALID_MACRO_SLOTS:
-                body = self.macros[slot]
+            if not in_macro and slot in VALID_MACRO_SLOTS:
                 self.event_log.append({"type": "macro_run", "slot": slot})
-                if body:
-                    self._execute_command(body)
-                return True, 0
+                return self._execute_command(self.macros[slot], in_macro=True)
             return False, 1
 
         return False, 1

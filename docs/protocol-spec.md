@@ -77,10 +77,11 @@ Commands can be chained using `&&` or `;`.
 | `delay <ms>` | Milliseconds ($1 \le ms \le 65535$) | Pauses execution on MCU |
 | `vibrate <ms>` | Milliseconds ($10 \le ms \le 1000$) | Triggers haptic vibration pulse |
 | `mouse click <btn>` | `left`, `right`, `middle` | Virtual mouse click |
-| `mouse move <x> <y> [w]` | Delta X, Delta Y, Scroll wheel | Moves cursor or scrolls relative to current position |
+| `mouse move <x> <y>` | Delta X, Delta Y | Moves cursor relative to current position |
+| `mouse scroll <amount>` | Positive = up, negative = down | Scrolls the mouse wheel |
 | `jiggler <cmd>` | `start`, `stop`, `toggle`, `status` | Controls non-blocking background mouse jiggler |
 | `macro define <slot> {<cmd>}`| `m0` - `m5`, command string | Persists macro chain to EEPROM |
-| `macro run <slot>` | `m0` - `m5` | Executes saved EEPROM macro |
+| `macro run <slot>` | `m0` - `m5` | Executes saved EEPROM macro and returns one ACK with the result of the stored command. An empty slot, or a `macro run` stored inside a macro, is rejected with `ACK code 1` |
 | `safety status` | None | Reports current safety state and policy (`SAFETY:<PASSIVE\|ARMED\|ESTOPPED> POLICY:<SOFT_OR_PHYS\|PHYS_ONLY>`) |
 | `safety arm` / `safety disarm` | None | Arms HID execution (rejected with `ACK code 4` when `REQUIRE_PHYSICAL_CONFIRM=1` or `ESTOPPED`) or returns device to passive safe state |
 | `estop` / `safety reset` | None | Latches emergency stop (releases all HID keys) or clears software latch to `PASSIVE` (rejected with `ACK code 4` if latched by physical Pin 4 or when `REQUIRE_PHYSICAL_CONFIRM=1`) |

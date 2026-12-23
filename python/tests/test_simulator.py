@@ -69,6 +69,23 @@ class TestVirtualRubberOtter(unittest.TestCase):
         self.assertTrue(sim.macro_run("m0")["success"])
         self.assertIn({"type": "type", "text": "macro-ok"}, sim.event_log)
 
+    def test_macro_run_reports_the_stored_commands_result(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        self.assertEqual(sim.macro_run("m0")["code"], 1)  # empty slot
+        for body in ["bogus", "macro run m0", "macro run m1"]:
+            self.assertTrue(sim.macro_define("m0", body)["success"])
+            res = sim.macro_run("m0")
+            self.assertFalse(res["success"], body)
+            self.assertEqual(res["code"], 1)
+
+        self.assertTrue(sim.macro_define("m0", " enter ")["success"])
+        self.assertTrue(sim.macro_run("m0")["success"])
+
+    def test_legacy_mouse_commands_are_rejected_like_firmware(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        for cmd in ["mouse left", "mouse wheel 1", "mouse click"]:
+            self.assertEqual(sim.send(cmd)["code"], 1, cmd)
+
     def test_mcp_end_to_end_with_simulator(self):
         sim = VirtualRubberOtter(safe_mode_default=False)
         srv = RubberOtterMcpServer(client=sim, policy=ApprovalPolicy(mode="allow_all"))

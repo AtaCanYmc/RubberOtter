@@ -139,7 +139,8 @@ class TestCLIModule(unittest.TestCase):
                 with self.subTest(argv=argv):
                     out, ctor = self._run(*argv)
                     ctor.assert_not_called()
-                    self.assertTrue(json.loads(out)["success"])
+                    # A fresh simulator has only empty macro slots, which the device rejects.
+                    self.assertEqual(json.loads(out)["success"], command[:2] != ["macro", "run"])
 
     def test_simulate_shell_never_opens_hardware(self):
         for argv in (["--simulate", "shell"], ["shell", "--simulate"]):

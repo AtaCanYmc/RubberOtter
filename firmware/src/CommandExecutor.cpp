@@ -15,15 +15,10 @@
 
 void initCommandExecutor() { Mouse.begin(); }
 
-// Command executor processing commands sequentially
-void execute_command(const char *payload, uint8_t seq) {
-  if (!payload)
-    return;
-
-  // Make a modifiable copy
-  char buf[PAYLOAD_MAX + 1];
-  strncpy(buf, payload, sizeof(buf) - 1);
-  buf[sizeof(buf) - 1] = '\0';
+// Runs the single command held in buf (PAYLOAD_MAX + 1 bytes) and sends exactly
+// one ACK on every path. Commands are parsed in place: a second payload-sized
+// buffer does not fit in the ATmega32U4's free stack.
+static void run_command(char *buf, uint8_t seq, bool inMacro) {
   char *s = trim_inplace(buf);
   if (!s || !*s) {
     sendAck(seq, false, 1);
@@ -113,14 +108,11 @@ void execute_command(const char *payload, uint8_t seq) {
 
   // Type Command: type "..."
   if (strncmp(s, "type \"", 6) == 0) {
-    char *p = s + 6;
-    char outBuf[PAYLOAD_MAX + 1];
-    size_t oi = 0;
-    while (*p && *p != '\"' && oi < PAYLOAD_MAX) {
-      outBuf[oi++] = *p++;
-    }
-    outBuf[oi] = '\0';
-    keyboard_type_text(outBuf);
+    char *text = s + 6;
+    char *endq = strchr(text, '"');
+    if (endq)
+      *endq = '\0';
+    keyboard_type_text(text);
     sendAck(seq, true, 0);
     return;
   }
@@ -252,21 +244,16 @@ void execute_command(const char *payload, uint8_t seq) {
 
   // Macro Definition: macro define mX { ... }
   if (strncmp(s, "macro define ", 13) == 0) {
-    const char *p = s + 13;
+    char *p = s + 13;
     while (*p && isspace((unsigned char)*p))
       p++;
-    if (p[0] == 'm' && isdigit((unsigned char)p[1])) {
-      uint8_t slot = p[1] - '0';
-      const char *brace = strchr(p, '{');
-      const char *endb = brace ? strrchr(p, '}') : nullptr;
+    uint8_t slot;
+    if (macro_name_to_slot(p, &slot)) {
+      char *brace = strchr(p, '{');
+      char *endb = brace ? strrchr(p, '}') : nullptr;
       if (brace && endb && endb > brace) {
-        size_t len = (size_t)(endb - brace - 1);
-        if (len >= MACRO_SLOT_SIZE)
-          len = MACRO_SLOT_SIZE - 1;
-        char body[MACRO_SLOT_SIZE];
-        memcpy(body, brace + 1, len);
-        body[len] = '\0';
-        macro_save(slot, body);
+        *endb = '\0';
+        macro_save(slot, brace + 1); // truncates to MACRO_SLOT_SIZE - 1
         sendAck(seq, true, 0);
         return;
       }
@@ -275,24 +262,32 @@ void execute_command(const char *payload, uint8_t seq) {
     return;
   }
 
-  // Macro Run: macro run mX
+  // Macro Run: macro run mX (rejected inside a macro, which could loop forever)
   if (strncmp(s, "macro run ", 10) == 0) {
     const char *p = s + 10;
     while (*p && isspace((unsigned char)*p))
       p++;
     uint8_t slotIndex;
-    if (macro_name_to_slot(p, &slotIndex)) {
-      char macroBody[MACRO_SLOT_SIZE + 1];
-      macro_read(slotIndex, macroBody, sizeof(macroBody));
-      execute_command(macroBody, seq);
-      sendAck(seq, true, 0);
-      return;
-    } else {
-      sendAck(seq, false, 1);
+    if (!inMacro && macro_name_to_slot(p, &slotIndex)) {
+      macro_read(slotIndex, buf, PAYLOAD_MAX + 1);
+      run_command(buf, seq, true); // sends the ACK for this frame
       return;
     }
+    sendAck(seq, false, 1);
+    return;
   }
 
   // Unknown Command
   sendAck(seq, false, 1);
+}
+
+void execute_command(const char *payload, uint8_t seq) {
+  if (!payload)
+    return;
+
+  // Make a modifiable copy
+  char buf[PAYLOAD_MAX + 1];
+  strncpy(buf, payload, sizeof(buf) - 1);
+  buf[sizeof(buf) - 1] = '\0';
+  run_command(buf, seq, false);
 }
