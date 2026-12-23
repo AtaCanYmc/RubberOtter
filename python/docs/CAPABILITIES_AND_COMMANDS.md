@@ -153,7 +153,6 @@ PowerPoint, Keynote, Google Slides ve PDF sunumlarında kablosuz sunum kumandas�
 Otter üzerindeki ATmega32U4 mikrodenetleyicisinin kalıcı EEPROM hafızasında 6 adet makro slotu (`m0`..`m5`) saklanır. Cihazın gücü kesilse dahi bu makrolar silinmez.
 
 ### Komut Sözdizimi
-- **Makroları Listele**: `macro list`
 - **Makro Kaydet**: `macro save <slot> "<commands>"`
 - **Makro Çalıştır**: `macro run <slot>`
 

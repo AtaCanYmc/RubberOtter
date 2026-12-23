@@ -10,7 +10,7 @@ Subcommands:
     scan        Discover USB Serial ports & Bluetooth LE (BLE) devices
     send        Send framed command payload to Rubber Otter
     type        Type raw text payload via USB HID keyboard
-    macro       Manage EEPROM macros (list, save, run)
+    macro       Manage EEPROM macros (save, run)
     jiggler     Control mouse jiggler mode (toggle, start, stop)
     vibrate     Trigger vibration motor haptics (duration in ms)
     ble-name    Configure HM-10 advertised Bluetooth name
@@ -233,11 +233,17 @@ def handle_type(args):
     handle_send(args)
 
 
+MACRO_LIST_UNSUPPORTED = "Listing macros is not supported by the firmware; use macro save and macro run with m0..m5."
+
+
 def handle_macro(args):
-    """Handles EEPROM macro actions (list, save, run)."""
+    """Handles EEPROM macro actions (save, run; list is deprecated)."""
     if args.action == "list":
-        # List active macro slots
-        cmd = "macro list"
+        if args.json:
+            print(json.dumps({"success": False, "error": MACRO_LIST_UNSUPPORTED}))
+        else:
+            print(colorize(f"[!] {MACRO_LIST_UNSUPPORTED}", Colors.FAIL))
+        sys.exit(1)
     elif args.action == "save":
         if not args.slot or not args.body:
             print(colorize("[!] Usage: otter macro save mX \"<body_command>\"", Colors.FAIL))
@@ -304,7 +310,7 @@ def handle_shell(args):
     seq = 1
 
     # Setup autocomplete
-    commands = ["type ", "delay ", "enter", "tab", "backspace", "vibrate ", "jiggler toggle", "macro list", "macro run ", "help", "exit"]
+    commands = ["type ", "delay ", "enter", "tab", "backspace", "vibrate ", "jiggler toggle", "macro run ", "help", "exit"]
 
     def completer(text, state):
         options = [c for c in commands if c.startswith(text)]
@@ -374,7 +380,7 @@ def main():
 
     # macro
     p_macro = subparsers.add_parser("macro", parents=[parent_parser], help="Manage EEPROM macros")
-    p_macro.add_argument("action", choices=["list", "save", "run"], help="Macro action")
+    p_macro.add_argument("action", choices=["list", "save", "run"], help="Macro action (list is deprecated: not supported by firmware)")
     p_macro.add_argument("slot", nargs="?", help="Macro slot name (e.g. m0, m1)")
     p_macro.add_argument("body", nargs="?", help="Command string to store in macro slot (for save)")
 

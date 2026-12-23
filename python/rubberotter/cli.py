@@ -19,7 +19,7 @@ try:
 except ImportError:
     pass
 
-from .client import RubberOtter, RubberOtterConnectionError
+from .client import MACRO_LIST_UNSUPPORTED, RubberOtter, RubberOtterConnectionError
 from .scanner import scan_ble_devices, scan_serial_ports
 from .simulator import VirtualRubberOtter
 
@@ -133,7 +133,11 @@ def handle_type(args):
 
 def handle_macro(args):
     if args.action == "list":
-        cmd = "macro list"
+        if args.json:
+            print(json.dumps({"success": False, "error": MACRO_LIST_UNSUPPORTED}))
+        else:
+            print(colorize(f"[!] {MACRO_LIST_UNSUPPORTED}", Colors.FAIL))
+        sys.exit(1)
     elif args.action == "save":
         if not args.slot or not args.body:
             print(colorize("[!] Usage: rubberotter macro save mX \"<body_command>\"", Colors.FAIL))
@@ -197,7 +201,7 @@ def handle_shell(args):
     print(colorize(" Type commands directly or 'help' for options. Type 'exit' to quit.", Colors.OKCYAN))
     print(colorize("=" * 60, Colors.OKCYAN))
 
-    commands = ["type ", "delay ", "enter", "tab", "backspace", "vibrate ", "jiggler toggle", "macro list", "macro run ", "help", "exit"]
+    commands = ["type ", "delay ", "enter", "tab", "backspace", "vibrate ", "jiggler toggle", "macro run ", "help", "exit"]
 
     def completer(text, state):
         options = [c for c in commands if c.startswith(text)]
@@ -385,7 +389,7 @@ def main():
 
     # macro
     p_macro = subparsers.add_parser("macro", parents=[parent_parser], help="Manage EEPROM macros")
-    p_macro.add_argument("action", choices=["list", "save", "run"], help="Macro action")
+    p_macro.add_argument("action", choices=["list", "save", "run"], help="Macro action (list is deprecated: not supported by firmware)")
     p_macro.add_argument("slot", nargs="?", help="Macro slot name (e.g. m0, m1)")
     p_macro.add_argument("body", nargs="?", help="Command string to store in macro slot (for save)")
 

@@ -123,6 +123,7 @@ class TestVirtualRubberOtter(unittest.TestCase):
             "macro define m9 {enter}",
             "macro define m0 no_braces",
             "macro run m9",
+            "macro list",
         ]:
             res = sim.send(bad_cmd)
             self.assertFalse(res["success"], f"Expected failure for: {bad_cmd!r}")

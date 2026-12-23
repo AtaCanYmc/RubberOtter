@@ -23,7 +23,6 @@ export default {
   "Vibrate Motor": "Motoru Titreştir",
   "Vibration Duration (ms):": "Titreşim süresi (ms):",
   "EEPROM Macro Slots (m0..m5)": "EEPROM makro yuvaları (m0–m5)",
-  "Reload": "Yenile",
   "Media & Music Controls": "Medya denetimleri",
   "Play / Pause": "Oynat / Duraklat",
   "Next Track": "Sonraki Parça",
@@ -91,7 +90,6 @@ export default {
   "Typing...": "Yazılıyor…",
   "Sending...": "Gönderiliyor…",
   "Updating...": "Güncelleniyor…",
-  "Loading...": "Yükleniyor…",
   "Running...": "Çalışıyor…",
   "ACTIVE": "ETKİN",
   "Macro Slot {slot}": "Makro Yuvası {slot}",
@@ -116,5 +114,4 @@ export default {
   "[ERROR] Execution error: {detail}": "[HATA] Çalıştırma hatası: {detail}",
   "Triggered Mouse Click: {button}": "Fare tıklaması: {button}",
   "Triggered Mouse Wheel: {wheel}": "Fare tekerleği: {wheel}",
-  "Fetching EEPROM macros from device...": "Cihazdan EEPROM makroları alınıyor…"
 };

@@ -45,7 +45,6 @@ Drives `Pin 2` (`VIB_PIN`) HIGH for `<duration_ms>` milliseconds, then pulls LOW
 
 ### 6. `macro <subcommand>`
 Non-volatile EEPROM storage routines for slots `m0`..`m5`.
-- `macro list`: Prints list of all 6 stored macro slots
 - `macro save <slot> "<commands>"`: Writes command sequence into EEPROM slot
 - `macro run <slot>`: Reads and executes stored command sequence
 

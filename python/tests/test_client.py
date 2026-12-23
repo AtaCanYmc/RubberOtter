@@ -47,6 +47,14 @@ class TestClientSDK(unittest.TestCase):
 
         otter.disconnect()
 
+    def test_macro_list_reports_unsupported_without_sending(self):
+        otter = RubberOtter(port="/dev/test_port")
+        with patch.object(otter._transport, "send") as mock_send:
+            res = otter.macro_list()
+        self.assertFalse(res["success"])
+        self.assertIn("not supported", res["error"])
+        mock_send.assert_not_called()
+
     def test_jiggler_start_stop_drive_device_state(self):
         sim = VirtualRubberOtter(safe_mode_default=False)
         otter = RubberOtter(port="/dev/test_port")

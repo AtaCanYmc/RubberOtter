@@ -35,6 +35,19 @@ class TestCLIModule(unittest.TestCase):
         self.assertIn("Python:", out)
         self.assertIn("Connect/ACK latency:", out)
 
+    def test_cli_macro_list_reports_unsupported_without_connecting(self):
+        buf = io.StringIO()
+        with (
+            patch("sys.argv", ["rubberotter", "macro", "list", "--json"]),
+            patch("rubberotter.cli.RubberOtter") as mock_cls,
+            redirect_stdout(buf),
+            self.assertRaises(SystemExit) as ctx,
+        ):
+            main()
+        self.assertEqual(ctx.exception.code, 1)
+        self.assertIn("not supported", json.loads(buf.getvalue())["error"])
+        mock_cls.assert_not_called()
+
     def test_cli_jiggler_sends_canonical_actions(self):
         for action, wire in [("start", "on"), ("stop", "off"), ("toggle", "toggle")]:
             with (
