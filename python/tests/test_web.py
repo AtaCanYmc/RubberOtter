@@ -15,6 +15,12 @@ class TestWebDashboardAPI(unittest.TestCase):
     API_TOKEN = "test-secret-token"
 
     def setUp(self):
+        # Real Bluetooth access aborts the test process on macOS without permission.
+        ble_scan = patch(
+            "rubberotter.scanner.scan_ble_devices_async", return_value={"error": None, "devices": []}
+        )
+        ble_scan.start()
+        self.addCleanup(ble_scan.stop)
         self.app = create_app(api_token=self.API_TOKEN, require_confirmation=True)
         self.client = self.app.test_client()
         self.auth_headers = {"Authorization": f"Bearer {self.API_TOKEN}"}

@@ -260,12 +260,9 @@ def handle_jiggler(args):
         print(colorize("[!] Invalid jiggler action. Use: start, stop, or toggle", Colors.FAIL))
         sys.exit(1)
 
-    if action == "toggle":
-        cmd = "jiggler toggle"
-    else:
-        cmd = f"jiggler {action}"
-
-    args.cmd = cmd
+    # Send on/off: firmware up to 1.8.0 acknowledges start/stop without acting on them.
+    wire_action = {"start": "on", "stop": "off"}.get(action, action)
+    args.cmd = f"jiggler {wire_action}"
     handle_send(args)
 
 

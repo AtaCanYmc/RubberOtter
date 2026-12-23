@@ -197,9 +197,9 @@ class VirtualRubberOtter:
 
         if cmd.startswith("jiggler "):
             sub = cmd[8:].strip()
-            if sub == "on":
+            if sub in {"on", "start"}:
                 self.jiggler_active = True
-            elif sub == "off":
+            elif sub in {"off", "stop"}:
                 self.jiggler_active = False
             elif sub == "toggle":
                 self.jiggler_active = not self.jiggler_active

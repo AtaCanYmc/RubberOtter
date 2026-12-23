@@ -118,6 +118,7 @@ class TestVirtualRubberOtter(unittest.TestCase):
             "delay abc",
             "vibrate abc",
             "jiggler invalid",
+            "jiggler status",
             'ble name ""',
             "macro define m9 {enter}",
             "macro define m0 no_braces",
@@ -145,6 +146,16 @@ class TestVirtualRubberOtter(unittest.TestCase):
         self.assertTrue(sim.estop()["success"])
         self.assertTrue(sim.safety_disarm()["success"])
         self.assertEqual(sim.safety_state, "ESTOPPED")
+
+    def test_jiggler_start_stop_aliases_change_state(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        for action, active in [("start", True), ("stop", False), ("on", True), ("off", False)]:
+            self.assertTrue(sim.jiggler(action)["success"])
+            self.assertIs(sim.jiggler_active, active, action)
+
+        sim.jiggler_active = True
+        self.assertEqual(sim.jiggler("invalid")["code"], 1)
+        self.assertTrue(sim.jiggler_active)
 
     def test_require_physical_confirm_and_physical_estop_latch(self):
         # 1. Hardened PHYS_ONLY mode blocks software arm and software reset

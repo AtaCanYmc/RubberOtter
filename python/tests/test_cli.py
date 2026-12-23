@@ -35,6 +35,17 @@ class TestCLIModule(unittest.TestCase):
         self.assertIn("Python:", out)
         self.assertIn("Connect/ACK latency:", out)
 
+    def test_cli_jiggler_sends_canonical_actions(self):
+        for action, wire in [("start", "on"), ("stop", "off"), ("toggle", "toggle")]:
+            with (
+                patch("sys.argv", ["rubberotter", "jiggler", action, "--json"]),
+                patch("rubberotter.cli.RubberOtter") as mock_cls,
+                redirect_stdout(io.StringIO()),
+            ):
+                mock_cls.return_value.send.return_value = {"success": True}
+                main()
+            self.assertEqual(mock_cls.return_value.send.call_args.args[0], f"jiggler {wire}")
+
     @patch("sys.argv", ["rubberotter", "mcp", "--list-tools", "--json"])
     def test_cli_mcp_list_tools_json(self):
         buf = io.StringIO()

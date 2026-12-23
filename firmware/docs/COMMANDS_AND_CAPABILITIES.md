@@ -35,9 +35,10 @@ Emulates USB HID Mouse.
 
 ### 4. `jiggler <action>`
 Toggles background non-blocking Mouse Jiggler loop.
-- `jiggler start`: Enables 5-second interval mouse motion
-- `jiggler stop`: Disables mouse motion
+- `jiggler on` (alias `start`): Enables 5-second interval mouse motion
+- `jiggler off` (alias `stop`): Disables mouse motion
 - `jiggler toggle`: Toggles Jiggler state ON / OFF
+- Any other argument returns an error ACK (code `1`)
 
 ### 5. `vibrate <duration_ms>`
 Drives `Pin 2` (`VIB_PIN`) HIGH for `<duration_ms>` milliseconds, then pulls LOW.

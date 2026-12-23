@@ -393,11 +393,11 @@ class RubberOtter:
 
     def jiggler_start(self) -> dict[str, Any]:
         """Starts non-blocking Mouse Jiggler mode."""
-        return self.send("jiggler start")
+        return self.send("jiggler on")
 
     def jiggler_stop(self) -> dict[str, Any]:
         """Stops non-blocking Mouse Jiggler mode."""
-        return self.send("jiggler stop")
+        return self.send("jiggler off")
 
     def vibrate(self, ms: int = 100) -> dict[str, Any]:
         """Triggers vibration motor haptic burst for ms milliseconds."""

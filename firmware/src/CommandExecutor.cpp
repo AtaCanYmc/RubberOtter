@@ -1,6 +1,7 @@
 #include "CommandExecutor.h"
 #include "Hardware.h"
 #include "InputHelpers.h"
+#include "JigglerCommand.h"
 #include "MacroStore.h"
 #include "Safety.h"
 #include "Utils.h"
@@ -237,15 +238,14 @@ void execute_command(const char *payload, uint8_t seq) {
     return;
   }
 
-  // Jiggler Commands: jiggler on|off|toggle
+  // Jiggler Commands: jiggler on|off|toggle (aliases: start|stop)
   if (strncmp(s, "jiggler ", 8) == 0) {
-    const char *sub = s + 8;
-    if (strcmp(sub, "on") == 0)
-      jiggler_set(true);
-    else if (strcmp(sub, "off") == 0)
-      jiggler_set(false);
-    else if (strcmp(sub, "toggle") == 0)
-      jiggler_set(!jiggler_get());
+    bool active = jiggler_get();
+    if (!jiggler_apply_action(trim_inplace(s + 8), &active)) {
+      sendAck(seq, false, 1);
+      return;
+    }
+    jiggler_set(active);
     sendAck(seq, true, 0);
     return;
   }

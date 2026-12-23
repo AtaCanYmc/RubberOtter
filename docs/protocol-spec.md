@@ -78,7 +78,7 @@ Commands can be chained using `&&` or `;`.
 | `vibrate <ms>` | Milliseconds ($10 \le ms \le 1000$) | Triggers haptic vibration pulse |
 | `mouse click <btn>` | `left`, `right`, `middle` | Virtual mouse click |
 | `mouse move <x> <y> [w]` | Delta X, Delta Y, Scroll wheel | Moves cursor or scrolls relative to current position |
-| `jiggler <cmd>` | `start`, `stop`, `toggle`, `status` | Controls non-blocking background mouse jiggler |
+| `jiggler <cmd>` | `on`, `off`, `toggle` (aliases: `start` = `on`, `stop` = `off`) | Controls non-blocking background mouse jiggler. Any other argument is rejected with `ACK code 1` and leaves the state unchanged. Firmware up to 1.8.0 acknowledges `start`, `stop` and unknown arguments without acting on them, so clients should send `on` / `off` |
 | `macro define <slot> {<cmd>}`| `m0` - `m5`, command string | Persists macro chain to EEPROM |
 | `macro run <slot>` | `m0` - `m5` | Executes saved EEPROM macro |
 | `safety status` | None | Reports current safety state and policy (`SAFETY:<PASSIVE\|ARMED\|ESTOPPED> POLICY:<SOFT_OR_PHYS\|PHYS_ONLY>`) |

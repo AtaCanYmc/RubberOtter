@@ -151,11 +151,9 @@ def handle_macro(args):
 
 def handle_jiggler(args):
     action = args.action.lower()
-    if action == "toggle":
-        cmd = "jiggler toggle"
-    else:
-        cmd = f"jiggler {action}"
-    args.cmd = cmd
+    # Send on/off: firmware up to 1.8.0 acknowledges start/stop without acting on them.
+    wire_action = {"start": "on", "stop": "off"}.get(action, action)
+    args.cmd = f"jiggler {wire_action}"
     handle_send(args)
 
 
