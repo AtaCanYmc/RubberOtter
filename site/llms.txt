@@ -1,6 +1,6 @@
 # RubberOtter
 
-> Open-source ATmega32U4 + HM-10/ESP32 wireless USB HID hardware platform exposing keyboard, mouse, consumer control, and haptic feedback over BLE 5.0 GATT (Service 0xFFE0 / Characteristic 0xFFE1) and USB CDC Serial.
+> Open-source ATmega32U4 + HM-10/ESP32 wireless USB HID hardware platform exposing keyboard, mouse, consumer control, and haptic feedback over BLE GATT (Service 0xFFE0 / Characteristic 0xFFE1) and USB CDC Serial.
 
 ## Highlights
 
@@ -15,6 +15,7 @@
 
 - Web Serial Flasher: https://atacanymc.com.tr/RubberOtter/
 - Documentation Portal: https://atacanymc.com.tr/RubberOtter/docs/
+- Getting Started: https://atacanymc.com.tr/RubberOtter/docs/getting-started/
 - Agent Skills: https://atacanymc.com.tr/RubberOtter/#skills
 - Control PWA (RubberDeck): https://atacanymc.github.io/RubberDeck/
 - Repository: https://github.com/AtaCanYmc/RubberOtter

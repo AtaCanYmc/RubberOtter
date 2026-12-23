@@ -15,6 +15,11 @@ export const REPO = "AtaCanYmc/RubberOtter";
 export const CACHE_KEY = "rubberotter_latest_release_v1";
 export const CACHE_TTL_MS = 10 * 60 * 1000;
 
+/** Release Please tags look like "rubber-otter-v1.8.0"; show only the version. */
+export function versionLabel(tagName) {
+  return String(tagName).replace(/^rubber-otter-/, "");
+}
+
 export function summarizeRelease(data, { fromCache = false, rateLimited = false, offline = false, reason = "" } = {}) {
   const assets = Array.isArray(data?.assets) ? data.assets : [];
   const hexAssets = assets.filter((a) => a && typeof a.name === "string" && a.name.endsWith(".hex"));

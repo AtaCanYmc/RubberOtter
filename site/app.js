@@ -14,7 +14,7 @@ import {
   initSetupWizard,
 } from "./js/diagnostics-ui.js";
 import { initFlasher } from "./js/flasher-ui.js";
-import { fetchLatestRelease, verifyReleaseFirmware } from "./js/release-service.js";
+import { fetchLatestRelease, verifyReleaseFirmware, versionLabel } from "./js/release-service.js";
 import { initSimulator } from "./js/simulator-ui.js";
 import {
   ATMEGA32U4_MAX_FLASH,
@@ -44,7 +44,6 @@ let selectedBaud = 57600;
 let releaseSummary = null;
 let lastAckMs = null;
 
-const boardSpec = document.getElementById("boardSpec");
 const baudReadout = document.getElementById("baudReadout");
 const capabilities = collectBrowserCapabilities();
 
@@ -77,25 +76,10 @@ function selectBoard(boardKey) {
   if (!target) return;
   selectedBoard = boardKey;
   selectedBaud = target.caterinaBaud;
-  document.querySelectorAll(".board-btn").forEach((b) => {
-    const active = b.dataset.board === boardKey;
-    b.classList.toggle("active", active);
-    b.setAttribute("aria-pressed", String(active));
-  });
-  if (boardSpec) boardSpec.textContent = target.spec;
-  setText(baudReadout, "{baud} BAUD", { baud: selectedBaud });
+  setText(baudReadout, "{baud} baud", { baud: selectedBaud });
   flasher.log("INFO", `Target board switched to ${selectedBoard.toUpperCase()} (${selectedBaud} baud Caterina).`);
   flasher.onBoardChanged(selectedBoard);
   wizard.syncBoard(selectedBoard);
-}
-
-const boardSelector = document.getElementById("boardSelector");
-if (boardSelector) {
-  boardSelector.addEventListener("click", (e) => {
-    const btn = e.target.closest(".board-btn");
-    if (!btn) return;
-    selectBoard(btn.dataset.board);
-  });
 }
 
 // Fetch latest release metadata (with cache + rate-limit/offline fallback)
@@ -105,7 +89,7 @@ async function loadLatestRelease() {
   const summary = await fetchLatestRelease();
   releaseSummary = summary;
   if (tagEl && summary.tagName && summary.tagName !== "latest") {
-    tagEl.textContent = summary.tagName;
+    tagEl.textContent = versionLabel(summary.tagName);
   }
   if (metaEl) {
     if (summary.offline && !summary.fromCache) {
@@ -113,8 +97,8 @@ async function loadLatestRelease() {
     } else if (summary.rateLimited && !summary.fromCache) {
       setText(metaEl, "GitHub rate-limited");
     } else {
-      setText(metaEl, summary.fromCache ? "{tag} ({date}) · cached" : "{tag} ({date})", {
-        tag: summary.tagName,
+      setText(metaEl, "{tag} ({date})", {
+        tag: versionLabel(summary.tagName),
         date: summary.publishedAt,
       });
     }
@@ -125,7 +109,7 @@ async function loadLatestRelease() {
 loadLatestRelease();
 
 // Interactive PCB hotspots, simulator, learning lab, click-to-load video, copy buttons
-initHotspots({ pcbCard: document.getElementById("pcbCard"), motionQuery });
+initHotspots();
 initSimulator({ motionQuery });
 initCopyButtons();
 initClickToLoadVideo();
@@ -143,8 +127,10 @@ rubberotter scan
 # Run isolated zero-HID diagnostics
 rubberotter doctor --simulate --ping
 
-# Type text via ATmega32U4 USB HID (after arming)
-rubberotter type "Hello from RubberOtter\\n"`,
+# Open a session, arm the board, then type
+rubberotter shell
+safety arm
+type "Hello from RubberOtter"`,
     meta: "Install via brew install AtaCanYmc/tap/rubberotter or pip install rubberotter. Supports BLE 0xFFE0 via Bleak and USB CDC via PySerial.",
   },
   mcp: {
@@ -168,6 +154,7 @@ rubberotter type "Hello from RubberOtter\\n"`,
 
 # Auto-discovers HM-10 BLE 0xFFE0 or USB CDC serial port
 with RubberOtter() as otter:
+    otter.send("safety arm")  # the board starts locked
     otter.vibrate(150)
     otter.type("git status\\n")
     otter.delay(100)

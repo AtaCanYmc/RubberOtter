@@ -2,7 +2,7 @@
 
 The **OtterDeck** Web Dashboard is an embedded single-page application and REST API server for controlling Rubber Otter microcontrollers directly from your web browser over **Bluetooth LE (BLE)** or USB CDC Serial.
 
-👉 **Master Capability & Command Reference**: **[`docs/CAPABILITIES_AND_COMMANDS.md`](file:///Users/atacan/PycharmProjects/RubberOtterPy/docs/CAPABILITIES_AND_COMMANDS.md)**
+See also: [Capabilities and command reference](CAPABILITIES_AND_COMMANDS.md)
 
 ---
 

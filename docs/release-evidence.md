@@ -4,6 +4,9 @@ This document consolidates verifiable CI, static analysis, supply-chain, and sim
 
 ![RubberOtter Release Verification Pipeline](assets/release-pipeline.svg)
 
+> [!NOTE]
+> This page is a snapshot of `v1.5.0` and `v1.6.0`. For newer versions, use the checksums, signature bundle, and SBOM attached to each [GitHub Release](https://github.com/AtaCanYmc/RubberOtter/releases).
+
 ---
 
 ## 1. Published Release Inventory
@@ -11,7 +14,7 @@ This document consolidates verifiable CI, static analysis, supply-chain, and sim
 | Release Tag | Published (UTC) | GitHub Release | Firmware Targets | Checksums & Signatures | SBOM | Python Dist |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `rubber-otter-v1.5.0` | `2026-12-13T16:21:29Z` | [Release](https://github.com/AtaCanYmc/RubberOtter/releases/tag/rubber-otter-v1.5.0) | `firmware.hex` | `SHA256SUMS-firmware.txt` | — | `.whl` + `.tar.gz` + PyPI attestations |
-| `rubber-otter-v1.6.0` *(Latest)* | `2026-12-13T17:08:49Z` | [Release](https://github.com/AtaCanYmc/RubberOtter/releases/tag/rubber-otter-v1.6.0) | All 6 `firmware-*.hex` targets | `SHA256SUMS-firmware.txt` + `SHA256SUMS-firmware.txt.sigstore.json` (keyless Cosign) | `rubberotter-sbom.spdx.json` | `rubberotter-1.6.0-py3-none-any.whl` + `.tar.gz` |
+| `rubber-otter-v1.6.0` | `2026-12-13T17:08:49Z` | [Release](https://github.com/AtaCanYmc/RubberOtter/releases/tag/rubber-otter-v1.6.0) | All 6 `firmware-*.hex` targets | `SHA256SUMS-firmware.txt` + `SHA256SUMS-firmware.txt.sigstore.json` (keyless Cosign) | `rubberotter-sbom.spdx.json` | `rubberotter-1.6.0-py3-none-any.whl` + `.tar.gz` |
 
 ### `rubber-otter-v1.6.0` Firmware Asset SHA-256 Digests
 
@@ -68,7 +71,7 @@ CI budgets: **RAM ≤ 85.0%** (`2,560 B` total), **Flash ≤ 95.0%** (`28,672 B`
 | Python SDK / CLI / MCP / Web / Simulator tests | **CI / Local Verified** | Linux/macOS/Windows matrix + clean-venv wheel smoke test |
 | HIL smoke suite (`--simulate` & `--require-physical-confirm`) | **CI / Simulator Verified** | Isolated `VirtualRubberOtter` (zero OS HID injection) |
 | Browser Web Serial flasher verification (`site/`) | **CI / Local Verified** | 8/8 Node tests (SHA-256, Intel HEX, board mismatch, AVR109 ACK) |
-| Physical ATmega32U4 Rev 1.2 bench HIL & Pin 3/4 button test | **Pending Physical Bench** | Tracked in [ROADMAP.md](../ROADMAP.md) under P2 Productization |
+| Physical ATmega32U4 Rev 1.2 bench HIL & Pin 3/4 button test | **Partly recorded** | USB smoke checks and 300 status queries passed on one Pro Micro ([bench record](hil-bench-2026-12-13.md)). Pin 3 / Pin 4 buttons remain open. |
 | Long-duration hardware soak & ESD/USB electrical bench test | **Pending Physical Bench** | Tracked in [ROADMAP.md](../ROADMAP.md) under P2 Productization |
 
 ---

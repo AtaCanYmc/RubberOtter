@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 
+import turkish from "../js/tr.js";
+
 const SITE_DIR = path.resolve(import.meta.dirname, "..");
 const INDEX_HTML = fs.readFileSync(path.join(SITE_DIR, "index.html"), "utf8");
 const STYLES_CSS = fs.readFileSync(path.join(SITE_DIR, "styles.css"), "utf8");
@@ -83,4 +85,11 @@ test("Performance & SEO: custom domain atacanymc.com.tr/RubberOtter/, 1200x630 o
   const height = png.readUInt32BE(20);
   assert.equal(width, 1200, "og-card.png width must be 1200");
   assert.equal(height, 630, "og-card.png height must be 630");
+});
+
+test("every translatable string on the page has a Turkish translation", () => {
+  const decode = (s) => s.replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const sources = [...INDEX_HTML.matchAll(/<\w+[^>]*\sdata-i18n(?=[\s>])[^>]*>([^<]*)</g)].map((m) => decode(m[1]));
+  assert.ok(sources.length > 100);
+  assert.deepEqual(sources.filter((source) => !Object.hasOwn(turkish, source)), []);
 });

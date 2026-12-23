@@ -1,7 +1,5 @@
 # RubberOtter System Architecture
 
-[Back to Repository Root](../README.md)
-
 This document describes the hardware boundaries, wire protocol flow, and component responsibilities across the three directories in this repository: `firmware/`, `site/`, and `python/`.
 
 ## End-to-End Data Flow
@@ -21,7 +19,7 @@ This document describes the hardware boundaries, wire protocol flow, and compone
 
 ### 2. Static Caterina Flasher Site (`site/`)
 
-- **Runtime:** Zero-build static HTML, CSS, and JavaScript deployed to GitHub Pages (`https://atacanymc.github.io/RubberOtter/`).
+- **Runtime:** Zero-build static HTML, CSS, and JavaScript deployed to GitHub Pages (`https://atacanymc.com.tr/RubberOtter/`).
 - **Function:** Triggers the 1200 bps Caterina bootloader reset over the browser Web Serial API, streams Intel HEX firmware directly via AVR109, fetches `.hex` assets from GitHub Releases, logs page ACK latency, and provides an offline RubberOtter v1 packet simulator.
 
 ### 3. Python SDK, CLI, and MCP Server (`python/`)

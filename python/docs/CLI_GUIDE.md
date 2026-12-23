@@ -2,7 +2,7 @@
 
 The `rubberotter` CLI utility provides command-line control for hardware scanning, packet transmission over **Bluetooth LE (BLE)** or USB Serial, EEPROM macro management, raw/no-ack payload options, interactive REPL console, and starting the Web Dashboard.
 
-👉 **Master Capability & Command Reference**: **[`docs/CAPABILITIES_AND_COMMANDS.md`](file:///Users/atacan/PycharmProjects/RubberOtterPy/docs/CAPABILITIES_AND_COMMANDS.md)**
+See also: [Capabilities and command reference](CAPABILITIES_AND_COMMANDS.md)
 
 ---
 
@@ -15,7 +15,7 @@ By default, `rubberotter` operates in **Bluetooth LE (BLE) mode**, auto-detectin
 rubberotter vibrate 200
 
 # 2. Target Specific Bluetooth LE Address (-b or --ble-address)
-rubberotter -b 60F9F128-5B7C-1258-10D5-2694444599B7 vibrate 200
+rubberotter vibrate 200 -b 60F9F128-5B7C-1258-10D5-2694444599B7
 
 # 3. Raw Payload Mode (--raw) — Un-framed strings for custom Arduino sketches
 rubberotter send "vibrate 200" --raw --no-ack
@@ -24,7 +24,7 @@ rubberotter send "vibrate 200" --raw --no-ack
 rubberotter type "Hello" --no-ack
 
 # 5. Explicit USB Serial Mode (--port)
-rubberotter --port /dev/cu.usbmodemHIDFG1 vibrate 200
+rubberotter vibrate 200 --port /dev/cu.usbmodemHIDFG1
 ```
 
 ---

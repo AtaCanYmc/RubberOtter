@@ -9,6 +9,7 @@ on:
       - 'site/**'
       - 'docs/**'
       - 'mkdocs.yml'
+      - 'scripts/mkdocs_hooks.py'
       - '.github/workflows/cd-github-pages.yml'
   workflow_dispatch:
 

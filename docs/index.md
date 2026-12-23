@@ -1,15 +1,27 @@
-# RubberOtter Documentation Portal
+# RubberOtter Documentation
 
-Welcome to the searchable documentation portal for **RubberOtter** — the open-source ATmega32U4 + HM-10/ESP32 wireless USB HID hardware platform, Caterina 1200 bps Web Serial Flasher, and `rubberotter` Python SDK, CLI, and MCP server.
+RubberOtter turns a Pro Micro or Arduino Leonardo into a USB keyboard, mouse, and media remote that you control over Bluetooth or USB. The firmware, hardware files, web flasher, and Python SDK are open source.
 
-![RubberOtter Platform Overview](assets/overview-architecture.svg)
+New here? Start with [Getting Started](getting-started.md). It takes you from parts to a first keystroke.
 
-- [Open Web Serial Flasher & Guided Setup](../)
-- [GitHub Repository](https://github.com/AtaCanYmc/RubberOtter)
-- [GitHub Releases (Verified `.hex`, Cosign, SPDX SBOM)](https://github.com/AtaCanYmc/RubberOtter/releases)
+![Commands travel from RubberDeck, the Python SDK, or the MCP server to the Bluetooth bridge and ATmega32U4, which acts as a USB keyboard and mouse](assets/overview-architecture.svg)
 
-## Documentation Sections
+## Find what you need
 
-- **Architecture & Protocol:** [System Architecture](architecture.md), [Wire Protocol (v1)](protocol-spec.md), [Ecosystem Compatibility](ecosystem-compatibility.md)
-- **Python SDK & AI:** [SDK API Reference](api-reference.md), [MCP & AI Tools](MCP_AND_AI_TOOLS.md), [Accessibility Profiles](accessibility-profiles.md)
-- **Hardware & Verification:** [Hardware Wiring](hardware-wiring.md), [Hardware BOM](hardware-bom.md), [Hardware Revisions & QC](hardware-revisions.md), [HIL Testing Guide](hil-testing.md), [Release Evidence Baseline](release-evidence.md)
+| I want to | Read |
+| :--- | :--- |
+| Build and flash a board | [Getting Started](getting-started.md), [Wiring](hardware-wiring.md), [Parts and enclosure](hardware-bom.md) |
+| Write a script | [Python SDK](api-reference.md) |
+| Connect an AI assistant | [MCP & AI tools](MCP_AND_AI_TOOLS.md) |
+| Write my own client | [Wire protocol](protocol-spec.md), [Architecture](architecture.md) |
+| Set up assistive input | [Accessibility profiles](accessibility-profiles.md) |
+| Check that a release is genuine | [Release evidence](release-evidence.md) |
+| Know what has been tested on hardware | [Bench record](hil-bench-2026-12-13.md), [Hardware testing guide](hil-testing.md) |
+
+## Before you plug it in
+
+- The board starts locked and rejects input until you arm it.
+- Stock HM-10 modules have no encryption. Read the [security policy](../SECURITY.md) before you use one around people you do not trust.
+- Use RubberOtter only on computers you own or have permission to control.
+
+[Open the web flasher](https://atacanymc.com.tr/RubberOtter/#wizard) · [Releases](https://github.com/AtaCanYmc/RubberOtter/releases) · [Source code](https://github.com/AtaCanYmc/RubberOtter)
