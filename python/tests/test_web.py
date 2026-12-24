@@ -135,6 +135,12 @@ class TestWebDashboardAPI(unittest.TestCase):
         res = self.client.post("/api/ble-name", json={"name": "Otter_Pro"}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)
 
+        # A quote in the name could otherwise start another chained command
+        mock_send.reset_mock()
+        res = self.client.post("/api/ble-name", json={"name": 'x" && type "y'}, headers=self.confirm_headers)
+        self.assertEqual(res.status_code, 400)
+        mock_send.assert_not_called()
+
         # Test /api/macro/run
         res = self.client.post("/api/macro/run", json={"slot": "m0"}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)

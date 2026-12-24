@@ -154,7 +154,7 @@ Otter üzerindeki ATmega32U4 mikrodenetleyicisinin kalıcı EEPROM hafızasında
 
 ### Komut Sözdizimi
 - **Makroları Listele**: `macro list`
-- **Makro Kaydet**: `macro define <slot> { <command> }`
+- **Makro Kaydet**: `macro define <slot> { <commands> }`
 - **Makro Çalıştır**: `macro run <slot>`
 
 ### Örnekler
@@ -166,7 +166,7 @@ Otter üzerindeki ATmega32U4 mikrodenetleyicisinin kalıcı EEPROM hafızasında
 
 ## 9. Komut Zincirleme & Gecikme (Chaining & Delays)
 
-Birden fazla donanım aksiyonu `&&` veya `;` ayraçları ile tek satırda sırayla çalıştırılabilir.
+Birden fazla donanım aksiyonu `&&` veya `;` ayraçları ile tek satırda sırayla çalıştırılabilir. Zincir ilk hatada durur ve tüm zincir için tek ACK döner. 1.8.0 ve önceki firmware sürümleri yalnızca ilk komutu çalıştırır.
 
 ### Gecikme Komutu (`delay`)
 Mikrodenetleyiciye belirtilen milisaniye kadar beklemesini söyler.

@@ -8,9 +8,38 @@ from __future__ import annotations
 
 from typing import Any
 
-from .protocol import ETX, PAYLOAD_MAX, STX, VERSION, build_frame, parse_ack
+from .protocol import ETX, PAYLOAD_MAX, STX, VERSION, build_frame, parse_ack, quote_text
 
 VALID_MACRO_SLOTS = frozenset({f"m{i}" for i in range(6)})
+
+
+def _find_closing_quote(text: str, start: int) -> int:
+    """Index of the closing quote for text starting at start, or len(text) if there is none."""
+    i = start
+    while i < len(text) and text[i] != '"':
+        i += 2 if text[i] == "\\" and i + 1 < len(text) else 1
+    return i
+
+
+def _split_chain(chain: str) -> list[str]:
+    """Split on && and ; outside quotes and braces, like split_chain in CommandExecutor.cpp."""
+    steps = []
+    start = i = depth = 0
+    while i < len(chain):
+        char = chain[i]
+        if char == '"':
+            i = _find_closing_quote(chain, i + 1)
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth = max(0, depth - 1)
+        elif depth == 0 and (char == ";" or chain.startswith("&&", i)):
+            steps.append(chain[start:i])
+            i += 0 if char == ";" else 1
+            start = i + 1
+        i += 1
+    steps.append(chain[start:])
+    return steps
 
 
 class VirtualRubberOtter:
@@ -104,9 +133,16 @@ class VirtualRubberOtter:
         if computed_xor != expected_xor:
             return self._build_ack(seq, False, 3)
 
-        cmd = payload_bytes.decode("utf-8", errors="replace").strip()
-        ok, code = self._execute_command(cmd)
+        ok, code = self._run_chain(payload_bytes.decode("utf-8", errors="replace"))
         return self._build_ack(seq, ok, code)
+
+    def _run_chain(self, chain: str, *, in_macro: bool = False) -> tuple[bool, int]:
+        """Run each command in order and stop at the first failure."""
+        for step in _split_chain(chain):
+            ok, code = self._execute_command(step, in_macro=in_macro)
+            if not ok:
+                return ok, code
+        return True, 0
 
     def _execute_command(self, cmd: str, *, in_macro: bool = False) -> tuple[bool, int]:
         cmd = cmd.strip()
@@ -157,8 +193,8 @@ class VirtualRubberOtter:
         if self.safety_state != "ARMED":
             return False, 4
 
-        if cmd.startswith('type "') and cmd.endswith('"'):
-            text = cmd[6:-1]
+        if cmd.startswith('type "'):
+            text = cmd[6 : _find_closing_quote(cmd, 6)]
             self.event_log.append({"type": "type", "text": text})
             return True, 0
 
@@ -233,7 +269,7 @@ class VirtualRubberOtter:
             slot = cmd[10:].strip()
             if not in_macro and slot in VALID_MACRO_SLOTS:
                 self.event_log.append({"type": "macro_run", "slot": slot})
-                return self._execute_command(self.macros[slot], in_macro=True)
+                return self._run_chain(self.macros[slot], in_macro=True)
             return False, 1
 
         return False, 1
@@ -252,7 +288,7 @@ class VirtualRubberOtter:
                 self._seq = 1
 
         if no_ack:
-            self._execute_command(cmd.strip())
+            self._run_chain(cmd)
             return {"version": VERSION, "seq": seq, "status": 1, "code": 0, "success": True}
 
         frame = build_frame(seq, cmd.encode("utf-8"))
@@ -263,8 +299,7 @@ class VirtualRubberOtter:
         return parsed
 
     def type(self, text: str) -> dict[str, Any]:
-        escaped = text.replace('"', '\\"')
-        return self.send(f'type "{escaped}"')
+        return self.send(f"type {quote_text(text)}")
 
     def press(self, key: str) -> dict[str, Any]:
         return self.send(key)

@@ -65,7 +65,15 @@ def compute_checksum(payload: bytes) -> int:
 
 ## 3. Framed Command Reference
 
-Commands can be chained using `&&` or `;`.
+Commands can be chained using `&&` or `;`. Both separators behave the same:
+
+- Steps run in order and the chain stops at the first step that fails. An empty step counts as a failure (`ACK code 1`).
+- The device sends one ACK for the whole chain: success, or the code of the step that failed. Steps that already ran are not undone, so a key held with `hold` stays held.
+- The safety state and the E-Stop pin are checked before every step. Frames received while a chain runs, including `estop`, wait until it ends.
+- Separators inside `"..."` or `{ ... }` belong to the command. Inside quotes, write `\"` for a quote and `\\` for a backslash.
+- Keep the total running time below the client's ACK timeout (3 s by default in the Python SDK). A client that times out resends the frame, which runs the chain again.
+
+Firmware up to 1.8.0 does not split chains: it runs only the first command and can still report success.
 
 | Command Syntax | Arguments / Options | Description |
 | :--- | :--- | :--- |

@@ -16,6 +16,7 @@ Base exception for Rubber Otter framing & protocol errors.
 
 - `build_frame(seq: int, payload: bytes) -> bytes` — Encapsulates a payload byte string into a binary frame:
 - `parse_ack(data: bytes)` — Parses a 6-byte ACK response frame from Rubber Otter:
+- `quote_text(text: str) -> str` — Quote text for a `type` command so that none of it can end the quoted string.
 
 ## `rubberotter.client`
 

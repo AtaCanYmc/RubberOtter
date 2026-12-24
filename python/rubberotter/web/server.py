@@ -17,7 +17,7 @@ from flask import Flask, jsonify, render_template, request
 
 from ..client import RubberOtter, RubberOtterConnectionError
 from ..diagnostics import DeviceHealthTracker, collect_health_report
-from ..protocol import PAYLOAD_MAX
+from ..protocol import PAYLOAD_MAX, quote_text
 from ..scanner import scan_all
 
 MUTATING_ENDPOINTS = frozenset(
@@ -336,9 +336,8 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
     def api_type():
         data = _get_json_object()
         text = _require_str(data, "text", default="", allow_empty=True, max_bytes=PAYLOAD_MAX)
-        escaped = text.replace('"', '\\"')
         return _send_checked(
-            f'type "{escaped}"',
+            f"type {quote_text(text)}",
             raw=_require_optional_bool(data, "raw"),
             no_ack=_require_optional_bool(data, "no_ack"),
         )
@@ -426,6 +425,8 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
     def api_ble_name():
         data = _get_json_object()
         name = _require_str(data, "name", default="Otter", max_bytes=32)
+        if '"' in name:
+            raise RequestValidationError("Field 'name' must not contain double quotes")
         return _send_checked(
             f'ble name "{name}"',
             raw=_require_optional_bool(data, "raw"),

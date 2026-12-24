@@ -21,6 +21,12 @@ from rubberotter.simulator import VirtualRubberOtter
 
 
 class TestProtocolProperties(unittest.TestCase):
+    @settings(max_examples=200, deadline=None)
+    @given(text=st.text(alphabet='ab\\"&;{} \n', max_size=40))
+    def test_typed_text_never_becomes_a_command(self, text: str):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        self.assertTrue(sim.type(text)["success"])
+        self.assertEqual([event["type"] for event in sim.event_log], ["type"])
     @settings(max_examples=75, deadline=None)
     @given(
         seq=st.integers(min_value=0, max_value=255),

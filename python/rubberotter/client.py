@@ -7,7 +7,7 @@ import asyncio
 import time
 from typing import Any
 
-from .protocol import build_frame, parse_ack
+from .protocol import build_frame, parse_ack, quote_text
 from .scanner import (
     _run_async,
     auto_detect_ble_device,
@@ -354,8 +354,7 @@ class RubberOtter:
     # Inline Convenience API Functions
     def type(self, text: str) -> dict[str, Any]:
         """Types specified text string using USB HID Keyboard."""
-        escaped = text.replace('"', '\\"')
-        return self.send(f'type "{escaped}"')
+        return self.send(f"type {quote_text(text)}")
 
     def delay(self, ms: int) -> dict[str, Any]:
         """Delays execution on microcontroller by specified milliseconds."""
@@ -407,6 +406,8 @@ class RubberOtter:
 
     def set_ble_name(self, name: str) -> dict[str, Any]:
         """Configures advertised Bluetooth name on HM-10 module."""
+        if '"' in name:
+            raise ValueError("BLE name must not contain double quotes")
         return self.send(f'ble name "{name}"')
 
     def macro_list(self) -> dict[str, Any]:

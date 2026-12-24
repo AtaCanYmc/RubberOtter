@@ -3,7 +3,9 @@
 #include <stdio.h>
 #include <unity.h>
 
-void safety_release_all_hid(); // only declared for ARDUINO builds
+// Only declared for ARDUINO builds
+void safety_release_all_hid();
+void safety_poll();
 
 #include "../../src/CommandExecutor.cpp"
 #include "../../src/MacroStore.cpp"
@@ -18,11 +20,16 @@ HostMouse Mouse;
 
 static char g_typed[PAYLOAD_MAX + 1];
 static char g_mouse[32];
+static int g_pollsUntilEstop; // 0 = the E-stop pin is never pressed
 
 void safety_release_all_hid() {}
+void safety_poll() {
+  if (g_pollsUntilEstop && --g_pollsUntilEstop == 0)
+    safety_trigger_estop_with_origin(SAFETY_ORIGIN_PHYSICAL);
+}
 void configureBleName(const char *) {}
 void sendHelp() {}
-void keyboard_type_text(const char *s) { strcpy(g_typed, s); }
+void keyboard_type_text(const char *s) { strcat(g_typed, s); }
 void press_modifier_by_name(const char *, uint16_t) {}
 void hold_modifier(const char *) {}
 void release_modifier(const char *) {}
@@ -44,6 +51,7 @@ void setUp(void) {
   Keyboard.writes = 0;
   g_typed[0] = '\0';
   g_mouse[0] = '\0';
+  g_pollsUntilEstop = 0;
   safety_init_state(false); // ARMED
 }
 
@@ -51,8 +59,11 @@ void tearDown(void) {}
 
 // Runs one command and requires exactly one ACK with the given result code.
 static void expect_ack(const char *cmd, uint8_t code) {
+  char payload[PAYLOAD_MAX + 1];
+  strcpy(payload, cmd);
   Serial.writtenLen = 0;
-  execute_command(cmd, 42);
+  g_typed[0] = '\0';
+  execute_command(payload, 42);
   const uint8_t ack[] = {
       STX, VERSION, 42, static_cast<uint8_t>(code == 0 ? 1 : 0), code, ETX};
   TEST_ASSERT_EQUAL_UINT_MESSAGE(sizeof(ack), Serial.writtenLen, cmd);
@@ -107,6 +118,61 @@ void test_type_stops_at_the_closing_quote(void) {
   TEST_ASSERT_EQUAL_STRING("unterminated", g_typed);
 }
 
+void test_type_keeps_escaped_quotes(void) {
+  expect_ack("type \"say \\\"hi\\\"\"", 0);
+  TEST_ASSERT_EQUAL_STRING("say \\\"hi\\\"", g_typed);
+}
+
+void test_chain_runs_every_step_with_one_ack(void) {
+  expect_ack("type \"b\" && delay 1;type \"4\"&&enter", 0);
+  TEST_ASSERT_EQUAL_STRING("b4", g_typed);
+  TEST_ASSERT_EQUAL_INT(1, Keyboard.writes);
+}
+
+void test_chain_separators_inside_quotes_are_text(void) {
+  expect_ack("type \"a && b; \\\" && enter\" && tab", 0);
+  TEST_ASSERT_EQUAL_STRING("a && b; \\\" && enter", g_typed);
+  TEST_ASSERT_EQUAL_INT(1, Keyboard.writes);
+
+  // An escaped backslash does not escape the closing quote.
+  expect_ack("type \"a\\\\\" && enter", 0);
+  TEST_ASSERT_EQUAL_STRING("a\\\\", g_typed);
+  TEST_ASSERT_EQUAL_INT(2, Keyboard.writes);
+}
+
+void test_chain_stops_at_the_first_failure(void) {
+  expect_ack("enter && bogus && enter", 1);
+  TEST_ASSERT_EQUAL_INT(1, Keyboard.writes);
+  expect_ack("enter &&", 1); // empty step
+  expect_ack(";enter", 1);
+  TEST_ASSERT_EQUAL_INT(2, Keyboard.writes);
+}
+
+void test_chain_checks_safety_before_every_step(void) {
+  expect_ack("enter && safety disarm && enter", 4);
+  TEST_ASSERT_EQUAL_INT(1, Keyboard.writes);
+  expect_ack("safety status && enter", 4);
+  TEST_ASSERT_EQUAL_INT(1, Keyboard.writes);
+
+  safety_init_state(false);
+  g_pollsUntilEstop = 2; // pressed after the first step
+  expect_ack("enter && enter && enter", 4);
+  TEST_ASSERT_EQUAL_INT(2, Keyboard.writes);
+  TEST_ASSERT_TRUE(safety_is_estopped());
+}
+
+void test_macros_store_and_run_chains(void) {
+  expect_ack("macro define m0 { type \"}\" && enter } && tab", 0);
+  TEST_ASSERT_EQUAL_INT(1, Keyboard.writes); // only tab ran
+  expect_ack("macro run m0 && type \"!\"", 0);
+  TEST_ASSERT_EQUAL_STRING("}!", g_typed);
+  TEST_ASSERT_EQUAL_INT(2, Keyboard.writes);
+
+  expect_ack("macro define m1 { enter; bogus; enter }", 0);
+  expect_ack("macro run m1 && enter", 1);
+  TEST_ASSERT_EQUAL_INT(3, Keyboard.writes);
+}
+
 void test_mouse_command_names(void) {
   expect_ack("mouse click right", 0);
   TEST_ASSERT_EQUAL_STRING("click right", g_mouse);
@@ -123,6 +189,12 @@ int main(void) {
   RUN_TEST(test_macro_run_is_blocked_when_not_armed);
   RUN_TEST(test_macro_define_validates_slot_and_truncates_body);
   RUN_TEST(test_type_stops_at_the_closing_quote);
+  RUN_TEST(test_type_keeps_escaped_quotes);
+  RUN_TEST(test_chain_runs_every_step_with_one_ack);
+  RUN_TEST(test_chain_separators_inside_quotes_are_text);
+  RUN_TEST(test_chain_stops_at_the_first_failure);
+  RUN_TEST(test_chain_checks_safety_before_every_step);
+  RUN_TEST(test_macros_store_and_run_chains);
   RUN_TEST(test_mouse_command_names);
   return UNITY_END();
 }

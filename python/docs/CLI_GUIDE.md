@@ -54,7 +54,7 @@ Transmits raw command payloads or custom string frames over BLE or Serial.
 # Send framed command
 rubberotter send "delay 100"
 
-# Send chained command
+# Send chained command (needs firmware newer than 1.8.0)
 rubberotter send "vibrate 150 && type \"Hello\\n\""
 
 # Send un-framed raw string command without waiting for ACK

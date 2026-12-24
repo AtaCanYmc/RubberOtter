@@ -125,35 +125,6 @@ static bool host_macro_name_to_slot(const char *name, uint8_t *outSlot) {
   return false;
 }
 
-static size_t split_commands(const char *input, char out[][64],
-                             size_t max_cmds) {
-  size_t count = 0;
-  const char *p = input;
-  while (*p && count < max_cmds) {
-    const char *sep_semi = strchr(p, ';');
-    const char *sep_amp = strstr(p, "&&");
-    const char *next = nullptr;
-    size_t adv = 0;
-    if (sep_semi && (!sep_amp || sep_semi < sep_amp)) {
-      next = sep_semi;
-      adv = 1;
-    } else if (sep_amp) {
-      next = sep_amp;
-      adv = 2;
-    }
-    size_t len = next ? static_cast<size_t>(next - p) : strlen(p);
-    if (len >= 64)
-      len = 63;
-    memcpy(out[count], p, len);
-    out[count][len] = '\0';
-    count++;
-    if (!next)
-      break;
-    p = next + adv;
-  }
-  return count;
-}
-
 void test_packet_parser_xor_and_framing(void) {
   const uint8_t payload[] = {'t', 'y', 'p', 'e', ' ', 'o', 'k'};
   uint16_t len = sizeof(payload);
@@ -220,15 +191,6 @@ void test_ring_buffer_wraparound_bounds(void) {
   TEST_ASSERT_EQUAL_UINT16(0, ringFree());
   tail = (tail + 10) % RING_BUF_SIZE;
   TEST_ASSERT_EQUAL_UINT16(10, ringFree());
-}
-
-void test_command_executor_chaining(void) {
-  char cmds[4][64];
-  size_t n = split_commands("type hi&&enter;delay 50", cmds, 4);
-  TEST_ASSERT_EQUAL_UINT(3, n);
-  TEST_ASSERT_EQUAL_STRING("type hi", cmds[0]);
-  TEST_ASSERT_EQUAL_STRING("enter", cmds[1]);
-  TEST_ASSERT_EQUAL_STRING("delay 50", cmds[2]);
 }
 
 void test_keymap_translation(void) {
@@ -421,7 +383,6 @@ int main(void) {
   RUN_TEST(test_packet_parser_exact_max_384_and_zero_len_payload);
   RUN_TEST(test_packet_parser_embedded_stx_etx_and_leading_noise);
   RUN_TEST(test_ring_buffer_wraparound_bounds);
-  RUN_TEST(test_command_executor_chaining);
   RUN_TEST(test_keymap_translation);
   RUN_TEST(test_keymap_control_and_special_chars);
   RUN_TEST(test_macro_slot_validation);

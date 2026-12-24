@@ -47,6 +47,16 @@ class TestClientSDK(unittest.TestCase):
 
         otter.disconnect()
 
+    def test_quotes_cannot_escape_text_or_ble_name(self):
+        otter = RubberOtter(port="/dev/test_port")
+        with patch.object(otter._transport, "send", return_value={"success": True}) as mock_send:
+            otter.type(r'line\n "q" \" end' + "\\")
+            self.assertEqual(mock_send.call_args.args[0], r'type "line\n \"q\" \" end\\"')
+            mock_send.reset_mock()
+            with self.assertRaises(ValueError):
+                otter.set_ble_name('x" && type "y')
+            mock_send.assert_not_called()
+
     def test_mouse_helpers_send_firmware_commands(self):
         sim = VirtualRubberOtter(safe_mode_default=False)
         otter = RubberOtter(port="/dev/test_port")
