@@ -15,6 +15,8 @@ from .scanner import (
     scan_serial_ports,
 )
 
+MACRO_LIST_UNSUPPORTED = "Listing macros is not supported by the firmware; use macro save and macro run with m0..m5."
+
 
 class RubberOtterConnectionError(Exception):
     """Raised when connection to Rubber Otter device fails or times out."""
@@ -394,11 +396,11 @@ class RubberOtter:
 
     def jiggler_start(self) -> dict[str, Any]:
         """Starts non-blocking Mouse Jiggler mode."""
-        return self.send("jiggler start")
+        return self.send("jiggler on")
 
     def jiggler_stop(self) -> dict[str, Any]:
         """Stops non-blocking Mouse Jiggler mode."""
-        return self.send("jiggler stop")
+        return self.send("jiggler off")
 
     def vibrate(self, ms: int = 100) -> dict[str, Any]:
         """Triggers vibration motor haptic burst for ms milliseconds."""
@@ -411,8 +413,8 @@ class RubberOtter:
         return self.send(f'ble name "{name}"')
 
     def macro_list(self) -> dict[str, Any]:
-        """Lists persistent EEPROM macros stored on target MCU."""
-        return self.send("macro list")
+        """Deprecated: always returns an error because the firmware cannot list macros."""
+        return {"success": False, "error": MACRO_LIST_UNSUPPORTED}
 
     def macro_save(self, slot: str, body_command: str) -> dict[str, Any]:
         """Saves command sequence into persistent EEPROM macro slot (e.g., m0..m5)."""

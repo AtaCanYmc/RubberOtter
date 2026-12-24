@@ -104,9 +104,6 @@ rubberotter jiggler stop
 Manages persistent EEPROM macro slots (`m0`..`m5`) stored on the microcontroller.
 
 ```bash
-# List all EEPROM macro slots
-rubberotter macro list
-
 # Save command sequence into slot m0
 rubberotter macro save m0 'vibrate 150 && type "Password123\n"'
 

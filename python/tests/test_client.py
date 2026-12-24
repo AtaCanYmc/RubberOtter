@@ -73,6 +73,25 @@ class TestClientSDK(unittest.TestCase):
                 self.assertTrue(call()["success"], wire)
                 self.assertEqual(mock_send.call_args.args[0], wire)
 
+    def test_macro_list_reports_unsupported_without_sending(self):
+        otter = RubberOtter(port="/dev/test_port")
+        with patch.object(otter._transport, "send") as mock_send:
+            res = otter.macro_list()
+        self.assertFalse(res["success"])
+        self.assertIn("not supported", res["error"])
+        mock_send.assert_not_called()
+
+    def test_jiggler_start_stop_drive_device_state(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        otter = RubberOtter(port="/dev/test_port")
+        with patch.object(otter._transport, "send", side_effect=sim.send) as mock_send:
+            self.assertTrue(otter.jiggler_start()["success"])
+            self.assertTrue(sim.jiggler_active)
+            self.assertTrue(otter.jiggler_stop()["success"])
+            self.assertFalse(sim.jiggler_active)
+        # Released firmware only acts on the canonical names.
+        self.assertEqual([c.args[0] for c in mock_send.call_args_list], ["jiggler on", "jiggler off"])
+
 
 if __name__ == "__main__":
     unittest.main()

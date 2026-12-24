@@ -20,6 +20,7 @@ HostMouse Mouse;
 
 static char g_typed[PAYLOAD_MAX + 1];
 static char g_mouse[32];
+static char g_name[PAYLOAD_MAX + 1];
 static int g_pollsUntilEstop; // 0 = the E-stop pin is never pressed
 
 void safety_release_all_hid() {}
@@ -27,7 +28,7 @@ void safety_poll() {
   if (g_pollsUntilEstop && --g_pollsUntilEstop == 0)
     safety_trigger_estop_with_origin(SAFETY_ORIGIN_PHYSICAL);
 }
-void configureBleName(const char *) {}
+void configureBleName(const char *name) { strcpy(g_name, name); }
 void sendHelp() {}
 void keyboard_type_text(const char *s) { strcat(g_typed, s); }
 void press_modifier_by_name(const char *, uint16_t) {}
@@ -173,6 +174,21 @@ void test_macros_store_and_run_chains(void) {
   TEST_ASSERT_EQUAL_INT(3, Keyboard.writes);
 }
 
+void test_ble_name_is_parsed_and_capped(void) {
+  expect_ack("ble name \"Otter Pro\" && enter", 0);
+  TEST_ASSERT_EQUAL_STRING("Otter Pro", g_name);
+  TEST_ASSERT_EQUAL_INT(1, Keyboard.writes);
+  expect_ack("ble name \"\"", 1);
+  expect_ack("ble name Otter", 1);
+
+  char cmd[PAYLOAD_MAX + 1] = "ble name \"";
+  const size_t start = strlen(cmd);
+  memset(cmd + start, 'n', 80);
+  strcpy(cmd + start + 80, "\"");
+  expect_ack(cmd, 0);
+  TEST_ASSERT_EQUAL_UINT(63, strlen(g_name));
+}
+
 void test_mouse_command_names(void) {
   expect_ack("mouse click right", 0);
   TEST_ASSERT_EQUAL_STRING("click right", g_mouse);
@@ -195,6 +211,7 @@ int main(void) {
   RUN_TEST(test_chain_stops_at_the_first_failure);
   RUN_TEST(test_chain_checks_safety_before_every_step);
   RUN_TEST(test_macros_store_and_run_chains);
+  RUN_TEST(test_ble_name_is_parsed_and_capped);
   RUN_TEST(test_mouse_command_names);
   return UNITY_END();
 }

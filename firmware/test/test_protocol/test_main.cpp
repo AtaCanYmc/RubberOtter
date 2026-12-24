@@ -3,6 +3,7 @@
 #include <string.h>
 #include <unity.h>
 
+#include "../../src/JigglerCommand.h"
 #include "../../src/Keymaps.h"
 #include "../../src/Protocol.h"
 #include "../../src/Safety.cpp"
@@ -191,6 +192,32 @@ void test_ring_buffer_wraparound_bounds(void) {
   TEST_ASSERT_EQUAL_UINT16(0, ringFree());
   tail = (tail + 10) % RING_BUF_SIZE;
   TEST_ASSERT_EQUAL_UINT16(10, ringFree());
+}
+
+void test_jiggler_actions_change_state(void) {
+  bool active = false;
+  TEST_ASSERT_TRUE(jiggler_apply_action("start", &active));
+  TEST_ASSERT_TRUE(active);
+  TEST_ASSERT_TRUE(jiggler_apply_action("stop", &active));
+  TEST_ASSERT_FALSE(active);
+  TEST_ASSERT_TRUE(jiggler_apply_action("on", &active));
+  TEST_ASSERT_TRUE(active);
+  TEST_ASSERT_TRUE(jiggler_apply_action("off", &active));
+  TEST_ASSERT_FALSE(active);
+  TEST_ASSERT_TRUE(jiggler_apply_action("toggle", &active));
+  TEST_ASSERT_TRUE(active);
+}
+
+void test_jiggler_rejects_unknown_actions(void) {
+  const char *const invalid[] = {"", "status", "ON", "started", "on off"};
+  for (const char *action : invalid) {
+    bool active = true;
+    TEST_ASSERT_FALSE(jiggler_apply_action(action, &active));
+    TEST_ASSERT_TRUE(active);
+    active = false;
+    TEST_ASSERT_FALSE(jiggler_apply_action(action, &active));
+    TEST_ASSERT_FALSE(active);
+  }
 }
 
 void test_keymap_translation(void) {
@@ -383,6 +410,8 @@ int main(void) {
   RUN_TEST(test_packet_parser_exact_max_384_and_zero_len_payload);
   RUN_TEST(test_packet_parser_embedded_stx_etx_and_leading_noise);
   RUN_TEST(test_ring_buffer_wraparound_bounds);
+  RUN_TEST(test_jiggler_actions_change_state);
+  RUN_TEST(test_jiggler_rejects_unknown_actions);
   RUN_TEST(test_keymap_translation);
   RUN_TEST(test_keymap_control_and_special_chars);
   RUN_TEST(test_macro_slot_validation);

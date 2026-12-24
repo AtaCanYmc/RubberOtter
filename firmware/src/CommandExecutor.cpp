@@ -1,6 +1,7 @@
 #include "CommandExecutor.h"
 #include "Hardware.h"
 #include "InputHelpers.h"
+#include "JigglerCommand.h"
 #include "MacroStore.h"
 #include "Safety.h"
 #include "Utils.h"
@@ -119,14 +120,11 @@ static uint8_t run_command(char *s, bool inMacro) {
       p++;
     if (*p == '"') {
       p++;
-      char nameBuf[64];
-      size_t ni = 0;
-      while (*p && *p != '"' && ni < sizeof(nameBuf) - 1) {
-        nameBuf[ni++] = *p++;
-      }
-      nameBuf[ni] = '\0';
-      if (ni > 0) {
-        configureBleName(nameBuf);
+      p[strcspn(p, "\"")] = '\0';
+      if (strlen(p) > 63)
+        p[63] = '\0';
+      if (*p) {
+        configureBleName(p);
         return 0;
       }
     }
@@ -240,15 +238,12 @@ static uint8_t run_command(char *s, bool inMacro) {
     return 0;
   }
 
-  // Jiggler Commands: jiggler on|off|toggle
+  // Jiggler Commands: jiggler on|off|toggle (aliases: start|stop)
   if (strncmp(s, "jiggler ", 8) == 0) {
-    const char *sub = s + 8;
-    if (strcmp(sub, "on") == 0)
-      jiggler_set(true);
-    else if (strcmp(sub, "off") == 0)
-      jiggler_set(false);
-    else if (strcmp(sub, "toggle") == 0)
-      jiggler_set(!jiggler_get());
+    bool active = jiggler_get();
+    if (!jiggler_apply_action(trim_inplace(s + 8), &active))
+      return 1;
+    jiggler_set(active);
     return 0;
   }
 

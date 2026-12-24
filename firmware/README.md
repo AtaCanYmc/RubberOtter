@@ -174,7 +174,7 @@ Commands are supplied as ASCII strings inside the framed packet payload. Multipl
 | `mouse move` | `<dx> <dy>` | Injects relative cursor movement vector. | `mouse move 10 -5` |
 | `mouse click` | `<left\|right>` | Injects single mouse button click. | `mouse click left` |
 | `mouse scroll` | `<amount>` | Injects vertical wheel rotation. | `mouse scroll 2` |
-| `jiggler` | `<on\|off\|toggle>` | Controls the background mouse jiggler. | `jiggler toggle` |
+| `jiggler` | `<on\|off\|toggle>` | Controls the background mouse jiggler (`start`/`stop` are aliases of `on`/`off`). | `jiggler toggle` |
 | `macro define` | `mX { <cmd> }` | Writes macro sequence to EEPROM slot `m0`..`m5`. | `macro define m0 { type "hi" }` |
 | `macro run` | `mX` | Executes macro stored in EEPROM slot `m0`..`m5`. | `macro run m0` |
 | `safety status` | None | Reports safety state and active confirmation policy. | `safety status` |
