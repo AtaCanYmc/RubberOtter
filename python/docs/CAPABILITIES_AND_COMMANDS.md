@@ -96,16 +96,16 @@ Aynı anda birden fazla tuşa basıp serbest bırakır.
 Fiziksel fareyi taklit ederek sol/sağ tıklama, bağıl fare imleç hareketi ve kaydırma tekerleğini kontrol eder.
 
 ### Komut Sözdizimi
-- **Tıklama**: `mouse left`, `mouse right`, `mouse middle`
+- **Tıklama**: `mouse click left`, `mouse click right`, `mouse click middle`
 - **İmleç Hareketi**: `mouse move <dx> <dy>` (Piksel cinsinden bağıl hareket)
-- **Kaydırma Tekerleği**: `mouse wheel <val>` (`1` yukarı, `-1` aşağı)
+- **Kaydırma Tekerleği**: `mouse scroll <val>` (`1` yukarı, `-1` aşağı)
 
 ### Örnekler
-- `mouse left` → Ekranda sol tık yapar.
-- `mouse right` → Ekranda sağ tık yapar.
+- `mouse click left` → Ekranda sol tık yapar.
+- `mouse click right` → Ekranda sağ tık yapar.
 - `mouse move 50 -20` → İmleci 50px sağa, 20px yukarı kaydırır.
-- `mouse wheel 1` → Sayfayı yukarı kaydırır.
-- `mouse wheel -2` → Sayfayı aşağı kaydırır.
+- `mouse scroll 1` → Sayfayı yukarı kaydırır.
+- `mouse scroll -2` → Sayfayı aşağı kaydırır.
 
 ---
 
@@ -140,7 +140,7 @@ PowerPoint, Keynote, Google Slides ve PDF sunumlarında kablosuz sunum kumandas�
 
 ### Sunum Komutları
 - **Sunumu Başlat (F5)**: `press f5`
-- **Sonraki Slayt**: `press right` veya `press space` veya `mouse left`
+- **Sonraki Slayt**: `press right` veya `press space` veya `mouse click left`
 - **Önceki Slayt**: `press left` veya `press backspace`
 - **Siyah Ekran (Black Screen)**: `type "b"`
 - **Beyaz Ekran (White Screen)**: `type "w"`
@@ -153,19 +153,19 @@ PowerPoint, Keynote, Google Slides ve PDF sunumlarında kablosuz sunum kumandas�
 Otter üzerindeki ATmega32U4 mikrodenetleyicisinin kalıcı EEPROM hafızasında 6 adet makro slotu (`m0`..`m5`) saklanır. Cihazın gücü kesilse dahi bu makrolar silinmez.
 
 ### Komut Sözdizimi
-- **Makro Kaydet**: `macro save <slot> "<commands>"`
+- **Makro Kaydet**: `macro define <slot> { <commands> }`
 - **Makro Çalıştır**: `macro run <slot>`
 
 ### Örnekler
-- `macro save m0 "vibrate 150 && type \"Otter123\n\""` → `m0` slotuna titreşim + şifre yazma kaydeder.
-- `macro save m1 "press GUI space && delay 150 && type \"terminal\n\""` → `m1` slotuna terminal açma dizisi kaydeder.
+- `macro define m0 { vibrate 150 && type "Otter123\n" }` → `m0` slotuna titreşim + şifre yazma kaydeder.
+- `macro define m1 { press GUI space && delay 150 && type "terminal\n" }` → `m1` slotuna terminal açma dizisi kaydeder.
 - `macro run m0` → `m0` slotundaki komutu çalıştırır.
 
 ---
 
 ## 9. Komut Zincirleme & Gecikme (Chaining & Delays)
 
-Birden fazla donanım aksiyonu `&&` veya `;` ayraçları ile tek satırda sırayla çalıştırılabilir.
+Birden fazla donanım aksiyonu `&&` veya `;` ayraçları ile tek satırda sırayla çalıştırılabilir. Zincir ilk hatada durur ve tüm zincir için tek ACK döner. 1.8.0 ve önceki firmware sürümleri yalnızca ilk komutu çalıştırır.
 
 ### Gecikme Komutu (`delay`)
 Mikrodenetleyiciye belirtilen milisaniye kadar beklemesini söyler.
@@ -201,11 +201,11 @@ ble name "<new_name>"
 | **Metin Yazma** | `type "Hello\n"` | `otter.type("Hello\n")` | `rubberotter type "Hello\n"` | `POST /api/type` `{"text": "Hello\n"}` |
 | **Titreşim Motoru** | `vibrate 200` | `otter.vibrate(200)` | `rubberotter vibrate 200` | `POST /api/vibrate` `{"duration": 200}` |
 | **Mouse Jiggler** | `jiggler toggle` | `otter.jiggler_toggle()` | `rubberotter jiggler toggle` | `POST /api/jiggler` `{"action": "toggle"}` |
-| **Sol Tıklama** | `mouse left` | `otter.mouse_click("left")` | `rubberotter send "mouse left"` | `POST /api/mouse` `{"action": "click", "button": "left"}` |
-| **Fare Kaydırma** | `mouse wheel 1` | `otter.mouse_move(wheel=1)` | `rubberotter send "mouse wheel 1"` | `POST /api/mouse` `{"action": "wheel", "wheel": 1}` |
+| **Sol Tıklama** | `mouse click left` | `otter.mouse_click("left")` | `rubberotter send "mouse click left"` | `POST /api/mouse` `{"action": "click", "button": "left"}` |
+| **Fare Kaydırma** | `mouse scroll 1` | `otter.mouse_move(wheel=1)` | `rubberotter send "mouse scroll 1"` | `POST /api/mouse` `{"action": "wheel", "wheel": 1}` |
 | **Spotlight Açma** | `press GUI space` | `otter.combo("press GUI space")` | `rubberotter send "press GUI space"` | `POST /api/combo` `{"keys": ["GUI", "space"]}` |
 | **Ekran Kilitleme** | `press GUI l` | `otter.combo("press GUI l")` | `rubberotter send "press GUI l"` | `POST /api/combo` `{"keys": ["GUI", "l"]}` |
 | **Oynat / Duraklat** | `press MEDIA_PLAY_PAUSE` | `otter.press("MEDIA_PLAY_PAUSE")` | `rubberotter send "press MEDIA_PLAY_PAUSE"` | `POST /api/press` `{"key": "MEDIA_PLAY_PAUSE"}` |
 | **Slayt Başlat (F5)**| `press f5` | `otter.press("f5")` | `rubberotter send "press f5"` | `POST /api/press` `{"key": "f5"}` |
 | **Makro Çalıştır** | `macro run m0` | `otter.macro_run("m0")` | `rubberotter macro run m0` | `POST /api/macro/run` `{"slot": "m0"}` |
-| **Makro Kaydet** | `macro save m0 "..."` | `otter.macro_save("m0", "...")` | `rubberotter macro save m0 "..."` | `POST /api/macro/save` `{"slot": "m0", "body": "..."}` |
+| **Makro Kaydet** | `macro define m0 { ... }` | `otter.macro_save("m0", "...")` | `rubberotter macro save m0 "..."` | `POST /api/macro/save` `{"slot": "m0", "body": "..."}` |

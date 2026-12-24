@@ -108,10 +108,12 @@ static void handleSingleByteCommand(uint8_t cmd) {
     delay(40);
     Keyboard.releaseAll();
     break;
-  case 0x32:
+  case 0x32: {
     // Jiggler toggle
-    execute_command("jiggler toggle", 0);
+    char cmd[] = "jiggler toggle";
+    execute_command(cmd, 0);
     break;
+  }
   case 0x33:
     // Windows: Ctrl + Shift + Esc, macOS: Cmd + Alt + Esc
     Keyboard.press(KEY_LEFT_CTRL);
@@ -136,13 +138,17 @@ static void handleSingleByteCommand(uint8_t cmd) {
     delay(40);
     Keyboard.releaseAll();
     break;
-  case 0x35:
-    execute_command("vibrate 100", 0);
+  case 0x35: {
+    char cmd[] = "vibrate 100";
+    execute_command(cmd, 0);
     break;
-  case 0x41:
-    execute_command(
-        "type \"b\" && delay 120 && type \"4\" && delay 120 && type \"2\"", 0);
+  }
+  case 0x41: {
+    char cmd[] =
+        "type \"b\" && delay 120 && type \"4\" && delay 120 && type \"2\"";
+    execute_command(cmd, 0);
     break;
+  }
   case 0x81:
     Mouse.click(MOUSE_LEFT);
     break;
@@ -188,7 +194,7 @@ void packetParser_poll() {
     } else if (evt == FD_EVENT_FRAME_ERR) {
       sendAck(g_decoder.seqNum, false, g_decoder.errorCode);
     } else if (evt == FD_EVENT_FRAME_OK) {
-      execute_command(reinterpret_cast<const char *>(g_decoder.payloadBuf),
+      execute_command(reinterpret_cast<char *>(g_decoder.payloadBuf),
                       g_decoder.seqNum);
     }
   }

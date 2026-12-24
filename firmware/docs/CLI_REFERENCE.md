@@ -107,7 +107,7 @@ Manages EEPROM persistent macro slots (`m0`..`m5`).
 
 ```bash
 # Save command sequence into macro slot m0
-python3 scripts/cli.py macro save m0 '{type "unlock_pass\n"}'
+python3 scripts/cli.py macro save m0 'type "unlock_pass\n"'
 
 # Execute macro slot m0
 python3 scripts/cli.py macro run m0

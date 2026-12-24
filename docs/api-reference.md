@@ -16,6 +16,7 @@ Base exception for Rubber Otter framing & protocol errors.
 
 - `build_frame(seq: int, payload: bytes) -> bytes` — Encapsulates a payload byte string into a binary frame:
 - `parse_ack(data: bytes)` — Parses a 6-byte ACK response frame from Rubber Otter:
+- `quote_text(text: str) -> str` — Quote text for a `type` command so that none of it can end the quoted string.
 
 ## `rubberotter.client`
 
@@ -40,6 +41,7 @@ Asynchronous Python Client wrapper for Rubber Otter MCU device.
 - `macro_save(self, slot: str, body_command: str) -> dict[str, typing.Any]` — Saves command sequence into persistent EEPROM macro slot (e.g., m0..m5).
 - `mouse_click(self, button: str = 'left') -> dict[str, typing.Any]` — Clicks mouse button ('left', 'right', 'middle').
 - `mouse_move(self, dx: int = 0, dy: int = 0, wheel: int = 0) -> dict[str, typing.Any]` — Moves mouse cursor relative (dx, dy) or scrolls mouse wheel.
+- `mouse_scroll(self, amount: int) -> dict[str, typing.Any]` — Scrolls mouse wheel (positive = up, negative = down).
 - `press(self, key: str) -> dict[str, typing.Any]` — Presses a single key (e.g. enter, tab, backspace, gui).
 - `send(self, cmd_str: str, seq: int | None = None, raw: bool | None = None, no_ack: bool | None = None) -> dict[str, typing.Any]`
 - `send_async(self, cmd_str: str, seq: int | None = None, raw: bool | None = None, no_ack: bool | None = None) -> dict[str, typing.Any]` — Asynchronously executes command on thread loop.
@@ -77,6 +79,7 @@ Primary Synchronous Python Client for Rubber Otter MCU device.
 - `macro_save(self, slot: str, body_command: str) -> dict[str, typing.Any]` — Saves command sequence into persistent EEPROM macro slot (e.g., m0..m5).
 - `mouse_click(self, button: str = 'left') -> dict[str, typing.Any]` — Clicks mouse button ('left', 'right', 'middle').
 - `mouse_move(self, dx: int = 0, dy: int = 0, wheel: int = 0) -> dict[str, typing.Any]` — Moves mouse cursor relative (dx, dy) or scrolls mouse wheel.
+- `mouse_scroll(self, amount: int) -> dict[str, typing.Any]` — Scrolls mouse wheel (positive = up, negative = down).
 - `press(self, key: str) -> dict[str, typing.Any]` — Presses a single key (e.g. enter, tab, backspace, gui).
 - `send(self, cmd_str: str, seq: int | None = None, raw: bool | None = None, no_ack: bool | None = None) -> dict[str, typing.Any]`
 - `set_ble_name(self, name: str) -> dict[str, typing.Any]` — Configures advertised Bluetooth name on HM-10 module.

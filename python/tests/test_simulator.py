@@ -69,6 +69,44 @@ class TestVirtualRubberOtter(unittest.TestCase):
         self.assertTrue(sim.macro_run("m0")["success"])
         self.assertIn({"type": "type", "text": "macro-ok"}, sim.event_log)
 
+    def test_macro_run_reports_the_stored_commands_result(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        self.assertEqual(sim.macro_run("m0")["code"], 1)  # empty slot
+        for body in ["bogus", "macro run m0", "macro run m1"]:
+            self.assertTrue(sim.macro_define("m0", body)["success"])
+            res = sim.macro_run("m0")
+            self.assertFalse(res["success"], body)
+            self.assertEqual(res["code"], 1)
+
+        self.assertTrue(sim.macro_define("m0", " enter ")["success"])
+        self.assertTrue(sim.macro_run("m0")["success"])
+
+    def test_chain_matches_firmware_rules(self):
+        cases = [
+            # (command, ACK code, texts typed, keys pressed)
+            ('type "b" && delay 1;type "4"&&enter', 0, ["b", "4"], 1),
+            (r'type "a && b; \" && enter" && tab', 0, [r'a && b; \" && enter'], 1),
+            (r'type "a\\" && enter', 0, [r"a\\"], 1),
+            ("enter && bogus && enter", 1, [], 1),
+            ("enter &&", 1, [], 1),
+            (";enter", 1, [], 0),
+            ("enter && safety disarm && enter", 4, [], 1),
+            ("macro define m0 { type \"}\" && enter } && tab", 0, [], 1),
+            ("macro define m0 { type \"}\" && enter } && macro run m0 && tab", 0, ["}"], 2),
+            ("macro define m0 { enter; bogus; enter } && macro run m0 && tab", 1, [], 1),
+        ]
+        for cmd, code, texts, keys in cases:
+            with self.subTest(cmd=cmd):
+                sim = VirtualRubberOtter(safe_mode_default=False)
+                self.assertEqual(sim.send(cmd)["code"], code)
+                self.assertEqual([e["text"] for e in sim.event_log if e["type"] == "type"], texts)
+                self.assertEqual(sum(e["type"] == "key" for e in sim.event_log), keys)
+
+    def test_legacy_mouse_commands_are_rejected_like_firmware(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        for cmd in ["mouse left", "mouse wheel 1", "mouse click"]:
+            self.assertEqual(sim.send(cmd)["code"], 1, cmd)
+
     def test_mcp_end_to_end_with_simulator(self):
         sim = VirtualRubberOtter(safe_mode_default=False)
         srv = RubberOtterMcpServer(client=sim, policy=ApprovalPolicy(mode="allow_all"))

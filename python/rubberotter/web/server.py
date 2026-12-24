@@ -17,7 +17,7 @@ from flask import Flask, jsonify, render_template, request
 
 from ..client import MACRO_LIST_UNSUPPORTED, RubberOtter, RubberOtterConnectionError
 from ..diagnostics import DeviceHealthTracker, collect_health_report
-from ..protocol import PAYLOAD_MAX
+from ..protocol import PAYLOAD_MAX, quote_text
 from ..scanner import scan_all
 
 MUTATING_ENDPOINTS = frozenset(
@@ -336,9 +336,8 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
     def api_type():
         data = _get_json_object()
         text = _require_str(data, "text", default="", allow_empty=True, max_bytes=PAYLOAD_MAX)
-        escaped = text.replace('"', '\\"')
         return _send_checked(
-            f'type "{escaped}"',
+            f"type {quote_text(text)}",
             raw=_require_optional_bool(data, "raw"),
             no_ack=_require_optional_bool(data, "no_ack"),
         )
@@ -385,14 +384,14 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
             button = _require_str(data, "button", default="left", max_bytes=16)
             if button not in VALID_MOUSE_BUTTONS:
                 raise RequestValidationError("Field 'button' must be one of: left, right, middle")
-            cmd = f"mouse {button}"
+            cmd = f"mouse click {button}"
         elif action == "move":
             dx = _require_int_range(data, "dx", default=0, min_val=-127, max_val=127)
             dy = _require_int_range(data, "dy", default=0, min_val=-127, max_val=127)
             cmd = f"mouse move {dx} {dy}"
         else:
             wheel = _require_int_range(data, "wheel", default=1, min_val=-127, max_val=127)
-            cmd = f"mouse wheel {wheel}"
+            cmd = f"mouse scroll {wheel}"
         return _send_checked(
             cmd,
             raw=_require_optional_bool(data, "raw"),
@@ -426,6 +425,8 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
     def api_ble_name():
         data = _get_json_object()
         name = _require_str(data, "name", default="Otter", max_bytes=32)
+        if '"' in name:
+            raise RequestValidationError("Field 'name' must not contain double quotes")
         return _send_checked(
             f'ble name "{name}"',
             raw=_require_optional_bool(data, "raw"),

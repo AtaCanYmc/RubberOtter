@@ -342,12 +342,7 @@ class RubberOtterToolRegistry:
 
     def _tool_mouse_click(self, button: str = "left") -> dict[str, Any]:
         btn = button.lower()
-        if btn == "right":
-            self.client.mouse_right_click()
-        elif btn == "middle":
-            self.client.mouse_middle_click()
-        else:
-            self.client.mouse_left_click()
+        self.client.mouse_click(btn)
         return {
             "success": True,
             "action": "mouse_click",
@@ -358,11 +353,7 @@ class RubberOtterToolRegistry:
     def _tool_mouse_scroll(self, direction: str, steps: int = 1) -> dict[str, Any]:
         d = direction.lower()
         count = max(1, min(20, int(steps)))
-        for _ in range(count):
-            if d == "down":
-                self.client.mouse_scroll_down()
-            else:
-                self.client.mouse_scroll_up()
+        self.client.mouse_scroll(-count if d == "down" else count)
         return {
             "success": True,
             "action": "mouse_scroll",

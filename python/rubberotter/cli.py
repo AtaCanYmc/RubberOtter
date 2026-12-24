@@ -20,6 +20,7 @@ except ImportError:
     pass
 
 from .client import MACRO_LIST_UNSUPPORTED, RubberOtter, RubberOtterConnectionError
+from .protocol import quote_text
 from .scanner import scan_ble_devices, scan_serial_ports
 from .simulator import VirtualRubberOtter
 
@@ -141,8 +142,7 @@ def handle_send(args):
 
 
 def handle_type(args):
-    escaped = args.text.replace('"', '\\"')
-    args.cmd = f'type "{escaped}"'
+    args.cmd = f"type {quote_text(args.text)}"
     handle_send(args)
 
 

@@ -47,6 +47,32 @@ class TestClientSDK(unittest.TestCase):
 
         otter.disconnect()
 
+    def test_quotes_cannot_escape_text_or_ble_name(self):
+        otter = RubberOtter(port="/dev/test_port")
+        with patch.object(otter._transport, "send", return_value={"success": True}) as mock_send:
+            otter.type(r'line\n "q" \" end' + "\\")
+            self.assertEqual(mock_send.call_args.args[0], r'type "line\n \"q\" \" end\\"')
+            mock_send.reset_mock()
+            with self.assertRaises(ValueError):
+                otter.set_ble_name('x" && type "y')
+            mock_send.assert_not_called()
+
+    def test_mouse_helpers_send_firmware_commands(self):
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        otter = RubberOtter(port="/dev/test_port")
+        cases = [
+            (lambda: otter.mouse_click(), "mouse click left"),
+            (lambda: otter.mouse_click("RIGHT"), "mouse click right"),
+            (lambda: otter.mouse_click("middle"), "mouse click middle"),
+            (lambda: otter.mouse_move(5, -3), "mouse move 5 -3"),
+            (lambda: otter.mouse_move(wheel=-2), "mouse scroll -2"),
+            (lambda: otter.mouse_scroll(4), "mouse scroll 4"),
+        ]
+        with patch.object(otter._transport, "send", side_effect=sim.send) as mock_send:
+            for call, wire in cases:
+                self.assertTrue(call()["success"], wire)
+                self.assertEqual(mock_send.call_args.args[0], wire)
+
     def test_macro_list_reports_unsupported_without_sending(self):
         otter = RubberOtter(port="/dev/test_port")
         with patch.object(otter._transport, "send") as mock_send:

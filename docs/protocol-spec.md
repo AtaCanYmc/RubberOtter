@@ -65,7 +65,15 @@ def compute_checksum(payload: bytes) -> int:
 
 ## 3. Framed Command Reference
 
-Commands can be chained using `&&` or `;`.
+Commands can be chained using `&&` or `;`. Both separators behave the same:
+
+- Steps run in order and the chain stops at the first step that fails. An empty step counts as a failure (`ACK code 1`).
+- The device sends one ACK for the whole chain: success, or the code of the step that failed. Steps that already ran are not undone, so a key held with `hold` stays held.
+- The safety state and the E-Stop pin are checked before every step. Frames received while a chain runs, including `estop`, wait until it ends.
+- Separators inside `"..."` or `{ ... }` belong to the command. Inside quotes, write `\"` for a quote and `\\` for a backslash.
+- Keep the total running time below the client's ACK timeout (3 s by default in the Python SDK). A client that times out resends the frame, which runs the chain again.
+
+Firmware up to 1.8.0 does not split chains: it runs only the first command and can still report success.
 
 | Command Syntax | Arguments / Options | Description |
 | :--- | :--- | :--- |
@@ -77,10 +85,11 @@ Commands can be chained using `&&` or `;`.
 | `delay <ms>` | Milliseconds (1 to 65535) | Pauses execution on MCU |
 | `vibrate <ms>` | Milliseconds (10 to 1000) | Triggers haptic vibration pulse |
 | `mouse click <btn>` | `left`, `right`, `middle` | Virtual mouse click |
-| `mouse move <x> <y> [w]` | Delta X, Delta Y, Scroll wheel | Moves cursor or scrolls relative to current position |
+| `mouse move <x> <y>` | Delta X, Delta Y | Moves cursor relative to current position |
+| `mouse scroll <amount>` | Positive = up, negative = down | Scrolls the mouse wheel |
 | `jiggler <cmd>` | `on`, `off`, `toggle` (aliases: `start` = `on`, `stop` = `off`) | Controls non-blocking background mouse jiggler. Any other argument is rejected with `ACK code 1` and leaves the state unchanged. Firmware up to 1.8.0 acknowledges `start`, `stop` and unknown arguments without acting on them, so clients should send `on` / `off` |
 | `macro define <slot> {<cmd>}`| `m0` - `m5`, command string | Persists macro chain to EEPROM |
-| `macro run <slot>` | `m0` - `m5` | Executes saved EEPROM macro. Stored macros cannot be read back: there is no list command, and `macro list` is rejected with `ACK code 1` |
+| `macro run <slot>` | `m0` - `m5` | Executes saved EEPROM macro and returns one ACK with the result of the stored command. An empty slot, or a `macro run` stored inside a macro, is rejected with `ACK code 1`. Stored macros cannot be read back: there is no list command, and `macro list` is rejected with `ACK code 1` |
 | `safety status` | None | Reports current safety state and policy (`SAFETY:<PASSIVE\|ARMED\|ESTOPPED> POLICY:<SOFT_OR_PHYS\|PHYS_ONLY>`) |
 | `safety arm` / `safety disarm` | None | Arms HID execution (rejected with `ACK code 4` when `REQUIRE_PHYSICAL_CONFIRM=1` or `ESTOPPED`) or returns device to passive safe state |
 | `estop` / `safety reset` | None | Latches emergency stop (releases all HID keys) or clears software latch to `PASSIVE` (rejected with `ACK code 4` if latched by physical Pin 4 or when `REQUIRE_PHYSICAL_CONFIRM=1`) |

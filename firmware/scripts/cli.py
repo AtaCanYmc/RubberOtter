@@ -21,6 +21,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import readline
 import sys
 import time
@@ -227,7 +228,11 @@ def handle_send(args):
 
 def handle_type(args):
     """Handles typing raw text payload."""
-    escaped_text = args.text.replace('"', '\\"')
+    # Keep escapes such as \n; escape bare quotes and a trailing backslash so the
+    # text cannot end the quoted string (same rule as rubberotter.protocol.quote_text).
+    escaped_text = re.sub(
+        r'\\.|\\|"', lambda m: m[0] if len(m[0]) == 2 else f"\\{m[0]}", args.text, flags=re.DOTALL
+    )
     cmd = f'type "{escaped_text}"'
     args.cmd = cmd
     handle_send(args)
@@ -248,7 +253,7 @@ def handle_macro(args):
         if not args.slot or not args.body:
             print(colorize("[!] Usage: otter macro save mX \"<body_command>\"", Colors.FAIL))
             sys.exit(1)
-        cmd = f'macro save {args.slot} "{args.body}"'
+        cmd = f"macro define {args.slot} {{{args.body}}}"
     elif args.action == "run":
         if not args.slot:
             print(colorize("[!] Usage: otter macro run mX", Colors.FAIL))

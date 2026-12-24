@@ -1,9 +1,10 @@
 """Tests for Rubber Otter AI Tool Registry and Schema Exporters."""
 
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 from rubberotter.ai.tools import RubberOtterToolRegistry
+from rubberotter.client import RubberOtter
 from rubberotter.protocol import KEY_ENTER, KEY_F5
 
 
@@ -74,12 +75,22 @@ class TestAiTools(unittest.TestCase):
     def test_execute_mouse_click(self):
         res = self.registry.execute("rubberotter_mouse_click", {"button": "right"})
         self.assertTrue(res["success"])
-        self.mock_client.mouse_right_click.assert_called_once()
+        self.mock_client.mouse_click.assert_called_once_with("right")
 
     def test_execute_mouse_scroll(self):
         res = self.registry.execute("rubberotter_mouse_scroll", {"direction": "down", "steps": 3})
         self.assertTrue(res["success"])
-        self.assertEqual(self.mock_client.mouse_scroll_down.call_count, 3)
+        self.mock_client.mouse_scroll.assert_called_once_with(-3)
+
+    def test_mouse_tools_work_with_real_client(self):
+        otter = RubberOtter(port="/dev/test_port")
+        registry = RubberOtterToolRegistry(client=otter)
+        with patch.object(otter._transport, "send", return_value={"success": True}) as mock_send:
+            registry.execute("rubberotter_mouse_click", {"button": "middle"})
+            registry.execute("rubberotter_mouse_scroll", {"direction": "up", "steps": 2})
+        self.assertEqual(
+            [c.args[0] for c in mock_send.call_args_list], ["mouse click middle", "mouse scroll 2"]
+        )
 
     def test_execute_media(self):
         res = self.registry.execute("rubberotter_media", {"action": "vol_up"})

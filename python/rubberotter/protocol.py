@@ -3,6 +3,8 @@ Rubber Otter Protocol Module
 Implements binary framing (STX/ETX), XOR checksums, ACK packet parsing, and HID keycodes.
 """
 
+import re
+
 STX = 0x02
 ETX = 0x03
 VERSION = 0x01
@@ -53,6 +55,17 @@ class ProtocolError(Exception):
 
 class PayloadTooLargeError(ProtocolError):
     """Raised when command payload exceeds maximum allowed size."""
+
+
+def quote_text(text: str) -> str:
+    """Quote text for a `type` command so that none of it can end the quoted string.
+
+    Escape sequences such as \\n are kept; bare quotes and a trailing backslash are escaped.
+    """
+    escaped = re.sub(
+        r'\\.|\\|"', lambda m: m[0] if len(m[0]) == 2 else f"\\{m[0]}", text, flags=re.DOTALL
+    )
+    return f'"{escaped}"'
 
 
 def build_frame(seq: int, payload: bytes) -> bytes:
