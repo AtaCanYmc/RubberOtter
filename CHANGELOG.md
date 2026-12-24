@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.9.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.8.0...rubber-otter-v1.9.0) (2026-12-24)
+
+
+### Features
+
+* run chained commands and align mouse and macro commands with the firmware ([#84](https://github.com/AtaCanYmc/RubberOtter/issues/84)) ([2aaca17](https://github.com/AtaCanYmc/RubberOtter/commit/2aaca179c0ace0e02b524bad83b73b70274e4690))
+
+
+### Bug Fixes
+
+* align jiggler and macro list commands with the firmware ([#83](https://github.com/AtaCanYmc/RubberOtter/issues/83)) ([b77b685](https://github.com/AtaCanYmc/RubberOtter/commit/b77b6857af84e3ee60efb6e50eff22e89a27a714))
+* **python:** honor shared CLI options before subcommands and --simulate ([#81](https://github.com/AtaCanYmc/RubberOtter/issues/81)) ([8110921](https://github.com/AtaCanYmc/RubberOtter/commit/8110921da19139ff5ee5792cfe285545015cab90))
+* **python:** remove the broken local dashboard page ([#85](https://github.com/AtaCanYmc/RubberOtter/issues/85)) ([2244bec](https://github.com/AtaCanYmc/RubberOtter/commit/2244bec7afdbf31cacea12f2327e46e4daf9a23b))
+
+
+### Documentation
+
+* refresh README, docs portal, and GitHub Pages site ([#80](https://github.com/AtaCanYmc/RubberOtter/issues/80)) ([e1443e0](https://github.com/AtaCanYmc/RubberOtter/commit/e1443e0a87e4dfe854caeb8a4624b4f2c169e839))
+
 ## [1.8.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.7.0...rubber-otter-v1.8.0) (2026-12-13)
 
 
