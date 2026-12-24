@@ -15,7 +15,6 @@ class TestBrunoCollection(unittest.TestCase):
         expected = {
             (method, rule.rule)
             for rule in app.url_map.iter_rules()
-            if rule.endpoint != "static"
             for method in rule.methods & {"GET", "POST"}
         }
         covered = set()
@@ -36,10 +35,7 @@ class TestBrunoCollection(unittest.TestCase):
                 route = match[1].upper(), match[2]
                 self.assertNotIn(route, covered)
                 covered.add(route)
-                if route[1].startswith("/api/"):
-                    self.assertIn("auth: inherit", source)
-                else:
-                    self.assertIn("auth: none", source)
+                self.assertIn("auth: inherit", source)
                 if route[1] in MUTATING_ENDPOINTS:
                     self.assertRegex(source, r"(?m)^\s*X-Confirm-Action: false\s*$")
                     self.assertNotRegex(source, r'"confirm"\s*:\s*true')

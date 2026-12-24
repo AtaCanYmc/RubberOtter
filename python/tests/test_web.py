@@ -1,19 +1,17 @@
 """
-Unit tests for RubberOtter Web Dashboard REST API endpoints and security controls.
+Unit tests for RubberOtter REST API endpoints and security controls.
 """
 
 import json
-import re
 import threading
 import unittest
 from unittest.mock import patch
 
 from rubberotter.client import RubberOtterConnectionError
-from rubberotter.simulator import VirtualRubberOtter
 from rubberotter.web.server import create_app
 
 
-class TestWebDashboardAPI(unittest.TestCase):
+class TestWebAPI(unittest.TestCase):
     API_TOKEN = "test-secret-token"
 
     def setUp(self):
@@ -31,10 +29,10 @@ class TestWebDashboardAPI(unittest.TestCase):
             "X-Confirm-Action": "true",
         }
 
-    def test_index_page(self):
-        response = self.client.get("/")
-        self.assertEqual(response.status_code, 200)
-        self.assertIn(b"OtterDeck", response.data)
+    def test_only_api_routes_are_served(self):
+        for path in ("/", "/static/js/app.js"):
+            self.assertEqual(self.client.get(path).status_code, 404)
+        self.assertTrue(all(rule.rule.startswith("/api/") for rule in self.app.url_map.iter_rules()))
 
     def test_default_deny_without_auth(self):
         res_no_token = self.client.get("/api/status")
@@ -165,16 +163,6 @@ class TestWebDashboardAPI(unittest.TestCase):
             self.assertEqual(res.status_code, 501)
             self.assertEqual(json.loads(res.data)["error_code"], "ERR_NOT_SUPPORTED")
         mock_send.assert_not_called()
-
-    def test_dashboard_macro_edit_sends_a_command_the_device_accepts(self):
-        with self.client.get("/static/js/app.js") as res:
-            script = res.get_data(as_text=True)
-        templates = re.findall(r"sendCmd\(`(macro [^`]*\$\{newCmd\}[^`]*)`\)", script)
-        self.assertEqual(len(templates), 1)
-        body = 'type "hi"'
-        sim = VirtualRubberOtter(safe_mode_default=False)
-        self.assertTrue(sim.send(templates[0].replace("${slot}", "m2").replace("${newCmd}", body))["success"])
-        self.assertEqual(sim.macros["m2"], body)
 
     def test_non_object_json_body_rejected(self):
         res = self.client.post(

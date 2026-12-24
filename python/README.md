@@ -2,7 +2,7 @@
 
 # Rubber Otter Python SDK and CLI
 
-Python client library, command-line interface, Model Context Protocol (MCP) server, and OtterDeck local web controller for the Rubber Otter USB HID ecosystem.
+Python client library, command-line interface, Model Context Protocol (MCP) server, and local REST API for the Rubber Otter USB HID ecosystem.
 
 ## Table of Contents
 
@@ -13,7 +13,7 @@ Python client library, command-line interface, Model Context Protocol (MCP) serv
 - [AI Agent Tool Registry](#ai-agent-tool-registry)
 - [Python SDK Reference](#python-sdk-reference)
 - [CLI Command Reference](#cli-command-reference)
-- [OtterDeck Web Dashboard](#otterdeck-web-dashboard)
+- [REST API](#rest-api)
 - [Testing](#testing)
 - [Türkçe Özet](#türkçe-özet)
 
@@ -190,18 +190,20 @@ asyncio.run(run())
 | `rubberotter vibrate` | `<ms>` | Triggers vibration motor for duration in milliseconds. |
 | `rubberotter jiggler` | `start \| stop \| toggle` | Controls background mouse jiggler mode. |
 | `rubberotter macro` | `run \| save` | Manages EEPROM non-volatile macro slots. |
-| `rubberotter serve` | `[--web-port 8080]` | Launches local OtterDeck web control panel. |
+| `rubberotter serve` | | Opens the [RubberDeck](https://atacanymc.github.io/RubberDeck/) web control app. |
 | `rubberotter mcp` | `[--list-tools]` | Starts Model Context Protocol stdio server. |
 
-## OtterDeck Web Dashboard
+## REST API
 
-The package embeds a lightweight Flask dashboard for controlling the device through a local web interface:
+The `web` extra adds a token-protected Flask API for controlling the device from local scripts:
 
 ```bash
-rubberotter serve --web-port 8080
+pip install "rubberotter[web]"
+export RUBBEROTTER_API_TOKEN="choose-a-private-token"
+python -c 'from rubberotter.web import run_server; run_server()'
 ```
 
-Access the interface at `http://127.0.0.1:8080`.
+The API listens on `http://127.0.0.1:8080/api/`. See the [REST API reference](docs/WEB_APP.md) for endpoints and headers. For a graphical interface, use [RubberDeck](https://atacanymc.github.io/RubberDeck/).
 
 ## Testing
 
@@ -219,4 +221,4 @@ Temel Yetenekler:
 1. **Model Context Protocol (MCP)**: Claude Desktop, Cursor ve yapay zeka ajanlarının işletim sistemi üzerinde doğrudan fare/klavye komutları yürütmesini sağlar.
 2. **Yapay Zeka Araç Kaydı**: OpenAI ve Anthropic formatında otomatik araç şemaları üretir.
 3. **Senkron ve Asenkron API**: Python betikleri için `RubberOtter` ve `AsyncRubberOtter` istemcileri sunar.
-4. **OtterDeck Arayüzü**: Dahili Flask sunucusu ile web üzerinden anlık test ve yönetim imkanı verir.
+4. **REST API**: Dahili Flask sunucusu, cihazı token korumalı HTTP istekleriyle yönetmenizi sağlar. Web arayüzü için RubberDeck kullanılır.

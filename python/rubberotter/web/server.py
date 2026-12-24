@@ -1,5 +1,5 @@
 """
-Rubber Otter Web Application Flask Server & REST API Endpoints.
+Rubber Otter Flask REST API server.
 Provides authenticated, validated HTTP REST API for discovering, connecting,
 and controlling Rubber Otter devices without global mutable state.
 """
@@ -13,7 +13,7 @@ import threading
 import time
 from typing import Any
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, request
 
 from ..client import MACRO_LIST_UNSUPPORTED, RubberOtter, RubberOtterConnectionError
 from ..diagnostics import DeviceHealthTracker, collect_health_report
@@ -216,10 +216,7 @@ def _is_action_confirmed() -> bool:
 
 
 def create_app(api_token: str | None = None, require_confirmation: bool = True) -> Flask:
-    template_dir = os.path.join(os.path.dirname(__file__), "templates")
-    static_dir = os.path.join(os.path.dirname(__file__), "static")
-
-    app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
+    app = Flask(__name__, static_folder=None)
     resolved_token = api_token or os.environ.get("RUBBEROTTER_API_TOKEN") or secrets.token_hex(32)
     app.config["RUBBEROTTER_API_TOKEN"] = resolved_token
     app.config["RUBBEROTTER_REQUIRE_CONFIRMATION"] = require_confirmation
@@ -253,10 +250,6 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
     def handle_connection_error(exc: RubberOtterConnectionError):
         app.logger.warning("Device connection error: %s", exc)
         return _error_response("Device connection failed", "ERR_CONNECTION", 503)
-
-    @app.route("/")
-    def index():
-        return render_template("index.html")
 
     @app.route("/api/scan", methods=["GET"])
     def api_scan():
@@ -475,6 +468,6 @@ def run_server(
     app = create_app(api_token=api_token)
     if host not in LOOPBACK_HOSTS:
         app.logger.warning("Binding Web API to non-loopback host '%s' exposes HID controls on the network.", host)
-    print(f"\n[OtterDeck] Rubber Otter Web Dashboard running at: http://{host}:{port}/")
-    print("[OtterDeck] API authentication enabled (set RUBBEROTTER_API_TOKEN to supply a custom token).\n")
+    print(f"\n[RubberOtter] REST API running at: http://{host}:{port}/api/")
+    print("[RubberOtter] API authentication enabled. Clients need the token you set in RUBBEROTTER_API_TOKEN.\n")
     app.run(host=host, port=port, debug=debug)

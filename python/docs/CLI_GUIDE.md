@@ -1,6 +1,6 @@
 # 🛠️ RubberOtterPy — CLI User Guide & Command Manual
 
-The `rubberotter` CLI utility provides command-line control for hardware scanning, packet transmission over **Bluetooth LE (BLE)** or USB Serial, EEPROM macro management, raw/no-ack payload options, interactive REPL console, and starting the Web Dashboard.
+The `rubberotter` CLI utility provides command-line control for hardware scanning, packet transmission over **Bluetooth LE (BLE)** or USB Serial, EEPROM macro management, raw/no-ack payload options, interactive REPL console, and opening the RubberDeck web app.
 
 See also: [Capabilities and command reference](CAPABILITIES_AND_COMMANDS.md)
 
@@ -143,9 +143,8 @@ otter> exit
 ---
 
 ### 9. `serve`
-Launches the Rubber Otter Web Dashboard server (`OtterDeck`).
+Opens the [RubberDeck](https://atacanymc.github.io/RubberDeck/) web control app in your browser. To control a device over HTTP instead, see the [REST API reference](WEB_APP.md).
 
 ```bash
-rubberotter serve --host 127.0.0.1 --web-port 8080
+rubberotter serve
 ```
-Open **[http://127.0.0.1:8080](http://127.0.0.1:8080)** in your web browser.

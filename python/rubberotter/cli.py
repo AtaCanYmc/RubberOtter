@@ -386,7 +386,7 @@ def main():
         sys.stderr.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(
         prog="rubberotter",
-        description="Rubber Otter Device Discovery, Management, MCP Server & Web Dashboard CLI",
+        description="Rubber Otter Device Discovery, Management & MCP Server CLI",
         parents=[_shared_options()],
         formatter_class=argparse.RawTextHelpFormatter,
     )
@@ -429,10 +429,10 @@ def main():
     subparsers.add_parser("shell", parents=[parent_parser], help="Launch interactive REPL command prompt")
 
     # serve
-    p_serve = subparsers.add_parser("serve", parents=[parent_parser], help="Launch Rubber Otter Web Dashboard Server")
-    p_serve.add_argument("--host", default="127.0.0.1", help="Server host address (default: 127.0.0.1)")
-    p_serve.add_argument("--web-port", type=int, default=8080, help="Web Server HTTP port (default: 8080)")
-    p_serve.add_argument("--debug", action="store_true", help="Enable Flask debug mode")
+    p_serve = subparsers.add_parser("serve", parents=[parent_parser], help="Open the RubberDeck web control app")
+    p_serve.add_argument("--host", default="127.0.0.1", help="Ignored; kept for compatibility")
+    p_serve.add_argument("--web-port", type=int, default=8080, help="Ignored; kept for compatibility")
+    p_serve.add_argument("--debug", action="store_true", help="Ignored; kept for compatibility")
 
     # mcp
     p_mcp = subparsers.add_parser("mcp", parents=[parent_parser], help="Start Model Context Protocol (MCP) server for Claude, Cursor, Antigravity")

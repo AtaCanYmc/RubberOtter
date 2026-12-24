@@ -1,36 +1,37 @@
-# 🌐 RubberOtterPy — Web Dashboard & REST API Reference
+# RubberOtter REST API Reference
 
-The **OtterDeck** Web Dashboard is an embedded single-page application and REST API server for controlling Rubber Otter microcontrollers directly from your web browser over **Bluetooth LE (BLE)** or USB CDC Serial.
+A local Flask server for controlling a RubberOtter device over HTTP, through **Bluetooth LE (BLE)** or USB serial. It has no web page of its own. For a graphical interface, use [RubberDeck](https://atacanymc.github.io/RubberDeck/).
 
 See also: [Capabilities and command reference](CAPABILITIES_AND_COMMANDS.md)
 
 ---
 
-## 🚀 Launching the Web Dashboard
+## Start the server
 
 ```bash
-rubberotter serve --web-port 8080
+pip install "rubberotter[web]"
+export RUBBEROTTER_API_TOKEN="choose-a-private-token"
+python -c 'from rubberotter.web import run_server; run_server()'
 ```
-Open **[http://localhost:8080](http://localhost:8080)** in your web browser.
+
+The API listens on `http://127.0.0.1:8080/api/`. Set the token yourself: without `RUBBEROTTER_API_TOKEN`, the server picks a random one and does not print it.
+
+## Authentication and confirmation
+
+- Every request needs `Authorization: Bearer <token>` or `X-API-Key: <token>`. Otherwise the API returns `401`.
+- Requests that act on the device, such as `/api/type` and `/api/macro/run`, also need `X-Confirm-Action: true` or `"confirm": true` in the JSON body. Otherwise the API returns `403`.
+
+```bash
+curl -X POST http://127.0.0.1:8080/api/vibrate \
+  -H "Authorization: Bearer $RUBBEROTTER_API_TOKEN" \
+  -H "X-Confirm-Action: true" \
+  -H "Content-Type: application/json" \
+  -d '{"duration": 150}'
+```
 
 ---
 
-## 🎨 Features & Interface Decks
-
-- 📡 **Device Connection Deck**: BLE device (`BT05` / `Otter`) and USB CDC Serial port auto-scan & 1-click connect with button loaders.
-- ⚙️ **Raw & No-ACK Mode Toggles**: Checkbox options to transmit raw un-framed string commands or skip ACK waiting for custom Arduino sketches.
-- 📳 **Haptics & Jiggler Controls**: Slider for vibration motor bursts (50ms - 1000ms) and Mouse Jiggler toggle badge.
-- 🎵 **Media & Music Control Deck**: Dedicated deck for Play/Pause, Next Track, Prev Track, Volume Up, Volume Down, and Mute.
-- 📊 **Presentation Control Deck**: Dedicated presenter clicker deck for Start (F5), Next Slide, Prev Slide, Black Screen (B), White Screen (W), and Exit (Esc).
-- 🖱️ **Virtual Mouse & Scroll Deck**: Mouse Clicker (Left/Right) & Scroll Wheel actions.
-- ⌨️ **Keyboard Text Typing Deck**: Multi-line text box with Quick Example Presets.
-- 💻 **Raw Command Executor Deck**: Raw payload input with Quick Command Presets.
-- 💾 **EEPROM Persistent Macro Manager**: Cards for slots `m0`..`m5` with Read, Edit, Reload, and Run actions.
-- 📟 **Live Log Feed**: Real-time packet execution log console with ACK indicators.
-
----
-
-## 🔌 REST API Endpoints
+## Endpoints
 
 | Endpoint | Method | Description | Example Request Body |
 | :--- | :--- | :--- | :--- |

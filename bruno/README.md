@@ -9,7 +9,7 @@ python -m pip install -e './python[web]'
 python -c 'from rubberotter.web import run_server; run_server()'
 ```
 
-Set `apiToken` to the same value in Bruno's local **Secrets** tab. The collection inherits Bearer authentication. The HTML dashboard is public.
+Set `apiToken` to the same value in Bruno's local **Secrets** tab. The collection inherits Bearer authentication.
 
 Start with **Health** and **Status**. **Scan** uses the host's USB and Bluetooth discovery. Use the **Session** folder one request at a time to open or close a test-device connection. The macro list requests are deprecated and always return `501`.
 
