@@ -15,7 +15,7 @@ from typing import Any
 
 from flask import Flask, jsonify, render_template, request
 
-from ..client import RubberOtter, RubberOtterConnectionError
+from ..client import MACRO_LIST_UNSUPPORTED, RubberOtter, RubberOtterConnectionError
 from ..diagnostics import DeviceHealthTracker, collect_health_report
 from ..protocol import PAYLOAD_MAX
 from ..scanner import scan_all
@@ -434,7 +434,8 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
 
     @app.route("/api/macro/list", methods=["GET", "POST"])
     def api_macro_list():
-        return _send_checked("macro list")
+        """Deprecated: kept so existing callers get a clear error."""
+        return _error_response(MACRO_LIST_UNSUPPORTED, "ERR_NOT_SUPPORTED", 501)
 
     @app.route("/api/macro/run", methods=["POST"])
     def api_macro_run():

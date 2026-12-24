@@ -114,8 +114,8 @@ Fiziksel fareyi taklit ederek sol/sağ tıklama, bağıl fare imleç hareketi ve
 Bilgisayarın kilitlenmesini, ekran koruyucunun açılmasını veya Slack/Teams durumunun "Dışarıda" görünmesini önlemek için mikrodenetleyici arka planda imleci hafifçe hareket ettirir.
 
 ### Komut Sözdizimi
-- `jiggler start` → Mouse Jiggler modunu başlatır.
-- `jiggler stop` → Mouse Jiggler modunu durdurur.
+- `jiggler on` (diğer adı `start`) → Mouse Jiggler modunu başlatır.
+- `jiggler off` (diğer adı `stop`) → Mouse Jiggler modunu durdurur.
 - `jiggler toggle` → Açık/Kapalı durumunu tersine çevirir.
 
 ---
@@ -153,7 +153,6 @@ PowerPoint, Keynote, Google Slides ve PDF sunumlarında kablosuz sunum kumandas�
 Otter üzerindeki ATmega32U4 mikrodenetleyicisinin kalıcı EEPROM hafızasında 6 adet makro slotu (`m0`..`m5`) saklanır. Cihazın gücü kesilse dahi bu makrolar silinmez.
 
 ### Komut Sözdizimi
-- **Makroları Listele**: `macro list`
 - **Makro Kaydet**: `macro save <slot> "<commands>"`
 - **Makro Çalıştır**: `macro run <slot>`
 

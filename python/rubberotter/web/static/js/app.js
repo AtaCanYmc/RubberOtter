@@ -34,7 +34,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const setBleNameBtn = document.getElementById('setBleNameBtn');
 
   const macroSlotsGrid = document.getElementById('macroSlotsGrid');
-  const refreshMacrosBtn = document.getElementById('refreshMacrosBtn');
 
   const logConsole = document.getElementById('logConsole');
   const clearLogBtn = document.getElementById('clearLogBtn');
@@ -363,19 +362,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
           setButtonLoading(setBleNameBtn, false);
         }
-      }
-    });
-  }
-
-  // Macro Reload
-  if (refreshMacrosBtn) {
-    refreshMacrosBtn.addEventListener('click', async () => {
-      log('Fetching EEPROM macros from device...', 'info');
-      setButtonLoading(refreshMacrosBtn, true, 'Loading...');
-      try {
-        await sendCmd('macro list');
-      } finally {
-        setButtonLoading(refreshMacrosBtn, false);
       }
     });
   }

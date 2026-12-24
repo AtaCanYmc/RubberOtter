@@ -35,16 +35,16 @@ Emulates USB HID Mouse.
 
 ### 4. `jiggler <action>`
 Toggles background non-blocking Mouse Jiggler loop.
-- `jiggler start`: Enables 5-second interval mouse motion
-- `jiggler stop`: Disables mouse motion
+- `jiggler on` (alias `start`): Enables 5-second interval mouse motion
+- `jiggler off` (alias `stop`): Disables mouse motion
 - `jiggler toggle`: Toggles Jiggler state ON / OFF
+- Any other argument returns an error ACK (code `1`)
 
 ### 5. `vibrate <duration_ms>`
 Drives `Pin 2` (`VIB_PIN`) HIGH for `<duration_ms>` milliseconds, then pulls LOW.
 
 ### 6. `macro <subcommand>`
 Non-volatile EEPROM storage routines for slots `m0`..`m5`.
-- `macro list`: Prints list of all 6 stored macro slots
 - `macro save <slot> "<commands>"`: Writes command sequence into EEPROM slot
 - `macro run <slot>`: Reads and executes stored command sequence
 
