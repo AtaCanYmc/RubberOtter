@@ -61,7 +61,7 @@ cd RubberOtter
 # Create virtualenv and install Python dependencies in editable mode
 make install
 
-# Run Python SDK, CLI, web dashboard, and MCP unit tests
+# Run Python SDK, CLI, REST API, and MCP unit tests
 make test
 
 # Compile ATmega32U4 firmware across PlatformIO environments

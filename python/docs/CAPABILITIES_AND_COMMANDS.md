@@ -196,7 +196,7 @@ ble name "<new_name>"
 
 ## 11. Tüm Arayüzler İçin Örnekler Matrisi (Comprehensive Examples Matrix)
 
-| Yetenek / Aksiyon | Ham Donanım Komutu | Python SDK (`rubberotter`) | CLI Komutu (`rubberotter`) | Web Dashboard REST API |
+| Yetenek / Aksiyon | Ham Donanım Komutu | Python SDK (`rubberotter`) | CLI Komutu (`rubberotter`) | REST API |
 | :--- | :--- | :--- | :--- | :--- |
 | **Metin Yazma** | `type "Hello\n"` | `otter.type("Hello\n")` | `rubberotter type "Hello\n"` | `POST /api/type` `{"text": "Hello\n"}` |
 | **Titreşim Motoru** | `vibrate 200` | `otter.vibrate(200)` | `rubberotter vibrate 200` | `POST /api/vibrate` `{"duration": 200}` |
