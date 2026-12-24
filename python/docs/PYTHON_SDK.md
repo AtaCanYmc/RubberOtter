@@ -2,7 +2,7 @@
 
 The `rubberotter` Python SDK allows developers to integrate Rubber Otter hardware control directly into Python scripts, desktop tools, and web services over **Bluetooth Low Energy (BLE)** or USB CDC Serial.
 
-👉 **Master Capability & Command Reference**: **[`docs/CAPABILITIES_AND_COMMANDS.md`](file:///Users/atacan/PycharmProjects/RubberOtterPy/docs/CAPABILITIES_AND_COMMANDS.md)**
+See also: [Capabilities and command reference](CAPABILITIES_AND_COMMANDS.md)
 
 ---
 

@@ -26,6 +26,11 @@ Zero-build static HTML, CSS, and ES Module application deployed to GitHub Pages 
 
 The website serves copies of the enclosure files from `site/enclosure/` so GitHub Pages and the local static server use the same paths. When updating a file in `hardware/enclosure/`, update its website copy in the same change. The site tests compare the bytes and check the published mesh dimensions.
 
+## Text and Images
+
+- English text lives in `index.html` and the modules. Add the Turkish version to `js/tr.js` under the same English key. A test fails when a string on the page has no translation.
+- `og-card.png` is rendered from `og-card.svg` at 1200×630. It is the social preview and the banner in the root README.
+
 ## Local Preview
 
 ```bash

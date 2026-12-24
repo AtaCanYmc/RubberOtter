@@ -4,6 +4,7 @@
  */
 
 import { setText } from "./i18n.js";
+import { versionLabel } from "./release-service.js";
 import { BOARD_TARGETS } from "./verification.js";
 
 export function detectOS(userAgent = "") {
@@ -98,12 +99,12 @@ export function initSetupWizard({ doc = document, capabilities, getSelectedBoard
   const readinessEl = doc.getElementById("wizReadiness");
   const wizBoardSelect = doc.getElementById("wizBoardSelect");
 
-  setText(osEl, capabilities.os.supported ? "{os} (READY)" : "{os} (DESKTOP REQUIRED)", { os: capabilities.os.name });
+  setText(osEl, capabilities.os.supported ? "{os}, ready" : "{os}, use a desktop computer", { os: capabilities.os.name });
   setText(osHintEl, capabilities.os.guidance);
 
   setText(browserEl, capabilities.webSerial && capabilities.subtleCrypto
-    ? "WEB SERIAL + SHA-256 READY"
-    : "UNSUPPORTED BROWSER");
+    ? "Supported"
+    : "Not supported");
   setText(browserHintEl, capabilities.webSerial
     ? "Web Serial API and Web Crypto SubtleCrypto detected in secure context."
     : "Open this page in desktop Chrome, Edge, or Opera over HTTPS or localhost.");
@@ -116,8 +117,8 @@ export function initSetupWizard({ doc = document, capabilities, getSelectedBoard
     }
     if (readinessEl) {
       setText(readinessEl, capabilities.ready
-        ? "READY TO FLASH {board}"
-        : "PRE-FLIGHT CHECKS INCOMPLETE — REVIEW STEPS ABOVE", { board: target.label });
+        ? "Ready to flash {board}"
+        : "Your setup is not ready. Review the checks above.", { board: target.label });
       readinessEl.setAttribute("data-ready", String(capabilities.ready));
     }
   }
@@ -142,18 +143,18 @@ export function initDiagnosticsPanel({ doc = document, nav = navigator, capabili
   const downloadDiagBtn = doc.getElementById("downloadDiagBtn");
   const copyDiagStatus = doc.getElementById("copyDiagStatus");
 
-  setText(serialEl, capabilities.webSerial ? "AVAILABLE" : "UNAVAILABLE");
-  setText(cryptoEl, capabilities.subtleCrypto ? "AVAILABLE (SHA-256)" : "UNAVAILABLE");
-  setText(contextEl, capabilities.secureContext ? "SECURE (HTTPS/LOCALHOST)" : "INSECURE");
+  setText(serialEl, capabilities.webSerial ? "Available" : "Unavailable");
+  setText(cryptoEl, capabilities.subtleCrypto ? "Available (SHA-256)" : "Unavailable");
+  setText(contextEl, capabilities.secureContext ? "Secure (HTTPS or localhost)" : "Not secure");
 
   function update({ releaseSummary, lastAckMs } = {}) {
     if (releaseEl && releaseSummary) {
       if (releaseSummary.offline && !releaseSummary.fromCache) {
-        setText(releaseEl, releaseSummary.reason ? "OFFLINE ({reason})" : "OFFLINE (network unavailable)", { reason: releaseSummary.reason });
+        setText(releaseEl, releaseSummary.reason ? "Offline ({reason})" : "Offline (network unavailable)", { reason: releaseSummary.reason });
       } else if (releaseSummary.rateLimited) {
-        setText(releaseEl, releaseSummary.fromCache ? "RATE-LIMITED (using cache)" : "RATE-LIMITED (retry later)");
+        setText(releaseEl, releaseSummary.fromCache ? "Rate-limited (using cache)" : "Rate-limited (retry later)");
       } else {
-        setText(releaseEl, releaseSummary.fromCache ? "{tag} (cached)" : "{tag} (live)", { tag: releaseSummary.tagName });
+        setText(releaseEl, releaseSummary.fromCache ? "{tag} (cached)" : "{tag} (live)", { tag: versionLabel(releaseSummary.tagName) });
       }
     }
     if (latencyEl && typeof lastAckMs === "number") {

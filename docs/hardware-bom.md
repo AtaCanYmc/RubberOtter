@@ -1,6 +1,6 @@
 # Hardware Bill of Materials (BOM) & 3D Enclosure
 
-[Back to Repository Root](../README.md) · [Hardware Wiring](hardware-wiring.md)
+[Hardware Wiring](hardware-wiring.md)
 
 ![RubberOtter Hardware BOM and Enclosure Subsystems](assets/hardware-enclosure-bom.svg)
 

@@ -6,7 +6,7 @@
   <title data-i18n>RubberOtter | ATmega32U4 Wireless USB HID &amp; Web Serial Flasher</title>
   <meta name="description" content="Open-source ATmega32U4 + HM-10/ESP32 wireless USB HID platform with verified Caterina 1200 bps Web Serial flasher, Guided Setup Wizard, Python SDK, CLI, and MCP server." />
   <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#080c0d" />
+  <meta name="theme-color" content="#10151b" />
   <link rel="canonical" href="https://atacanymc.com.tr/RubberOtter/" />
 
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
@@ -56,7 +56,7 @@
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <a class="skip-link mono" href="#main-content" data-i18n>Skip to main content</a>
+  <a class="skip-link" href="#main-content" data-i18n>Skip to main content</a>
 
   <header class="topbar">
     <div class="container topbar-inner">
@@ -65,6 +65,17 @@
         <span class="brand-name">RubberOtter</span>
         <span class="mono tag" id="releaseTag">v1.8.0</span><!-- x-release-please-version -->
       </a>
+
+      <nav class="nav-links" aria-label="Primary" data-i18n-aria-label>
+        <a href="#wizard" data-i18n>Set up</a>
+        <a href="#flasher" data-i18n>Flash</a>
+        <a href="#simulator" data-i18n>Simulator</a>
+        <a href="#hardware" data-i18n>Hardware</a>
+        <a href="#ecosystem" data-i18n>Code</a>
+        <a href="#security" data-i18n>Security</a>
+        <a href="./docs/" data-i18n>Docs</a>
+        <a href="https://github.com/AtaCanYmc/RubberOtter" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
 
       <div class="preferences">
         <label><span data-i18n>Language</span>
@@ -82,93 +93,321 @@
         </label>
       </div>
 
-      <nav class="nav-links mono" aria-label="Primary" data-i18n-aria-label>
-        <a href="#wizard" data-i18n>START</a>
-        <a href="#flasher" data-i18n>FLASHER</a>
-        <a href="#simulator" data-i18n>LAB</a>
-        <a href="#hardware" data-i18n>HARDWARE</a>
-        <a href="#diagnostics" data-i18n>DIAGNOSTICS</a>
-        <a href="#security" data-i18n>SECURITY</a>
-        <a href="#skills" data-i18n>SKILLS</a>
-        <a href="./docs/" class="nav-ext" data-i18n>DOCS</a>
-        <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="nav-ext">
-          RUBBERDECK
-        </a>
-        <a href="https://github.com/AtaCanYmc/RubberOtter" target="_blank" rel="noopener noreferrer" class="nav-ext">
-          GITHUB
-        </a>
-      </nav>
     </div>
   </header>
 
   <main id="main-content">
-    <!-- HOME / HERO SECTION -->
     <section class="hero container" id="home">
       <div class="hero-copy">
-        <p class="eyebrow mono">
-          <span>ATMEGA32U4</span>
-          <span class="sep" aria-hidden="true">//</span>
-          <span>HM-10 BLE 5.0</span>
-          <span class="sep" aria-hidden="true">//</span>
-          <span>SHA-256</span>
-        </p>
+        <h1 class="hero-title" data-i18n>A USB keyboard you control over Bluetooth.</h1>
 
-        <h1 class="hero-title">
-          <span data-i18n>Wireless HID.</span><br />
-          <span class="accent">ATmega32U4.</span>
-        </h1>
-
-        <p class="hero-desc">
-          <span data-i18n>Open-source ATmega32U4 wireless USB HID platform with hardware safety interlocks, a zero-build Caterina 1200 bps Web Serial flasher, Python SDK, CLI, and MCP server. For live BLE/USB control, open</span> <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" class="inline-link">RubberDeck</a>.
-        </p>
-
-        <div class="board-selector mono" id="boardSelector" role="group" aria-label="Target RubberOtter Board" data-i18n-aria-label>
-          <button type="button" class="board-btn active" aria-pressed="true" data-board="pro_micro" data-baud="57600" data-spec="ATmega32U4 Pro Micro (5V / 16MHz · 57600)">
-            PRO MICRO
-          </button>
-          <button type="button" class="board-btn" aria-pressed="false" data-board="leonardo" data-baud="57600" data-spec="Arduino Leonardo (ATmega32U4 · 57600)">
-            LEONARDO
-          </button>
-          <button type="button" class="board-btn" aria-pressed="false" data-board="esp32" data-baud="57600" data-spec="ATmega32U4 Pro Micro + ESP32 Bridge (57600 Caterina · 115200 UART)" data-i18n>
-            ESP32 BRIDGE
-          </button>
-        </div>
+        <p class="hero-desc" data-i18n>RubberOtter turns a Pro Micro or Arduino Leonardo into a wireless keyboard, mouse, and media remote. It starts locked and types nothing until you arm it.</p>
 
         <div class="hero-actions">
-          <a href="#wizard" class="btn btn-primary">
-            <span data-i18n>GUIDED SETUP</span>
-          </a>
-          <a href="#flasher" class="btn btn-ghost mono" data-i18n>
-            OPEN WEB FLASHER
-          </a>
-          <a href="./docs/" class="btn btn-ghost mono" data-i18n>
-            READ DOCS
-          </a>
+          <a href="#wizard" class="btn btn-primary" data-i18n>Flash a board</a>
+          <a href="#simulator" class="btn btn-ghost" data-i18n>Try the simulator</a>
         </div>
 
-        <div class="telemetry-strip mono">
-          <div>
-            <span class="label" data-i18n>RELEASE</span>
-            <span class="val" id="releaseMeta" data-i18n>Fetching GitHub...</span>
+        <p class="hero-meta">
+          <span data-i18n>Latest release:</span>
+          <a href="https://github.com/AtaCanYmc/RubberOtter/releases/latest" class="inline-link" id="releaseMeta" data-i18n>Fetching GitHub...</a>
+        </p>
+      </div>
+
+      <div class="hero-visual">
+        <svg viewBox="100 155 335 200" class="otter" aria-hidden="true" focusable="false">
+          <path class="otter-body" fill-rule="evenodd" d="M154.0 163.9C152.0 164.1 150.0 164.2 148.0 164.7C144.9 165.5 141.9 166.6 139.0 167.8C137.2 168.5 135.6 169.5 134.0 170.6C131.6 172.3 129.6 174.6 127.0 176.1C125.5 177.0 123.5 176.8 122.0 177.6C120.8 178.2 119.9 179.3 119.0 180.3C118.5 180.8 118.1 181.4 117.9 182.0C117.4 183.0 117.1 184.0 117.0 185.0C116.7 186.7 117.0 188.4 116.5 190.0C115.6 192.5 113.8 194.6 112.8 197.0C111.6 199.6 110.6 202.3 109.8 205.0C108.9 208.0 108.3 211.0 107.7 214.0C107.2 216.6 106.8 219.3 106.6 222.0C106.4 226.0 106.3 230.0 106.5 234.0C106.7 237.0 107.0 240.0 107.6 243.0C108.4 247.0 109.4 251.1 110.7 255.0C111.8 258.4 113.1 261.8 114.6 265.0C116.1 268.1 117.7 271.1 119.6 274.0C122.2 277.8 124.9 281.5 127.8 285.0C130.0 287.6 132.5 290.0 135.0 292.2C138.2 295.0 141.5 297.8 145.0 300.2C148.8 302.8 152.9 305.1 157.0 307.2C160.9 309.1 164.9 310.8 169.0 312.2C172.6 313.5 176.3 314.4 180.0 315.2C184.0 316.1 188.4 315.4 192.0 317.3C194.8 318.9 195.7 322.5 197.7 325.0C199.7 327.5 201.7 329.9 204.0 332.2C205.9 334.0 207.8 335.8 210.0 337.3C212.8 339.3 215.9 340.9 219.0 342.4C220.6 343.2 222.3 343.9 224.0 344.4C226.6 345.2 229.3 346.0 232.0 346.3C236.6 347.0 241.3 347.1 246.0 347.3C246.3 347.3 246.6 347.2 246.9 347.0C247.1 346.7 247.2 346.4 247.2 346.0C247.4 344.3 247.5 342.7 247.4 341.0C247.2 338.3 246.8 335.6 246.3 333.0C246.1 332.0 245.7 331.0 245.3 330.0C244.7 328.6 244.0 327.3 243.3 326.0C242.4 324.6 241.5 323.2 240.3 322.0C238.1 319.8 235.6 318.0 233.2 316.0C233.5 315.7 233.6 315.1 234.0 315.0C239.6 313.2 245.4 312.2 251.0 310.3C256.5 308.3 261.8 306.0 267.0 303.4C272.8 300.4 278.5 297.1 284.0 293.4C288.9 290.1 293.3 286.2 298.0 282.5C300.0 283.5 301.9 284.6 304.0 285.4C305.9 286.2 308.0 286.8 310.0 287.3C312.0 287.8 314.0 288.0 316.0 288.2C317.7 288.4 319.3 288.5 321.0 288.4C325.4 287.9 329.7 287.2 334.0 286.3C336.7 285.8 339.4 285.1 342.0 284.2C344.7 283.2 347.3 282.0 350.0 280.9C353.2 285.6 356.2 290.5 359.7 295.0C361.2 297.0 363.1 298.8 365.0 300.5C366.2 301.5 367.6 302.5 369.0 303.3C370.3 304.1 371.6 304.7 373.0 305.2C374.6 305.8 376.3 306.2 378.0 306.4C380.3 306.6 382.7 306.6 385.0 306.4C386.4 306.2 387.7 305.6 389.0 305.1C388.8 304.4 388.7 303.6 388.4 303.0C381.2 290.6 373.9 278.2 366.3 266.0C365.7 265.1 364.9 264.2 364.0 263.7C361.1 262.0 357.9 261.0 355.0 259.4C353.9 258.8 353.0 258.0 352.0 257.3C351.5 256.9 351.0 256.5 350.7 256.0C350.1 255.1 349.8 254.0 349.3 253.0C349.5 252.8 349.8 252.5 350.0 252.3C350.7 252.4 351.4 252.4 352.0 252.6C354.0 253.2 356.0 253.8 358.0 254.6C360.4 255.6 362.8 256.6 365.0 257.8C368.8 259.9 372.5 262.1 376.0 264.6C378.8 266.7 381.5 269.0 384.0 271.5C387.0 274.5 389.9 277.6 392.4 281.0C395.3 284.8 397.9 288.9 400.3 293.0C402.9 297.5 405.3 302.2 407.3 307.0C410.0 313.5 412.3 320.2 414.3 327.0C416.1 332.9 417.3 339.0 418.8 345.0C418.9 345.1 418.9 345.2 419.0 345.3C419.3 344.9 419.9 344.7 420.0 344.2C421.0 340.5 421.7 336.7 422.3 333.0C422.8 330.4 423.2 327.7 423.4 325.0C423.7 319.3 423.9 313.7 423.7 308.0C423.6 303.3 423.0 298.6 422.2 294.0C421.8 291.0 421.0 288.0 420.1 285.0C419.0 281.0 417.8 276.9 416.2 273.0C414.2 267.9 411.9 262.8 409.2 258.0C406.6 253.4 403.5 249.2 400.3 245.0C398.2 242.2 395.8 239.6 393.4 237.0C391.4 234.8 389.3 232.6 387.0 230.7C382.5 226.8 377.9 223.0 373.0 219.6C368.9 216.7 364.4 214.2 360.0 211.7C358.1 210.6 356.0 209.6 354.0 208.7C349.4 206.6 344.7 204.5 340.0 202.7C336.1 201.2 332.0 200.0 328.0 198.8C324.4 197.7 320.7 196.7 317.0 195.8C313.4 195.0 309.7 194.3 306.0 193.7C302.7 193.2 299.3 192.8 296.0 192.7C291.3 192.5 286.7 192.4 282.0 192.8C277.3 193.1 272.6 193.8 268.0 194.7C264.6 195.4 261.3 196.5 258.0 197.6C255.3 198.5 252.6 199.5 250.0 200.7C245.9 202.5 241.9 204.5 238.0 206.7C229.9 211.4 222.2 216.8 214.0 221.4C209.5 223.9 204.8 226.2 200.0 228.2C197.4 229.3 194.7 229.9 192.0 230.5C190.0 230.8 188.0 230.9 186.0 230.9C184.0 230.9 182.0 230.8 180.0 230.3C178.6 229.9 177.2 229.2 176.0 228.4C175.0 227.8 174.1 227.0 173.5 226.0C172.7 224.8 172.0 223.4 171.6 222.0C171.3 221.0 171.5 220.0 171.4 219.0C175.3 217.3 179.2 215.9 183.0 214.0C185.4 212.9 187.9 211.7 190.0 210.1C192.3 208.3 194.4 206.2 196.3 204.0C197.4 202.6 197.9 200.7 199.0 199.3C199.2 199.0 199.7 198.9 200.0 199.0C201.1 199.4 202.1 200.0 203.0 200.7C205.1 202.5 207.0 204.6 209.0 206.5C209.3 206.3 209.5 206.2 209.8 206.0C208.5 204.3 207.4 202.5 205.9 201.0C204.4 199.5 202.4 198.4 200.8 197.0C200.5 196.8 200.2 196.4 200.3 196.0C200.3 195.3 200.8 194.6 201.0 193.9C203.0 194.5 205.1 194.8 207.0 195.6C209.5 196.7 211.7 198.3 214.0 199.6C214.2 199.4 214.4 199.2 214.5 199.0C212.7 197.6 211.0 195.9 209.0 194.7C206.5 193.2 203.8 192.2 201.2 191.0C201.2 188.3 201.6 185.6 201.2 183.0C201.1 182.2 200.4 181.5 199.7 181.0C198.0 179.7 195.9 178.7 194.0 177.6C188.7 174.6 183.4 171.6 178.0 168.8C175.4 167.6 172.8 166.4 170.0 165.6C166.7 164.7 163.4 164.1 160.0 163.8C158.0 163.6 156.0 163.8 154.0 163.9ZM149.3 171.0C152.5 170.4 155.8 170.2 159.0 170.3C162.0 170.4 165.2 170.5 168.0 171.6C174.2 173.9 180.0 177.4 186.0 180.2C186.6 180.5 187.3 180.5 188.0 180.8C188.1 180.8 188.2 180.9 188.4 181.0C187.1 182.3 185.6 183.5 184.5 185.0C183.9 185.9 183.9 187.0 183.6 188.0C186.7 189.9 190.0 191.7 193.0 193.8C193.4 194.0 193.4 194.6 193.7 195.0C192.9 196.7 192.4 198.5 191.3 200.0C189.8 202.0 188.0 203.8 186.0 205.3C184.2 206.6 182.1 207.5 180.0 208.5C173.7 211.3 167.2 213.7 161.0 216.7C158.9 217.8 156.9 219.2 155.0 220.6C153.6 221.6 152.4 222.8 151.2 224.0C149.9 225.3 148.7 226.6 147.7 228.0C146.6 229.6 145.6 231.2 144.8 233.0C143.9 234.9 143.1 236.9 142.7 239.0C142.5 240.0 142.9 241.0 143.0 242.0C143.7 241.8 144.4 241.6 145.0 241.3C146.1 240.6 147.2 239.9 148.0 239.0C149.8 236.8 150.9 234.2 152.6 232.0C154.0 230.2 155.6 228.5 157.3 227.0C158.7 225.7 160.4 224.6 162.0 223.6C162.9 223.0 164.0 222.7 165.0 222.2C166.0 224.5 166.6 226.9 167.9 229.0C168.9 230.7 170.4 232.2 172.0 233.4C173.8 234.7 175.9 235.6 178.0 236.3C179.6 236.9 181.3 237.2 183.0 237.3C185.3 237.5 187.7 237.6 190.0 237.3C193.0 236.9 196.1 236.3 199.0 235.4C202.4 234.3 205.8 232.8 209.0 231.3C213.4 229.1 217.8 226.7 222.0 224.2C228.8 220.1 235.2 215.6 242.0 211.7C245.9 209.5 249.9 207.6 254.0 205.8C256.9 204.6 259.9 203.5 263.0 202.7C267.6 201.4 272.3 200.4 277.0 199.7C281.0 199.2 285.0 199.0 289.0 199.0C293.3 199.0 297.7 199.2 302.0 199.7C307.4 200.4 312.7 201.4 318.0 202.6C319.7 203.0 321.4 203.8 323.0 204.6C324.1 205.2 325.1 205.8 326.0 206.6C328.0 208.2 329.9 210.0 331.5 212.0C333.3 214.2 334.8 216.5 336.1 219.0C337.4 221.5 338.1 224.3 339.2 227.0C341.1 227.0 343.1 227.0 345.1 227.0C344.5 224.7 344.1 222.3 343.2 220.0C342.5 217.9 341.4 215.9 340.3 214.0C339.5 212.6 338.5 211.4 337.7 210.0C337.5 209.7 337.5 209.3 337.4 209.0C337.6 209.0 337.8 208.8 338.0 208.9C342.0 210.4 346.1 212.0 350.0 213.9C355.5 216.6 360.8 219.5 366.0 222.6C369.5 224.7 372.8 227.1 376.0 229.6C378.8 231.7 381.4 234.1 384.0 236.5C386.5 238.9 389.0 241.4 391.3 244.0C393.8 246.9 396.1 249.9 398.4 253.0C399.8 254.9 401.1 257.0 402.3 259.0C403.7 261.3 405.0 263.6 406.2 266.0C407.7 268.9 409.1 271.9 410.2 275.0C411.7 278.9 413.1 282.9 414.2 287.0C415.1 290.3 415.8 293.6 416.4 297.0C416.9 300.3 417.2 303.7 417.4 307.0C417.5 309.0 417.5 311.0 417.4 313.0C417.4 313.5 417.1 314.0 417.0 314.6C414.7 309.0 412.7 303.4 410.1 298.0C407.8 293.2 405.2 288.5 402.3 284.0C399.6 279.8 396.5 275.8 393.3 272.0C391.4 269.7 389.3 267.5 387.0 265.5C383.5 262.5 379.8 259.6 376.0 256.9C373.1 254.9 370.1 253.2 367.0 251.6C363.8 250.0 360.4 248.7 357.0 247.5C354.4 246.7 351.6 246.3 349.0 245.6C348.6 245.5 348.2 245.3 348.1 245.0C347.8 244.4 348.0 243.6 347.7 243.0C347.6 242.7 347.3 242.5 347.0 242.5C345.3 242.4 343.7 242.4 342.0 242.6C341.8 242.6 341.6 242.8 341.5 243.0C341.4 244.0 341.5 245.0 341.7 246.0C341.9 248.3 342.1 250.7 342.6 253.0C343.0 254.7 343.6 256.5 344.5 258.0C345.5 259.6 346.6 261.1 348.0 262.2C351.3 264.8 355.1 266.7 358.6 269.0C355.4 270.8 352.3 272.8 349.0 274.4C345.8 276.0 342.4 277.3 339.0 278.4C335.1 279.6 331.1 280.6 327.0 281.3C324.4 281.7 321.7 281.8 319.0 281.8C316.7 281.8 314.3 281.6 312.0 281.3C310.6 281.1 309.3 280.8 308.0 280.3C306.6 279.8 305.3 279.3 304.0 278.5C301.9 277.3 299.8 276.1 298.0 274.4C295.9 272.5 294.1 270.3 292.6 268.0C291.0 265.5 289.7 262.8 288.6 260.0C287.5 257.0 286.9 253.8 286.0 250.8C285.2 251.8 283.9 252.7 283.6 254.0C283.1 256.6 283.3 259.4 283.8 262.0C284.3 264.8 285.3 267.5 286.7 270.0C288.3 272.9 290.8 275.2 292.5 278.0C292.7 278.3 292.5 278.8 292.2 279.0C289.3 281.6 286.2 284.1 283.0 286.4C280.1 288.5 277.1 290.4 274.0 292.3C271.1 294.1 268.1 295.8 265.0 297.3C261.4 299.2 257.7 300.9 254.0 302.4C250.4 303.8 246.7 305.1 243.0 306.2C238.4 307.5 233.7 308.4 229.0 309.6C228.6 309.0 227.9 308.6 227.7 308.0C226.6 303.7 226.2 299.3 225.2 295.0C225.0 294.1 224.6 293.2 224.0 292.5C222.8 291.1 221.5 289.8 220.0 289.0C216.5 287.2 212.7 286.1 209.0 284.6C208.9 284.7 208.7 284.9 208.6 285.0C212.0 289.0 216.8 292.2 219.0 297.0C221.9 303.2 221.7 310.4 223.5 317.0C223.7 317.7 224.4 318.2 225.0 318.6C227.2 320.2 229.8 321.3 232.0 322.9C233.3 323.8 234.4 324.8 235.5 326.0C236.5 327.2 237.6 328.6 238.4 330.0C239.2 331.6 239.9 333.3 240.4 335.0C240.8 336.6 240.8 338.3 241.1 340.0C240.7 340.2 240.4 340.7 240.0 340.7C236.6 340.5 233.3 340.0 230.0 339.4C227.6 338.9 225.3 338.1 223.0 337.3C221.6 336.8 220.3 336.2 219.0 335.4C216.3 333.8 213.5 332.1 211.0 330.2C209.1 328.7 207.3 326.9 205.8 325.0C194.9 310.6 184.6 295.8 174.0 281.2C173.8 281.5 173.5 281.7 173.4 282.0C173.2 282.6 173.2 283.3 173.2 284.0C173.5 286.7 173.1 289.6 174.3 292.0C177.6 298.2 182.4 303.3 186.4 309.0C186.3 309.3 186.1 309.6 186.0 310.0C184.7 309.7 183.3 309.6 182.0 309.3C176.6 307.8 171.2 306.3 166.0 304.3C162.5 303.0 159.3 301.2 156.0 299.5C153.6 298.2 151.2 296.8 149.0 295.2C145.2 292.5 141.5 289.6 138.0 286.4C135.8 284.5 133.8 282.3 131.9 280.0C129.7 277.4 127.7 274.8 125.8 272.0C124.3 269.8 123.0 267.4 121.7 265.0C120.2 262.1 118.8 259.1 117.7 256.0C116.4 252.7 115.4 249.4 114.7 246.0C113.8 241.7 113.3 237.4 112.9 233.0C112.7 230.3 112.6 227.7 112.8 225.0C113.2 220.3 113.9 215.6 114.8 211.0C115.3 208.6 116.0 206.3 116.8 204.0C117.7 201.5 118.8 198.9 120.0 196.5C120.2 196.2 120.7 196.2 121.0 196.0C122.3 197.1 123.5 198.3 125.0 199.2C126.6 200.1 128.3 200.7 130.0 201.5C130.8 199.6 131.6 197.8 132.4 196.0C129.9 194.3 127.2 192.9 124.8 191.0C124.2 190.5 123.7 189.8 123.5 189.0C123.2 187.7 123.0 186.2 123.5 185.0C123.9 183.9 125.0 183.2 126.0 182.6C126.6 182.3 127.4 182.3 128.0 182.5C131.1 183.5 134.0 184.9 137.0 186.2C137.8 184.8 138.7 183.4 139.4 182.0C139.6 181.7 139.4 181.3 139.5 181.0C137.9 180.0 136.4 179.0 134.8 178.0C136.9 176.6 138.8 174.9 141.0 173.8C143.6 172.5 146.5 171.6 149.3 171.0ZM162.0 180.6C161.2 180.8 160.6 181.4 160.0 182.0C159.7 182.2 159.5 182.6 159.4 183.0C159.2 184.0 159.0 185.0 159.3 186.0C159.6 186.9 160.2 187.8 161.0 188.3C161.9 188.8 163.0 188.9 164.0 188.9C164.7 188.9 165.4 188.5 166.0 188.1C166.4 187.8 166.8 187.4 167.0 187.0C167.3 186.4 167.6 185.7 167.6 185.0C167.7 184.3 167.7 183.6 167.4 183.0C166.8 182.1 166.0 181.2 165.0 180.7C164.1 180.3 163.0 180.4 162.0 180.6ZM168.0 193.0C165.0 193.5 162.0 193.9 159.0 194.6C157.0 195.1 154.9 195.8 153.0 196.6C149.6 198.2 146.2 199.8 143.0 201.7C141.4 202.6 139.9 203.9 138.4 205.0C138.6 205.2 138.8 205.4 139.0 205.7C139.3 205.5 139.7 205.4 140.0 205.3C142.0 204.2 143.9 202.8 146.0 201.9C149.3 200.3 152.6 198.8 156.0 197.8C159.9 196.6 164.1 196.3 168.0 195.2C168.6 195.0 168.9 194.4 169.4 194.0C169.3 193.7 169.1 193.3 169.0 193.0C168.7 193.0 168.3 192.9 168.0 193.0ZM166.0 197.8C162.6 199.3 159.2 200.8 156.0 202.8C153.2 204.6 150.8 206.9 148.2 209.0C148.4 209.3 148.7 209.5 149.0 209.8C152.7 207.5 156.2 204.9 160.0 202.9C162.9 201.4 166.1 200.7 169.0 199.2C169.4 199.0 169.4 198.4 169.6 198.0C169.4 197.7 169.2 197.4 169.0 197.1C168.0 197.3 166.9 197.3 166.0 197.8ZM171.0 200.7C170.3 201.0 169.6 201.2 169.0 201.6C167.4 202.6 165.8 203.7 164.4 205.0C162.2 207.2 160.2 209.7 158.1 212.0C158.4 212.2 158.7 212.3 159.0 212.5C161.0 210.5 162.8 208.4 165.0 206.7C167.1 204.9 169.6 203.6 171.9 202.0C171.6 201.6 171.3 201.2 171.0 200.7ZM151.0 311.2C150.8 311.4 150.5 311.7 150.5 312.0C150.5 312.4 150.7 312.7 150.9 313.0C152.5 316.7 153.9 320.5 155.9 324.0C157.6 327.2 159.6 330.2 161.9 333.0C163.4 334.9 165.2 336.7 167.0 338.3C168.2 339.4 169.6 340.4 171.0 341.3C172.9 342.5 174.9 343.6 177.0 344.4C179.3 345.3 181.6 345.9 184.0 346.3C186.7 346.8 189.5 346.8 192.2 347.0C192.5 345.3 192.9 343.7 192.9 342.0C192.9 340.0 192.8 338.0 192.3 336.0C191.9 334.3 191.2 332.6 190.4 331.0C188.8 328.0 187.9 324.2 185.0 322.5C180.9 320.0 175.5 320.9 171.0 319.4C164.2 317.1 157.7 313.9 151.0 311.2Z" />
+          <g class="otter-traces">
+            <path pathLength="1" d="M127.8 247.1 127.8 230.4 144.2 214.3" />
+            <path pathLength="1" d="M157.6 284.3 142.9 269.6 142.9 241.4" />
+            <path pathLength="1" d="M165.3 242.8 172 249.1 226.6 249.1 256.8 216.3" />
+            <path pathLength="1" d="M157.6 262.5 172.7 282.3" />
+            <path pathLength="1" d="M187.1 262.9 230 263.2 282.9 209.6" />
+            <path pathLength="1" d="M248.4 269.2 292.6 220.3 316 220" />
+            <path pathLength="1" d="M239.4 288.3 250.8 287.3 285.3 248.8" />
+            <path pathLength="1" d="M302.7 254.8 303.3 244.8 312.7 234.4 363 234.4 380.7 247.5" />
+          </g>
+          <g class="otter-pads">
+            <circle cx="127.8" cy="247.1" r="4.6" />
+            <circle cx="157.6" cy="284.3" r="4.6" />
+            <circle cx="165.3" cy="242.8" r="4.6" />
+            <circle cx="256.8" cy="216.3" r="4.6" />
+            <circle cx="157.6" cy="262.5" r="4.6" />
+            <circle cx="187.1" cy="262.9" r="4.6" />
+            <circle cx="282.9" cy="209.6" r="4.6" />
+            <circle cx="248.4" cy="269.2" r="4.6" />
+            <circle cx="316" cy="220" r="4.6" />
+            <circle cx="239.4" cy="288.3" r="4.6" />
+            <circle cx="302.7" cy="254.8" r="4.6" />
+            <circle cx="380.7" cy="247.5" r="4.6" />
+          </g>
+        </svg>
+      </div>
+    </section>
+
+    <section class="container" aria-labelledby="pathsHeading">
+      <h2 id="pathsHeading" class="visually-hidden" data-i18n>Where to start</h2>
+      <ul class="paths" role="list">
+        <li>
+          <a href="./docs/getting-started/" data-i18n>Build one</a>
+          <p data-i18n>Parts, wiring, first flash, and first keystroke.</p>
+        </li>
+        <li>
+          <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer" data-i18n>Control it from your phone</a>
+          <p data-i18n>RubberDeck is the companion app for browsers, Android, and iOS.</p>
+        </li>
+        <li>
+          <a href="#ecosystem" data-i18n>Script it</a>
+          <p data-i18n>Python SDK, command line, and an MCP server for AI assistants.</p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- Guided setup wizard -->
+    <section class="section container" id="wizard">
+      <div class="section-head">
+        <h2 data-i18n>Check your setup before flashing</h2>
+      </div>
+
+      <div class="wizard-grid">
+        <article class="panel-card stack">
+          <h3 data-i18n>Operating system</h3>
+          <p id="wizOsStatus" class="check-result" data-i18n>Detecting OS...</p>
+          <p id="wizOsHint" data-i18n>Checking host USB CDC serial readiness.</p>
+        </article>
+
+        <article class="panel-card stack">
+          <h3 data-i18n>Browser</h3>
+          <p id="wizBrowserStatus" class="check-result" data-i18n>Checking browser...</p>
+          <p id="wizBrowserHint" data-i18n>Requires Web Serial API and SubtleCrypto SHA-256 in a secure context.</p>
+        </article>
+
+        <article class="panel-card stack">
+          <h3><label for="wizBoardSelect" data-i18n>Board</label></h3>
+          <select id="wizBoardSelect" class="file-input">
+            <option value="pro_micro">SparkFun Pro Micro 5V/16MHz (firmware-pro_micro_hid.hex)</option>
+            <option value="leonardo">Arduino Leonardo (firmware-leonardo_hid.hex)</option>
+            <option value="esp32" data-i18n>Pro Micro + ESP32 Bridge (firmware-pro_micro_hid_esp32.hex)</option>
+          </select>
+          <p id="wizBoardStatus" class="check-result">Pro Micro · firmware-pro_micro_hid.hex</p>
+        </article>
+      </div>
+
+      <div class="wizard-footer">
+        <span id="wizReadiness" data-ready="false" aria-live="polite" data-i18n>Checking your setup...</span>
+        <a href="#flasher" class="btn btn-primary" data-i18n>Continue to the flasher</a>
+      </div>
+    </section>
+
+    <!-- Live web serial flasher workbench & release health -->
+    <section class="section container" id="flasher">
+      <div class="section-head">
+        <h2 data-i18n>Flash firmware from your browser</h2>
+      </div>
+
+      <div id="unsupportedBanner" class="browser-warn" role="alert" hidden data-i18n>
+        Web Serial API is unavailable in this browser. Use Chrome, Edge, or Opera on desktop over HTTPS or localhost.
+      </div>
+
+      <div class="health-strip" id="releaseHealth" aria-label="Release Health Dashboard" data-i18n-aria-label>
+        <div class="health-item">
+          <span class="label" data-i18n>Firmware RAM</span>
+          <span class="val" id="healthRam">73.3% (1877 / 2560 B)</span>
+        </div>
+        <div class="health-item">
+          <span class="label" data-i18n>Firmware flash</span>
+          <span class="val" id="healthFlash">67.1% (19228 / 28672 B)</span>
+        </div>
+        <div class="health-item">
+          <span class="label" data-i18n>Signature bundle</span>
+          <span class="val" id="healthCosign" data-i18n>Cosign bundle attached</span>
+        </div>
+        <div class="health-item">
+          <span class="label">SBOM</span>
+          <span class="val" id="healthSbom" data-i18n>SPDX SBOM attached</span>
+        </div>
+      </div>
+
+      <div class="workbench-container">
+        <div class="workbench-grid">
+          <div class="panel-card stack">
+            <div class="panel-head">
+              <span data-i18n>Firmware and port</span>
+              <span id="baudReadout" class="accent">57600 baud</span>
+            </div>
+
+            <div class="field">
+              <label for="firmwareFile" class="field-label" data-i18n>Firmware file (.hex or .bin)</label>
+              <input type="file" id="firmwareFile" accept=".hex,.bin" class="file-input" />
+              <span class="field-hint" id="fileHint" data-i18n>No firmware loaded. Select a .hex release image.</span>
+            </div>
+
+            <div class="verify-panel" id="verifyPanel" data-state="idle" aria-live="polite">
+              <div class="verify-row">
+                <span class="label" data-i18n>Integrity</span>
+                <span class="val" id="verifyStatus" data-i18n>No file loaded</span>
+              </div>
+              <div class="verify-row">
+                <span class="label">SHA-256</span>
+                <span class="val" id="verifySha256">—</span>
+              </div>
+              <div class="verify-row">
+                <span class="label" data-i18n>Board check</span>
+                <span class="val" id="verifyBoard">—</span>
+              </div>
+              <div class="verify-row">
+                <span class="label" data-i18n>Signature</span>
+                <span class="val" id="verifySignature" data-i18n>Verify Cosign offline via scripts/verify_release.py --cosign</span>
+              </div>
+            </div>
+
+            <div class="workbench-actions">
+              <button type="button" id="connectBtn" class="btn btn-primary" data-i18n>Connect USB</button>
+              <button type="button" id="disconnectBtn" class="btn btn-ghost" hidden data-i18n>Disconnect</button>
+              <button type="button" id="bootloaderBtn" class="btn btn-ghost" data-i18n>Reset to bootloader</button>
+              <button type="button" id="fetchReleaseBtn" class="btn btn-ghost" data-i18n>Fetch latest release</button>
+              <button type="button" id="flashBtn" class="btn btn-primary" disabled data-i18n>Flash firmware</button>
+            </div>
+
+            <div class="progress-block">
+              <div class="progress-meta">
+                <span id="statusLine" data-i18n>Idle</span>
+                <span id="progressPct">0%</span>
+              </div>
+              <div class="progress-wrap" role="progressbar" aria-label="Firmware upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack" data-i18n-aria-label>
+                <div class="progress-bar" id="progressBar"></div>
+              </div>
+            </div>
           </div>
-          <div>
-            <span class="label" data-i18n>TARGET MCU</span>
-            <span class="val" id="boardSpec">ATmega32U4 Pro Micro (5V / 16MHz · 57600)</span>
-          </div>
-          <div>
-            <span class="label" data-i18n>INTERFACE</span>
-            <span class="val">USB-HID + BLE 0xFFE0</span>
+
+          <div class="panel-card serial-panel">
+            <div class="term-bar">
+              <span data-i18n>Serial console</span>
+              <button type="button" id="clearLogBtn" class="btn-inline" data-i18n>Clear log</button>
+            </div>
+            <pre id="logOutput" class="term-output mono" tabindex="0" aria-live="polite"></pre>
           </div>
         </div>
       </div>
 
-      <!-- INTERACTIVE HARDWARE WIRING BLUEPRINT -->
-      <div class="hero-visual">
+      <ol class="steps-grid">
+        <li class="step-card">
+          <div class="step-num" data-i18n>Step 1</div>
+          <h3 data-i18n>Load the firmware</h3>
+          <p>
+            <span data-i18n>Click</span> <strong data-i18n>Fetch latest release</strong> <span data-i18n>for automatic SHA-256 verification, or load</span> <code>firmware-pro_micro_hid.hex</code> / <code>firmware-leonardo_hid.hex</code> <span data-i18n>from GitHub Releases.</span>
+          </p>
+          <div class="step-meta" data-i18n>Intel HEX, up to 28 KB</div>
+        </li>
+
+        <li class="step-card">
+          <div class="step-num" data-i18n>Step 2</div>
+          <h3 data-i18n>Reset the board</h3>
+          <p>
+            <span data-i18n>Click</span> <strong data-i18n>Reset to bootloader</strong> <span data-i18n>to pulse the port and open the 8-second ATmega32U4 bootloader window.</span>
+          </p>
+          <div class="step-meta" data-i18n>You have 8 seconds to connect</div>
+        </li>
+
+        <li class="step-card">
+          <div class="step-num" data-i18n>Step 3</div>
+          <h3 data-i18n>Connect and flash</h3>
+          <p>
+            <span data-i18n>Click</span> <strong data-i18n>Connect USB</strong><span data-i18n>, pick the bootloader port at</span> <code>57600</code> <span data-i18n>baud, and click</span> <strong data-i18n>Flash firmware</strong>.
+          </p>
+          <div class="step-meta" data-i18n>Every page write is acknowledged</div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Browser diagnostics & readiness -->
+    <section class="section container" id="diagnostics">
+      <div class="section-head">
+        <h2 data-i18n>If flashing fails, check your browser</h2>
+      </div>
+
+      <div class="panel-card stack">
+        <div class="diag-grid">
+          <div><span class="label">Web Serial</span><span class="val" id="diagSerial" data-i18n>Checking...</span></div>
+          <div><span class="label" data-i18n>SHA-256 support</span><span class="val" id="diagCrypto" data-i18n>Checking...</span></div>
+          <div><span class="label" data-i18n>Page security</span><span class="val" id="diagContext" data-i18n>Checking...</span></div>
+          <div><span class="label" data-i18n>Release lookup</span><span class="val" id="diagRelease" data-i18n>Loading...</span></div>
+          <div><span class="label" data-i18n>Bootloader response</span><span class="val" id="diagLatency" data-i18n>Not measured yet</span></div>
+        </div>
+        <div class="workbench-actions">
+          <button type="button" id="copyDiagBtn" class="btn btn-ghost" data-i18n>Copy diagnostic summary</button>
+          <button type="button" id="downloadDiagBtn" class="btn btn-ghost" data-i18n>Download diagnostic JSON</button>
+          <span id="copyDiagStatus" class="field-hint" aria-live="polite"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive learning lab & payload simulator -->
+    <section class="section container" id="simulator">
+      <div class="section-head">
+        <h2 data-i18n>Try it without hardware</h2>
+      </div>
+
+      <div class="panel-card stack lab-card">
+        <div class="sim-label" data-i18n>How the safety lock works</div>
+        <div class="tablist" id="labSteps" role="tablist" aria-label="Learning Lab Steps" data-i18n-aria-label>
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-lab-index="0" data-i18n>1. Starts locked</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lab-index="1" data-i18n>2. You arm it</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lab-index="2" data-i18n>3. Commands run</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-lab-index="3" data-i18n>4. Emergency stop</button>
+        </div>
+        <p id="labDetail" data-i18n>ATmega32U4 boots in SAFETY_PASSIVE (SAFE_MODE_DEFAULT=1).</p>
+        <div class="lab-io">
+          <div><span class="label" data-i18n>You send</span> <code id="labCmd">type "hello"</code></div>
+          <div><span class="label" data-i18n>Board replies</span> <code id="labAck">TX ACK [0x02 0x01 0x01 0x00 0x04 0x03]</code></div>
+        </div>
+      </div>
+
+      <div class="sim-container">
+        <div class="sim-shell">
+          <div class="sim-controls">
+            <div class="sim-label" data-i18n>Pick an example</div>
+            <div class="tablist" id="simPresets" role="tablist" aria-label="Simulator Presets" data-i18n-aria-label>
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-i18n data-preset="chain">Command chain</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-i18n data-preset="haptic">Macro</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-i18n data-preset="jiggler">Mouse</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-i18n data-preset="safety">Emergency stop</button>
+            </div>
+
+            <pre class="sim-code mono" id="simCode" tabindex="0"></pre>
+
+            <button type="button" class="btn btn-primary" id="runSimBtn">
+              <span data-i18n>Run simulation</span>
+            </button>
+          </div>
+
+          <div class="sim-terminal">
+            <div class="term-bar">
+              <span data-i18n>Simulated computer</span>
+              <span id="simState" class="accent" data-i18n>Idle</span>
+            </div>
+            <div class="term-output mono" id="termOutput" aria-live="polite">
+              <div class="dim" data-i18n>// Waiting for BLE 0xFFE1 frame...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware architecture & wiring -->
+    <section class="section container" id="hardware">
+      <div class="section-head">
+        <h2 data-i18n>Two chips, a voltage divider, and two safety buttons</h2>
+        <a href="#enclosure-viewer" class="enclosure-jump inline-link" data-i18n>Open the 3D enclosure viewer</a>
+      </div>
+
+      <div class="hardware-layout">
+      <div class="hardware-visual">
         <div class="pcb-frame" id="pcbCard">
 
-          <div class="pcb-header mono">
-            <span data-i18n>BOARD TOPOLOGY</span>
-            <span id="hotspotStatus" data-i18n>INSPECT MODULE</span>
+          <div class="pcb-header">
+            <span data-i18n>Board layout</span>
+            <span id="hotspotStatus" data-i18n>Select a part</span>
           </div>
 
           <svg viewBox="0 0 380 460" width="380" height="460" class="pcb-svg" role="img" aria-label="RubberOtter ATmega32U4 and HM-10 Wiring Diagram" data-i18n-aria-label>
@@ -194,306 +433,81 @@
             <g class="hotspot" tabindex="0" role="button" aria-label="HM-10 BLE Module" data-name="HM-10 / BT05 BLE" data-detail="BLE GATT Service 0xFFE0 / Char 0xFFE1 · TX -> Pin 0 (RX1) direct, 3.3V VCC" data-i18n-aria-label>
               <rect x="122" y="38" width="136" height="52" rx="4" class="pcb-module" />
               <path d="M140 74 L140 50 L158 50 L158 68 L176 68 L176 50 L194 50 L194 68 L212 68 L212 50 L230 50 L230 74" class="antenna-trace" />
-              <text x="190" y="102" text-anchor="middle" class="pcb-label">HM-10 // BLE 0xFFE0</text>
+              <text x="190" y="102" text-anchor="middle" class="pcb-label">HM-10 BLE 0xFFE0</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="5V to 3.3V Voltage Divider" data-name="1K / 2K DIVIDER" data-detail="Steps ATmega32U4 5V TX1 (Pin 1) down to 3.3V before HM-10 RX to prevent IC damage" data-i18n-aria-label>
+            <g class="hotspot" tabindex="0" role="button" aria-label="5V to 3.3V Voltage Divider" data-name="1k / 2k divider" data-detail="Steps ATmega32U4 5V TX1 (Pin 1) down to 3.3V before HM-10 RX to prevent IC damage" data-i18n-aria-label>
               <rect x="194" y="112" width="42" height="32" rx="3" class="pcb-btn" />
-              <text x="215" y="131" text-anchor="middle" class="pcb-label accent-text">1K/2K</text>
+              <text x="215" y="131" text-anchor="middle" class="pcb-label accent-text">1k/2k</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="ATmega32U4 Microcontroller" data-name="ATMEGA32U4 MCU" data-detail="Pro Micro / Leonardo 16MHz · Native USB HID + Caterina 1200 bps Bootloader (57600 baud)" data-i18n-aria-label>
+            <g class="hotspot" tabindex="0" role="button" aria-label="ATmega32U4 Microcontroller" data-name="ATmega32U4" data-detail="Pro Micro / Leonardo 16MHz · Native USB HID + Caterina 1200 bps Bootloader (57600 baud)" data-i18n-aria-label>
               <rect x="124" y="156" width="132" height="122" rx="6" class="pcb-chip" />
               <rect x="134" y="166" width="112" height="102" rx="3" class="pcb-chip-inner" />
               <text x="190" y="212" text-anchor="middle" class="pcb-chip-title">ATmega32U4</text>
-              <text x="190" y="230" text-anchor="middle" class="pcb-chip-sub">PRO MICRO // OTTER</text>
+              <text x="190" y="230" text-anchor="middle" class="pcb-chip-sub">Pro Micro</text>
               <circle cx="144" cy="176" r="3" class="pin-one" />
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="Haptic Vibration Motor" data-name="HAPTIC MOTOR (PIN 2)" data-detail="Pin 2 GPIO -> 2N2222 NPN / MOSFET driver -> Coin vibration motor (vibrate &lt;ms&gt;)" data-i18n-aria-label>
+            <g class="hotspot" tabindex="0" role="button" aria-label="Haptic Vibration Motor" data-name="Vibration motor (pin 2)" data-detail="Pin 2 GPIO -> 2N2222 NPN / MOSFET driver -> Coin vibration motor (vibrate &lt;ms&gt;)" data-i18n-aria-label>
               <rect x="116" y="308" width="54" height="34" rx="17" class="pcb-btn" />
               <circle cx="143" cy="325" r="8" class="pcb-btn-cap" />
-              <text x="143" y="356" text-anchor="middle" class="pcb-label" data-i18n>VIB PIN 2</text>
+              <text x="143" y="356" text-anchor="middle" class="pcb-label" data-i18n>Motor, pin 2</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="Safety Confirm and E-Stop Buttons" data-name="PIN 3 CONFIRM / PIN 4 ESTOP" data-detail="Rev 1.2 INPUT_PULLUP buttons: Pin 3 arms HID, Pin 4 latches sticky physical E-Stop" data-i18n-aria-label>
+            <g class="hotspot" tabindex="0" role="button" aria-label="Safety Confirm and E-Stop Buttons" data-name="Confirm (pin 3) and E-Stop (pin 4)" data-detail="Rev 1.2 INPUT_PULLUP buttons: Pin 3 arms HID, Pin 4 latches sticky physical E-Stop" data-i18n-aria-label>
               <rect x="216" y="312" width="46" height="26" rx="3" class="pcb-btn" />
               <circle cx="230" cy="325" r="4" class="pin-one" />
               <circle cx="248" cy="325" r="4" class="pcb-btn-cap" />
-              <text x="239" y="356" text-anchor="middle" class="pcb-label">PIN 3 / PIN 4</text>
+              <text x="239" y="356" text-anchor="middle" class="pcb-label">Pins 3 and 4</text>
             </g>
 
-            <g class="hotspot" tabindex="0" role="button" aria-label="Micro USB HID Port" data-name="MICRO USB HID" data-detail="Emulated Keyboard, Mouse, and Consumer Control HID + Caterina 1200 bps Reset" data-i18n-aria-label>
+            <g class="hotspot" tabindex="0" role="button" aria-label="Micro USB HID Port" data-name="USB port" data-detail="Emulated Keyboard, Mouse, and Consumer Control HID + Caterina 1200 bps Reset" data-i18n-aria-label>
               <rect x="155" y="390" width="70" height="44" rx="6" class="pcb-usb" />
               <rect x="167" y="402" width="46" height="16" rx="8" class="pcb-usb-inner" />
-              <text x="190" y="380" text-anchor="middle" class="pcb-label accent-text" data-i18n>USB HID PORT</text>
+              <text x="190" y="380" text-anchor="middle" class="pcb-label accent-text" data-i18n>USB port</text>
             </g>
           </svg>
 
-          <div class="pcb-footer mono" id="hotspotDetail" aria-live="polite" data-i18n>
+          <div class="pcb-footer" id="hotspotDetail" aria-live="polite" data-i18n>
             Hover or focus a hardware block to inspect signal path.
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- 01 // GUIDED SETUP WIZARD -->
-    <section class="section container" id="wizard">
-      <div class="section-head">
-        <span class="mono section-index" data-i18n>GUIDED SETUP WIZARD</span>
-        <h2 data-i18n>Verify OS, browser, and board before flashing.</h2>
-      </div>
-
-      <div class="wizard-grid">
-        <article class="panel-card stack">
-          <span class="mono card-kicker" data-i18n>CHECK 01 // OPERATING SYSTEM</span>
-          <h3 id="wizOsStatus" class="mono" data-i18n>Detecting OS...</h3>
-          <p id="wizOsHint" data-i18n>Checking host USB CDC serial readiness.</p>
-        </article>
-
-        <article class="panel-card stack">
-          <span class="mono card-kicker" data-i18n>CHECK 02 // BROWSER APIS</span>
-          <h3 id="wizBrowserStatus" class="mono" data-i18n>Checking browser...</h3>
-          <p id="wizBrowserHint" data-i18n>Requires Web Serial API and SubtleCrypto SHA-256 in a secure context.</p>
-        </article>
-
-        <article class="panel-card stack">
-          <span class="mono card-kicker" data-i18n>CHECK 03 // TARGET BOARD</span>
-          <label for="wizBoardSelect" class="mono field-label" data-i18n>SELECT HARDWARE TARGET</label>
-          <select id="wizBoardSelect" class="file-input mono">
-            <option value="pro_micro">SparkFun Pro Micro 5V/16MHz (firmware-pro_micro_hid.hex)</option>
-            <option value="leonardo">Arduino Leonardo (firmware-leonardo_hid.hex)</option>
-            <option value="esp32" data-i18n>Pro Micro + ESP32 Bridge (firmware-pro_micro_hid_esp32.hex)</option>
-          </select>
-          <p id="wizBoardStatus" class="mono field-hint">PRO MICRO (ATmega32U4) · firmware-pro_micro_hid.hex</p>
-        </article>
-      </div>
-
-      <div class="wizard-footer mono">
-        <span id="wizReadiness" data-ready="false" aria-live="polite" data-i18n>Evaluating pre-flight checks...</span>
-        <a href="#flasher" class="btn btn-primary" data-i18n>PROCEED TO WEB FLASHER</a>
-      </div>
-    </section>
-
-    <!-- 02 // LIVE WEB SERIAL FLASHER WORKBENCH & RELEASE HEALTH -->
-    <section class="section container" id="flasher">
-      <div class="section-head">
-        <span class="mono section-index" data-i18n>WEB SERIAL FLASHER &amp; RELEASE HEALTH</span>
-        <h2 data-i18n>Caterina 1200 bps flashing workbench.</h2>
-      </div>
-
-      <div id="unsupportedBanner" class="browser-warn mono" role="alert" hidden data-i18n>
-        Web Serial API is unavailable in this browser. Use Chrome, Edge, or Opera on desktop over HTTPS or localhost.
-      </div>
-
-      <div class="health-strip mono" id="releaseHealth" aria-label="Release Health Dashboard" data-i18n-aria-label>
-        <div class="health-item">
-          <span class="label">ATMEGA32U4 RAM</span>
-          <span class="val" id="healthRam">73.3% (1877 / 2560 B)</span>
-        </div>
-        <div class="health-item">
-          <span class="label">ATMEGA32U4 FLASH</span>
-          <span class="val" id="healthFlash">67.1% (19228 / 28672 B)</span>
-        </div>
-        <div class="health-item">
-          <span class="label" data-i18n>SUPPLY CHAIN</span>
-          <span class="val" id="healthCosign" data-i18n>COSIGN BUNDLE PRESENT</span>
-        </div>
-        <div class="health-item">
-          <span class="label">SBOM</span>
-          <span class="val" id="healthSbom" data-i18n>SPDX SBOM ATTACHED</span>
-        </div>
-      </div>
-
-      <div class="workbench-container">
-        <div class="workbench-grid">
-          <div class="panel-card stack">
-            <div class="panel-head mono">
-              <span data-i18n>FIRMWARE &amp; PORT CONTROL</span>
-              <span id="baudReadout" class="accent">57600 BAUD</span>
-            </div>
-
-            <div class="field">
-              <label for="firmwareFile" class="mono field-label" data-i18n>FIRMWARE IMAGE (.HEX / .BIN)</label>
-              <input type="file" id="firmwareFile" accept=".hex,.bin" class="file-input mono" />
-              <span class="mono field-hint" id="fileHint" data-i18n>No firmware loaded. Select a .hex release image.</span>
-            </div>
-
-            <div class="verify-panel mono" id="verifyPanel" data-state="idle" aria-live="polite">
-              <div class="verify-row">
-                <span class="label" data-i18n>INTEGRITY</span>
-                <span class="val" id="verifyStatus" data-i18n>NO IMAGE LOADED</span>
-              </div>
-              <div class="verify-row">
-                <span class="label">SHA-256</span>
-                <span class="val" id="verifySha256">—</span>
-              </div>
-              <div class="verify-row">
-                <span class="label" data-i18n>BOARD CHECK</span>
-                <span class="val" id="verifyBoard">—</span>
-              </div>
-              <div class="verify-row">
-                <span class="label" data-i18n>SIGNATURE</span>
-                <span class="val" id="verifySignature" data-i18n>Verify Cosign offline via scripts/verify_release.py --cosign</span>
-              </div>
-            </div>
-
-            <div class="workbench-actions">
-              <button type="button" id="connectBtn" class="btn btn-primary" data-i18n>Connect USB Serial</button>
-              <button type="button" id="disconnectBtn" class="btn btn-ghost" hidden data-i18n>Disconnect</button>
-              <button type="button" id="bootloaderBtn" class="btn btn-ghost mono" data-i18n>1200 bps Caterina Reset</button>
-              <button type="button" id="fetchReleaseBtn" class="btn btn-ghost mono" data-i18n>Fetch Release .HEX</button>
-              <button type="button" id="flashBtn" class="btn btn-primary mono" disabled data-i18n>Flash Firmware</button>
-            </div>
-
-            <div class="progress-block">
-              <div class="progress-meta mono">
-                <span id="statusLine" data-i18n>IDLE</span>
-                <span id="progressPct">0%</span>
-              </div>
-              <div class="progress-wrap" role="progressbar" aria-label="Firmware upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack" data-i18n-aria-label>
-                <div class="progress-bar" id="progressBar"></div>
-              </div>
-            </div>
-          </div>
-
-          <div class="panel-card serial-panel">
-            <div class="term-bar mono">
-              <span data-i18n>SERIAL CONSOLE // WEB SERIAL</span>
-              <button type="button" id="clearLogBtn" class="btn-inline mono" data-i18n>CLEAR LOG</button>
-            </div>
-            <pre id="logOutput" class="term-output mono" tabindex="0" aria-live="polite"></pre>
-          </div>
-        </div>
-      </div>
-
-      <ol class="steps-grid">
-        <li class="step-card">
-          <div class="step-num mono" data-i18n>STEP 01</div>
-          <h3 data-i18n>Load &amp; Verify Image</h3>
-          <p>
-            <span data-i18n>Click</span> <strong data-i18n>Fetch Release .HEX</strong> <span data-i18n>for automatic SHA-256 verification, or load</span> <code>firmware-pro_micro_hid.hex</code> / <code>firmware-leonardo_hid.hex</code> <span data-i18n>from GitHub Releases.</span>
-          </p>
-          <div class="step-meta mono" data-i18n>FORMAT: INTEL HEX / 28 KB MAX</div>
-        </li>
-
-        <li class="step-card">
-          <div class="step-num mono" data-i18n>STEP 02</div>
-          <h3 data-i18n>Trigger 1200 bps Reset</h3>
-          <p>
-            <span data-i18n>Click</span> <strong data-i18n>1200 bps Caterina Reset</strong> <span data-i18n>to pulse the port and open the 8-second ATmega32U4 bootloader window.</span>
-          </p>
-          <div class="step-meta mono" data-i18n>WINDOW: 8 SECONDS // CATERINA</div>
-        </li>
-
-        <li class="step-card">
-          <div class="step-num mono" data-i18n>STEP 03</div>
-          <h3 data-i18n>Connect &amp; Stream</h3>
-          <p>
-            <span data-i18n>Click</span> <strong data-i18n>Connect USB Serial</strong><span data-i18n>, pick the bootloader port at</span> <code>57600</code> <span data-i18n>baud, and click</span> <strong data-i18n>Flash Firmware</strong>.
-          </p>
-          <div class="step-meta mono" data-i18n>MODE: AVR109 0x0D ACK VERIFIED</div>
-        </li>
-      </ol>
-    </section>
-
-    <!-- 03 // INTERACTIVE LEARNING LAB & PAYLOAD SIMULATOR -->
-    <section class="section container" id="simulator">
-      <div class="section-head">
-        <span class="mono section-index" data-i18n>INTERACTIVE LEARNING LAB &amp; SIMULATOR</span>
-        <h2 data-i18n>Safe zero-HID walkthroughs &amp; wire frames.</h2>
-      </div>
-
-      <div class="panel-card stack lab-card">
-        <div class="mono sim-label" data-i18n>SAFE ZERO-HID LEARNING LAB (SAFETY STATE MACHINE)</div>
-        <div class="tablist mono" id="labSteps" role="tablist" aria-label="Learning Lab Steps" data-i18n-aria-label>
-          <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-lab-index="0" data-i18n>01 · Safe Boot</button>
-          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="1" data-i18n>02 · Confirm &amp; Arm</button>
-          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="2" data-i18n>03 · Framed Macro</button>
-          <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-lab-index="3" data-i18n>04 · Pin 4 E-Stop</button>
-        </div>
-        <p id="labDetail" data-i18n>ATmega32U4 boots in SAFETY_PASSIVE (SAFE_MODE_DEFAULT=1).</p>
-        <div class="lab-io mono">
-          <div><span class="label" data-i18n>WIRE PAYLOAD</span> <code id="labCmd">type "hello"</code></div>
-          <div><span class="label" data-i18n>MCU RESPONSE</span> <code id="labAck">TX ACK [0x02 0x01 0x01 0x00 0x04 0x03]</code></div>
-        </div>
-      </div>
-
-      <div class="sim-container">
-        <div class="sim-shell">
-          <div class="sim-controls">
-            <div class="mono sim-label" data-i18n>SELECT PAYLOAD PRESET</div>
-            <div class="tablist mono" id="simPresets" role="tablist" aria-label="Simulator Presets" data-i18n-aria-label>
-              <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-preset="chain">CHAIN_DEPLOY.otter</button>
-              <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-preset="haptic">HAPTIC_MACRO.otter</button>
-              <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-preset="jiggler">JIGGLER_MOUSE.otter</button>
-              <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-preset="safety">SAFETY_ESTOP.otter</button>
-            </div>
-
-            <pre class="sim-code mono" id="simCode" tabindex="0"></pre>
-
-            <button type="button" class="btn btn-primary mono" id="runSimBtn">
-              <span data-i18n>EXECUTE SIMULATION</span>
-            </button>
-          </div>
-
-          <div class="sim-terminal">
-            <div class="term-bar mono">
-              <span data-i18n>VIRTUAL HOST // ATMEGA32U4 HID</span>
-              <span id="simState" class="accent" data-i18n>IDLE</span>
-            </div>
-            <div class="term-output mono" id="termOutput" aria-live="polite">
-              <div class="dim" data-i18n>// Waiting for BLE 0xFFE1 frame...</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 04 // HARDWARE ARCHITECTURE & WIRING -->
-    <section class="section container" id="hardware">
-      <div class="section-head">
-        <span class="mono section-index" data-i18n>HARDWARE &amp; WIRING</span>
-        <h2 data-i18n>Dual-chip HID with 3.3V BLE isolation &amp; Rev 1.2 safety.</h2>
-        <a href="#enclosure-viewer" class="enclosure-jump inline-link" data-i18n>Open the 3D enclosure viewer</a>
       </div>
 
       <div class="specs-container">
         <div class="specs-grid">
           <article class="spec-card span-2">
-            <span class="mono card-kicker" data-i18n>PINOUT &amp; LOGIC LEVEL</span>
-            <h3 data-i18n>ATmega32U4 to HM-10 UART Bridge</h3>
+            <h3 data-i18n>Wire the Bluetooth module</h3>
             <p>
               <span data-i18n>Connect HM-10</span> <code>TX</code> <span data-i18n>directly to Pro Micro</span> <code>Pin 0 (RX1)</code><span data-i18n>. Route 5V</span> <code>Pin 1 (TX1)</code> <span data-i18n>through a</span> <code>1kΩ / 2kΩ</code> <span data-i18n>resistor voltage divider before HM-10</span> <code>RX</code> <span data-i18n>to protect the 3.3V BLE receiver IC.</span>
             </p>
           </article>
 
           <article class="spec-card">
-            <span class="mono card-kicker" data-i18n>WIRE PROTOCOL</span>
-            <div class="big-stat mono">384<span class="unit" data-i18n>BYTES</span></div>
+            <div class="big-stat mono">384<span class="unit" data-i18n>bytes</span></div>
             <p><span data-i18n>Max framed payload per RubberOtter v1</span> <code>STX/ETX</code> <span data-i18n>XOR packet with 6-byte ACK replies.</span></p>
           </article>
 
           <article class="spec-card">
-            <span class="mono card-kicker" data-i18n>HAPTIC &amp; SAFETY PINS</span>
-            <h3 data-i18n>Pin 2 Haptics · Pin 3/4 Safety</h3>
+            <h3 data-i18n>Motor and safety pins</h3>
             <p><code>Pin 2</code> <span data-i18n>drives a coin vibration motor via MOSFET; Rev 1.2 adds</span> <code>Pin 3</code> <span data-i18n>Confirm and</span> <code>Pin 4</code> <span data-i18n>sticky hardware E-Stop.</span></p>
           </article>
 
           <article class="spec-card span-2">
-            <span class="mono card-kicker" data-i18n>OPEN HARDWARE SOURCES</span>
-            <h3 data-i18n>KiCad 8, OpenSCAD &amp; Versioned BOM</h3>
+            <h3 data-i18n>Open hardware sources</h3>
             <p>
               <span data-i18n>Inspect editable</span> <code>hardware/enclosure/rubberotter-enclosure.scad</code>, <code>hardware/kicad/rubberotter-rev1.kicad_sch</code><span data-i18n>, and</span> <code>hardware/bom-rev1.2.csv</code> <span data-i18n>in the</span> <a href="./docs/hardware-revisions/" class="inline-link" data-i18n>Hardware Revisions &amp; QC Guide</a>.
             </p>
           </article>
         </div>
       </div>
+      </div>
     </section>
 
     <section class="section container" id="enclosure-viewer" aria-labelledby="enclosureHeading">
       <div class="section-head">
-        <h2 id="enclosureHeading" data-i18n>Inspect the enclosure in 3D.</h2>
+        <h2 id="enclosureHeading" data-i18n>Inspect the enclosure in 3D</h2>
         <p class="enclosure-intro" data-i18n>Inspect the chamfered Rev 1.2 enclosure assembled or one shell at a time. Check the model against your hardware before printing.</p>
       </div>
 
@@ -542,80 +556,77 @@
       <noscript><p class="field-hint">Enable JavaScript to use the 3D preview. You can still download the models.</p></noscript>
     </section>
 
-    <!-- 05 // BROWSER DIAGNOSTICS & READINESS -->
-    <section class="section container" id="diagnostics">
-      <div class="section-head">
-        <span class="mono section-index" data-i18n>BROWSER DIAGNOSTICS</span>
-        <h2 data-i18n>Environment readiness &amp; privacy-safe diagnostics.</h2>
-      </div>
-
-      <div class="panel-card stack">
-        <div class="diag-grid mono">
-          <div><span class="label">WEB SERIAL API</span><span class="val" id="diagSerial" data-i18n>Checking...</span></div>
-          <div><span class="label">WEB CRYPTO SHA-256</span><span class="val" id="diagCrypto" data-i18n>Checking...</span></div>
-          <div><span class="label" data-i18n>CONTEXT</span><span class="val" id="diagContext" data-i18n>Checking...</span></div>
-          <div><span class="label" data-i18n>RELEASE API</span><span class="val" id="diagRelease" data-i18n>Loading...</span></div>
-          <div><span class="label" data-i18n>LAST AVR109 ACK</span><span class="val" id="diagLatency" data-i18n>Not measured yet</span></div>
-        </div>
-        <div class="workbench-actions">
-          <button type="button" id="copyDiagBtn" class="btn btn-ghost mono" data-i18n>Copy Privacy-Safe Diagnostic Summary</button>
-          <button type="button" id="downloadDiagBtn" class="btn btn-ghost mono" data-i18n>Download Diagnostic JSON</button>
-          <span id="copyDiagStatus" class="mono field-hint" aria-live="polite"></span>
-        </div>
-      </div>
-    </section>
-
-    <!-- 06 // CLI, MCP, PYTHON SDK & ECOSYSTEM -->
+    <!-- Cli, mcp, python sdk & ecosystem -->
     <section class="section container" id="ecosystem">
       <div class="section-head">
-        <span class="mono section-index" data-i18n>CLI, MCP, PYTHON SDK &amp; ECOSYSTEM</span>
-        <h2 data-i18n>Control from terminal, Python, AI agents, or RubberDeck.</h2>
+        <h2 data-i18n>Control it from code</h2>
       </div>
 
       <div class="code-shell">
         <div class="code-tabs-bar">
-          <div class="tablist mono" id="usageTabs" role="tablist" aria-label="Client Interface" data-i18n-aria-label>
-            <button type="button" class="tab-btn mono" role="tab" aria-selected="true" data-usage="cli">CLI // rubberotter</button>
-            <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-usage="mcp">MCP // rubberotter mcp</button>
-            <button type="button" class="tab-btn mono" role="tab" aria-selected="false" data-usage="sdk">PYTHON SDK</button>
+          <div class="tablist" id="usageTabs" role="tablist" aria-label="Client Interface" data-i18n-aria-label>
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-i18n data-usage="cli">Command line</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-i18n data-usage="mcp">MCP server</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-usage="sdk">Python SDK</button>
           </div>
           <span class="copy-wrap">
-            <button type="button" class="copy-btn mono" id="copyUsageBtn" command="--copy" commandfor="usageCode" data-i18n>COPY</button>
-            <span class="copy-tip mono" role="status"></span>
+            <button type="button" class="copy-btn" id="copyUsageBtn" command="--copy" commandfor="usageCode" data-i18n>Copy</button>
+            <span class="copy-tip" role="status"></span>
           </span>
         </div>
 
         <pre class="sim-code mono usage-code" id="usageCode" tabindex="0"></pre>
 
-        <div class="usage-meta mono" id="usageMeta">
+        <div class="usage-meta" id="usageMeta">
           <span data-i18n>Install via</span> <code>brew install AtaCanYmc/tap/rubberotter</code> <span data-i18n>or</span> <code>pip install rubberotter</code><span data-i18n>. Supports BLE 0xFFE0 via Bleak and USB CDC via PySerial.</span>
         </div>
       </div>
     </section>
 
-    <!-- 07 // SECURITY & RELEASES -->
+    <!-- Security & releases -->
     <section class="section container" id="security">
       <div class="section-head">
-        <span class="mono section-index" data-i18n>SECURITY &amp; VERIFIED RELEASES</span>
-        <h2 data-i18n>Explicit hardware boundaries &amp; Cosign provenance.</h2>
+        <h2 data-i18n>Know the limits before you use it</h2>
       </div>
 
       <div class="specs-grid">
         <article class="spec-card">
-          <span class="mono card-kicker" data-i18n>HM-10 RF BOUNDARY</span>
-          <h3 data-i18n>Unencrypted BLE UART Warning</h3>
+          <h3 data-i18n>Bluetooth is not encrypted on HM-10</h3>
           <p>
             <span data-i18n>Stock HM-10 modules have no RF encryption. In untrusted RF environments, compile with</span> <code>-D REQUIRE_PHYSICAL_CONFIRM=1</code> <span data-i18n>(Pin 3/4 Rev 1.2) or use</span> <a href="https://github.com/AtaCanYmc/RubberOrca" target="_blank" rel="noopener noreferrer" class="inline-link">RubberOrca</a>.
           </p>
         </article>
         <article class="spec-card">
-          <span class="mono card-kicker" data-i18n>OFFLINE VERIFICATION</span>
-          <h3>Sigstore Cosign &amp; SPDX SBOM</h3>
+          <h3 data-i18n>Releases are signed</h3>
           <p>
             <span data-i18n>Verify downloaded releases offline with</span> <code>python3 scripts/verify_release.py --cosign</code> <span data-i18n>and inspect</span> <a href="./docs/release-evidence/" class="inline-link" data-i18n>Release Evidence Baseline</a>.
           </p>
         </article>
       </div>
+    </section>
+
+    <section class="section container" id="evidence" aria-labelledby="evidenceHeading">
+      <div class="section-head">
+        <h2 id="evidenceHeading" data-i18n>What has been tested, and what has not</h2>
+        <p class="section-intro" data-i18n>Simulator and CI results are not hardware results, so they are listed separately.</p>
+      </div>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-labelledby="evidenceHeading">
+        <table class="evidence">
+          <thead>
+            <tr><th scope="col" data-i18n>Check</th><th scope="col" data-i18n>Result</th><th scope="col" data-i18n>Where it ran</th></tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n>Flash, arm, disarm, and E-Stop commands over USB</td><td data-i18n>5 of 5 checks passed</td><td data-i18n>Pro Micro, 13 December 2026</td></tr>
+            <tr><td data-i18n>Safety status queries across three USB sessions</td><td data-i18n>300 of 300 answered</td><td data-i18n>Pro Micro, 13 December 2026</td></tr>
+            <tr><td data-i18n>Firmware builds for all six targets</td><td data-i18n>Checked on every firmware change</td><td>GitHub Actions</td></tr>
+            <tr><td data-i18n>Python SDK on Linux, macOS, and Windows</td><td data-i18n>Checked on every Python change</td><td>GitHub Actions</td></tr>
+            <tr class="pending"><td data-i18n>Bluetooth link, physical buttons, vibration motor</td><td data-i18n>Not recorded yet</td><td data-i18n>Needs a bench test</td></tr>
+            <tr class="pending"><td data-i18n>Long-duration and electrical (ESD) tests</td><td data-i18n>Not recorded yet</td><td data-i18n>Needs a bench test</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><a href="./docs/hil-bench-2026-12-13/" class="enclosure-jump inline-link" data-i18n>Read the bench record</a></p>
     </section>
 
     <section class="section container" id="skills" aria-labelledby="skillsHeading">
@@ -652,32 +663,31 @@
       </ul>
     </section>
 
-    <!-- 08 // COMMUNITY & CLICK-TO-LOAD WALKTHROUGH VIDEO -->
+    <!-- Community & click-to-load walkthrough video -->
     <section class="section container" id="community">
       <div class="section-head">
-        <span class="mono section-index" data-i18n>COMMUNITY &amp; LAUNCH WALKTHROUGH</span>
-        <h2 data-i18n>Documentation, discussions, and 30-second overview.</h2>
+        <h2 data-i18n>Watch the 30-second overview</h2>
       </div>
 
       <div class="yt-facade" id="ytFacade">
-        <button type="button" class="yt-facade-btn mono" id="ytFacadeBtn" data-video-id="ODv8zLot6Ss">
-          <span data-i18n>PLAY LAUNCH WALKTHROUGH (YOUTUBE-NOCOOKIE)</span>
-          <span class="field-hint" data-i18n>Click to load embedded player — zero third-party requests until clicked.</span>
+        <button type="button" class="yt-facade-btn" id="ytFacadeBtn" data-video-id="ODv8zLot6Ss">
+          <span data-i18n>Play video</span>
+          <span class="field-hint" data-i18n>Loads from YouTube only when you press play.</span>
         </button>
       </div>
     </section>
   </main>
 
-  <footer class="footer container mono">
-    <div data-i18n>RUBBEROTTER // ATMEGA32U4 HID HARDWARE PLATFORM</div>
+  <footer class="footer container">
+    <div data-i18n>RubberOtter is open source under the Apache 2.0 license.</div>
     <div class="footer-links">
-      <a href="./docs/" data-i18n>DOCS PORTAL</a>
-      <a href="https://github.com/AtaCanYmc/RubberOtter" target="_blank" rel="noopener noreferrer" data-i18n>REPOSITORY</a>
-      <a href="https://github.com/AtaCanYmc/RubberOtter/releases" target="_blank" rel="noopener noreferrer" data-i18n>RELEASES</a>
-      <a href="https://github.com/AtaCanYmc/RubberOtter/discussions" target="_blank" rel="noopener noreferrer" data-i18n>DISCUSSIONS</a>
-      <a href="https://pypi.org/project/rubberotter/" target="_blank" rel="noopener noreferrer">PYPI</a>
-      <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer">RUBBERDECK</a>
-      <a href="./llms.txt">LLMS.TXT</a>
+      <a href="./docs/" data-i18n>Docs</a>
+      <a href="https://github.com/AtaCanYmc/RubberOtter" target="_blank" rel="noopener noreferrer" data-i18n>Repository</a>
+      <a href="https://github.com/AtaCanYmc/RubberOtter/releases" target="_blank" rel="noopener noreferrer" data-i18n>Releases</a>
+      <a href="https://github.com/AtaCanYmc/RubberOtter/discussions" target="_blank" rel="noopener noreferrer" data-i18n>Discussions</a>
+      <a href="https://pypi.org/project/rubberotter/" target="_blank" rel="noopener noreferrer">PyPI</a>
+      <a href="https://atacanymc.github.io/RubberDeck/" target="_blank" rel="noopener noreferrer">RubberDeck</a>
+      <a href="./llms.txt">llms.txt</a>
     </div>
   </footer>
 

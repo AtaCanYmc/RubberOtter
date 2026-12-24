@@ -55,7 +55,7 @@ export function initFlasher({
 
   function log(level, message) {
     if (!logOutput) return;
-    const ts = new Date().toLocaleTimeString("en-GB", { hour12: false });
+    const ts = new Date().toTimeString().slice(0, 8);
     logOutput.textContent += `[${ts}] [${level}] ${message}\n`;
     logOutput.scrollTop = logOutput.scrollHeight;
   }
@@ -85,10 +85,10 @@ export function initFlasher({
   function renderReleaseHealth(summary) {
     if (!summary) return;
     if (cosignBadgeEl) {
-      setText(cosignBadgeEl, summary.hasSigstore ? "COSIGN BUNDLE PRESENT" : "COSIGN CHECK OFFLINE");
+      setText(cosignBadgeEl, summary.hasSigstore ? "Cosign bundle attached" : "Check on GitHub");
     }
     if (sbomBadgeEl) {
-      setText(sbomBadgeEl, summary.hasSbom ? "SPDX SBOM ATTACHED" : "SBOM ON RELEASE");
+      setText(sbomBadgeEl, summary.hasSbom ? "SPDX SBOM attached" : "Check on GitHub");
     }
   }
 
@@ -96,7 +96,7 @@ export function initFlasher({
     if (!verifyPanel) return;
     if (override) {
       verifyPanel.setAttribute("data-state", override.state || "error");
-      setText(verifyStatus, override.status || "BLOCKED");
+      setText(verifyStatus, override.status || "Blocked");
       if (verifySha256) verifySha256.textContent = override.sha256 || "—";
       if (verifyBoard) verifyBoard.textContent = override.board || "—";
       setText(verifySignature, "{detail}", { detail: override.signature || "—" });
@@ -104,7 +104,7 @@ export function initFlasher({
     }
     if (!loadedMeta) {
       verifyPanel.setAttribute("data-state", "idle");
-      setText(verifyStatus, "NO IMAGE LOADED");
+      setText(verifyStatus, "No file loaded");
       if (verifySha256) verifySha256.textContent = "—";
       if (verifyBoard) verifyBoard.textContent = "—";
       setText(verifySignature, "Verify Cosign offline via scripts/verify_release.py --cosign");
@@ -112,16 +112,16 @@ export function initFlasher({
     }
     const boardOk = loadedMeta.boardCheck && loadedMeta.boardCheck.compatible;
     let state = "verified";
-    let statusText = "SHA-256 VERIFIED (SubtleCrypto)";
+    let statusText = "SHA-256 verified";
     if (!boardOk) {
       state = "error";
-      statusText = "BLOCKED: BOARD MISMATCH";
+      statusText = "Blocked: wrong board";
     } else if (loadedMeta.source === "release" && !loadedMeta.checksumVerified) {
       state = "error";
-      statusText = "BLOCKED: CHECKSUM UNVERIFIED";
+      statusText = "Blocked: checksum not verified";
     } else if (loadedMeta.source === "local") {
       state = "warn";
-      statusText = "LOCAL IMAGE (UNVERIFIED SIGNATURE)";
+      statusText = "Local file, signature not verified";
     }
     verifyPanel.setAttribute("data-state", state);
     setText(verifyStatus, statusText);
@@ -180,7 +180,7 @@ export function initFlasher({
         const selected = await nav.serial.requestPort();
         await selected.open({ baudRate: selectedBaud });
         port = selected;
-        setStatus("CONNECTED @ {baud} BAUD", 0, { baud: selectedBaud });
+        setStatus("Connected at {baud} baud", 0, { baud: selectedBaud });
         log("OK", `Serial port opened at ${selectedBaud} baud for ${selectedBoard.toUpperCase()}.`);
         refreshButtons();
       } catch (err) {
@@ -199,7 +199,7 @@ export function initFlasher({
         log("ERROR", err instanceof Error ? err.message : String(err));
       } finally {
         port = null;
-        setStatus("DISCONNECTED", 0);
+        setStatus("Disconnected", 0);
         refreshButtons();
       }
     });
@@ -217,7 +217,7 @@ export function initFlasher({
         await targetPort.open({ baudRate: 1200 });
         await new Promise((resolve) => setTimeout(resolve, 200));
         await targetPort.close();
-        setStatus("BOOTLOADER ACTIVE (8s WINDOW)", 0);
+        setStatus("Bootloader active for 8 seconds", 0);
         log("OK", "1200 bps reset pulse sent. Scanning for Caterina bootloader port...");
         let reconnected = false;
         for (let i = 0; i < 10; i++) {
@@ -229,7 +229,7 @@ export function initFlasher({
               await candidate.open({ baudRate: 57600 });
               port = candidate;
               reconnected = true;
-              setStatus("BOOTLOADER PORT READY", 0);
+              setStatus("Bootloader port ready", 0);
               log("OK", "Auto-connected to Caterina bootloader port. Click Flash Firmware.");
               break;
             } catch {
@@ -297,7 +297,7 @@ export function initFlasher({
         log("ERROR", `Rejected ${file.name}: ${msg}`);
         renderVerification({
           state: "error",
-          status: "BLOCKED: INVALID IMAGE",
+          status: "Blocked: invalid firmware file",
           sha256: "—",
           board: file.name,
           signature: msg,
@@ -345,7 +345,7 @@ export function initFlasher({
         log("ERROR", `Release verification failed: ${msg}`);
         renderVerification({
           state: "error",
-          status: "BLOCKED: VERIFICATION FAILED",
+          status: "Blocked: verification failed",
           sha256: "—",
           board: boardKey.toUpperCase(),
           signature: msg,
@@ -361,22 +361,22 @@ export function initFlasher({
     flashBtn.addEventListener("click", async () => {
       if (!isFlashAllowed() || !port.writable) return;
       flashBtn.disabled = true;
-      setStatus("FLASHING AVR109...", 5);
+      setStatus("Flashing...", 5);
       try {
         const result = await avr109Flash(
           port,
           firmwareBytes,
-          (pct) => setStatus("FLASHING {progress}%", pct, { progress: pct }),
+          (pct) => setStatus("Flashing {progress}%", pct, { progress: pct }),
           log
         );
         if (typeof result?.firstPageAckMs === "number") {
           onLatencyRecorded(result.firstPageAckMs);
         }
         log("OK", `Flashed ${firmwareBytes.length} bytes via AVR109 to ${getSelectedBoard().toUpperCase()}.`);
-        setStatus("COMPLETE", 100);
+        setStatus("Complete", 100);
       } catch (err) {
         log("ERROR", `Flash failed: ${err instanceof Error ? err.message : String(err)}`);
-        setStatus("ERROR", 0);
+        setStatus("Error", 0);
       } finally {
         refreshButtons();
       }

@@ -1,6 +1,6 @@
-# 📦 Rubber Otter — Unified Protocol Specification
+# Wire Protocol Specification (v1)
 
-The Rubber Otter ecosystem uses a hybrid communication protocol designed for low-latency, robust transmission over **Bluetooth Low Energy (HM-10 / BT05 GATT)** and **USB CDC Serial**.
+RubberOtter uses a hybrid communication protocol designed for low-latency, robust transmission over **Bluetooth Low Energy (HM-10 / BT05 GATT)** and **USB CDC Serial**.
 
 ---
 
@@ -32,8 +32,8 @@ Every multi-byte command frame follows this strict framing format:
 | **STX** | 1 byte | `0x02` | Start of Transmission marker |
 | **VERSION** | 1 byte | `0x01` | Protocol specification version |
 | **SEQ** | 1 byte | `uint8_t` | Frame sequence number echoed back in ACK |
-| **LENGTH** | 2 bytes | `uint16_t` | **Big-endian** (`LEN_HI`, `LEN_LO`) payload byte count ($N \le 384$) |
-| **PAYLOAD** | $N$ bytes | ASCII String | Command string (e.g. `type "Hello"`) |
+| **LENGTH** | 2 bytes | `uint16_t` | **Big-endian** (`LEN_HI`, `LEN_LO`) payload byte count (at most 384) |
+| **PAYLOAD** | N bytes | ASCII String | Command string (e.g. `type "Hello"`) |
 | **CHECKSUM**| 1 byte | `uint8_t` | Cumulative XOR over **PAYLOAD bytes only** |
 | **ETX** | 1 byte | `0x03` | End of Transmission marker |
 
@@ -82,8 +82,8 @@ Firmware up to 1.8.0 does not split chains: it runs only the first command and c
 | `hold <key>` | Modifier key name | Presses and holds a key |
 | `release <key>` / `all` | Key name or `all` | Releases held key(s) |
 | `combo <keys...>` | Space-delimited key list (e.g., `gui r`) | Executes a multi-key simultaneous shortcut |
-| `delay <ms>` | Milliseconds ($1 \le ms \le 65535$) | Pauses execution on MCU |
-| `vibrate <ms>` | Milliseconds ($10 \le ms \le 1000$) | Triggers haptic vibration pulse |
+| `delay <ms>` | Milliseconds (1 to 65535) | Pauses execution on MCU |
+| `vibrate <ms>` | Milliseconds (10 to 1000) | Triggers haptic vibration pulse |
 | `mouse click <btn>` | `left`, `right`, `middle` | Virtual mouse click |
 | `mouse move <x> <y>` | Delta X, Delta Y | Moves cursor relative to current position |
 | `mouse scroll <amount>` | Positive = up, negative = down | Scrolls the mouse wheel |
