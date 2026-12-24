@@ -188,8 +188,8 @@ asyncio.run(run())
 | `rubberotter type` | `"<text>"` | Sends keystroke injection payload. |
 | `rubberotter send` | `"<command>"` | Sends a raw framed protocol command string. |
 | `rubberotter vibrate` | `<ms>` | Triggers vibration motor for duration in milliseconds. |
-| `rubberotter jiggler` | `on \| off \| toggle` | Controls background mouse jiggler mode. |
-| `rubberotter macro` | `list \| run \| save` | Manages EEPROM non-volatile macro slots. |
+| `rubberotter jiggler` | `start \| stop \| toggle` | Controls background mouse jiggler mode. |
+| `rubberotter macro` | `run \| save` | Manages EEPROM non-volatile macro slots. |
 | `rubberotter serve` | `[--web-port 8080]` | Launches local OtterDeck web control panel. |
 | `rubberotter mcp` | `[--list-tools]` | Starts Model Context Protocol stdio server. |
 

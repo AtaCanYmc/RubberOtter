@@ -15,6 +15,12 @@ class TestWebDashboardAPI(unittest.TestCase):
     API_TOKEN = "test-secret-token"
 
     def setUp(self):
+        # Real Bluetooth access aborts the test process on macOS without permission.
+        ble_scan = patch(
+            "rubberotter.scanner.scan_ble_devices_async", return_value={"error": None, "devices": []}
+        )
+        ble_scan.start()
+        self.addCleanup(ble_scan.stop)
         self.app = create_app(api_token=self.API_TOKEN, require_confirmation=True)
         self.client = self.app.test_client()
         self.auth_headers = {"Authorization": f"Bearer {self.API_TOKEN}"}
@@ -140,9 +146,13 @@ class TestWebDashboardAPI(unittest.TestCase):
         self.assertEqual(res.status_code, 200)
         mock_send.assert_called_with("macro define m0 {type 'hi'}", raw=None, no_ack=None)
 
-        # Test /api/macro/list
-        res = self.client.get("/api/macro/list", headers=self.auth_headers)
-        self.assertEqual(res.status_code, 200)
+        # Deprecated /api/macro/list fails without contacting the device
+        mock_send.reset_mock()
+        for method in (self.client.get, self.client.post):
+            res = method("/api/macro/list", headers=self.auth_headers)
+            self.assertEqual(res.status_code, 501)
+            self.assertEqual(json.loads(res.data)["error_code"], "ERR_NOT_SUPPORTED")
+        mock_send.assert_not_called()
 
     def test_non_object_json_body_rejected(self):
         res = self.client.post(

@@ -27,7 +27,7 @@ The **Rubber Otter CLI** is a feature-rich, production-grade management tool for
 
 - 🔌 **Auto-Discovery**: Automatically detects connected USB CDC Serial ports and nearby HM-10 / BT05 BLE modules.
 - 📦 **Binary Framing**: Encapsulates raw payload strings in STX/ETX framed packets with XOR checksum validation.
-- 💾 **EEPROM Macro Management**: Save, run, and list persistent payloads (`m0`..`m5`) on the target MCU.
+- 💾 **EEPROM Macro Management**: Save and run persistent payloads (`m0`..`m5`) on the target MCU.
 - 🐭 **Mouse & Jiggler Controls**: Execute mouse movement, clicks, and non-blocking mouse jiggler mode.
 - 📳 **Haptic Feedback**: Trigger vibration motor bursts directly over CLI commands.
 - 💬 **Interactive REPL Shell**: Autocomplete commands with history support via `otter shell`.
@@ -106,9 +106,6 @@ python3 scripts/cli.py type "Hello from Rubber Otter CLI!\n"
 Manages EEPROM persistent macro slots (`m0`..`m5`).
 
 ```bash
-# List persistent macros stored in EEPROM
-python3 scripts/cli.py macro list
-
 # Save command sequence into macro slot m0
 python3 scripts/cli.py macro save m0 '{type "unlock_pass\n"}'
 

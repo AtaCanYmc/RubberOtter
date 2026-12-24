@@ -35,7 +35,7 @@ Asynchronous Python Client wrapper for Rubber Otter MCU device.
 - `jiggler_stop(self) -> dict[str, typing.Any]` — Stops non-blocking Mouse Jiggler mode.
 - `jiggler_toggle(self) -> dict[str, typing.Any]` — Toggles non-blocking Mouse Jiggler mode.
 - `jiggler_toggle_async(self) -> dict[str, typing.Any]`
-- `macro_list(self) -> dict[str, typing.Any]` — Lists persistent EEPROM macros stored on target MCU.
+- `macro_list(self) -> dict[str, typing.Any]` — Deprecated: always returns an error because the firmware cannot list macros.
 - `macro_run(self, slot: str) -> dict[str, typing.Any]` — Executes persistent EEPROM macro slot (e.g., m0..m5).
 - `macro_save(self, slot: str, body_command: str) -> dict[str, typing.Any]` — Saves command sequence into persistent EEPROM macro slot (e.g., m0..m5).
 - `mouse_click(self, button: str = 'left') -> dict[str, typing.Any]` — Clicks mouse button ('left', 'right', 'middle').
@@ -72,7 +72,7 @@ Primary Synchronous Python Client for Rubber Otter MCU device.
 - `jiggler_start(self) -> dict[str, typing.Any]` — Starts non-blocking Mouse Jiggler mode.
 - `jiggler_stop(self) -> dict[str, typing.Any]` — Stops non-blocking Mouse Jiggler mode.
 - `jiggler_toggle(self) -> dict[str, typing.Any]` — Toggles non-blocking Mouse Jiggler mode.
-- `macro_list(self) -> dict[str, typing.Any]` — Lists persistent EEPROM macros stored on target MCU.
+- `macro_list(self) -> dict[str, typing.Any]` — Deprecated: always returns an error because the firmware cannot list macros.
 - `macro_run(self, slot: str) -> dict[str, typing.Any]` — Executes persistent EEPROM macro slot (e.g., m0..m5).
 - `macro_save(self, slot: str, body_command: str) -> dict[str, typing.Any]` — Saves command sequence into persistent EEPROM macro slot (e.g., m0..m5).
 - `mouse_click(self, button: str = 'left') -> dict[str, typing.Any]` — Clicks mouse button ('left', 'right', 'middle').

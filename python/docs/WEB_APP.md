@@ -46,6 +46,6 @@ Open **[http://localhost:8080](http://localhost:8080)** in your web browser.
 | `/api/jiggler` | `POST` | Controls background Mouse Jiggler | `{"action": "toggle"}` |
 | `/api/vibrate` | `POST` | Triggers vibration motor | `{"duration": 150}` |
 | `/api/ble-name` | `POST` | Updates advertised BLE name | `{"name": "Otter_Pro"}` |
-| `/api/macro/list`| `GET/POST`| Fetches all EEPROM macro slots | — |
+| `/api/macro/list`| `GET/POST`| Deprecated: always returns `501` (`ERR_NOT_SUPPORTED`) | — |
 | `/api/macro/run` | `POST` | Runs EEPROM macro slot | `{"slot": "m0"}` |
 | `/api/macro/save`| `POST` | Saves command sequence to EEPROM slot | `{"slot": "m0", "body": "vibrate 150 && type \"Hello\\n\""}` |
