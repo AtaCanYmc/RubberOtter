@@ -15,14 +15,14 @@ export const LEARNING_LABS = [
   },
   {
     id: "arm-device",
-    title: "02 · Confirm & Arm",
+    title: "2. You arm it",
     command: "safety arm  # or press physical Pin 3",
     explanation: "Pressing Pin 3 (or sending safety arm when REQUIRE_PHYSICAL_CONFIRM=0) transitions PASSIVE -> ARMED.",
     ack: "TX ACK [0x02 0x01 0x02 0x01 0x00 0x03] -> OK (ARMED)",
   },
   {
     id: "macro-define",
-    title: "03 · Framed Macro",
+    title: "3. Commands run",
     command: 'macro define m0 { vibrate 100 && type "git status" && enter }',
     explanation: "Framed payload (<= 384 B) is validated with big-endian length and payload-only XOR checksum before EEPROM storage.",
     ack: "TX ACK [0x02 0x01 0x03 0x01 0x00 0x03] -> OK (EEPROM m0)",
@@ -117,7 +117,7 @@ export function initSimulator({ doc = document, motionQuery }) {
       if (simRunning) return;
       simRunning = true;
       runSimBtn.disabled = true;
-      setText(simState, "SIMULATING");
+      setText(simState, "Running");
       if (termOutput) {
         const start = doc.createElement("div");
         start.className = "dim";
@@ -144,7 +144,7 @@ export function initSimulator({ doc = document, motionQuery }) {
         termOutput.appendChild(done);
       }
 
-      setText(simState, "COMPLETE");
+      setText(simState, "Complete");
       simRunning = false;
       runSimBtn.disabled = false;
     });

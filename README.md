@@ -1,6 +1,4 @@
-<div align="center">
-  <img src="assets/logo.png" alt="RubberOtter Logo" width="180" />
-</div>
+![RubberOtter: a USB keyboard you control over Bluetooth](site/og-card.png)
 
 # RubberOtter
 
@@ -9,37 +7,89 @@
 [![Deploy Flasher](https://github.com/AtaCanYmc/RubberOtter/actions/workflows/cd-github-pages.yml/badge.svg)](https://github.com/AtaCanYmc/RubberOtter/actions/workflows/cd-github-pages.yml)
 [![Release](https://img.shields.io/github/v/release/AtaCanYmc/RubberOtter?include_prereleases&sort=semver)](https://github.com/AtaCanYmc/RubberOtter/releases)
 [![PyPI](https://img.shields.io/pypi/v/rubberotter.svg)](https://pypi.org/project/rubberotter/)
-[![Homebrew](https://img.shields.io/badge/Homebrew-AtaCanYmc%2Ftap%2Frubberotter-FBB040.svg)](https://github.com/AtaCanYmc/homebrew-tap)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-RubberOtter is an open-source ATmega32U4 + HM-10/ESP32 wireless USB Human Interface Device (HID) hardware platform. This repository is focused exclusively on PlatformIO firmware, the ATmega32U4 Caterina 1200 bps Web Serial Flasher, and the `rubberotter` Python SDK, CLI, and MCP server.
+RubberOtter turns a Pro Micro or Arduino Leonardo into a USB keyboard, mouse, and media remote that you control over Bluetooth. Use it as an accessibility switch, a presentation remote, or a hardware layer for test automation. It starts locked and rejects input until you arm it.
 
-![RubberOtter Platform Overview](docs/assets/overview-architecture.svg)
+**[Flash a board](https://atacanymc.com.tr/RubberOtter/#wizard)** · **[Try the simulator](https://atacanymc.com.tr/RubberOtter/#simulator)** · **[Read the docs](https://atacanymc.com.tr/RubberOtter/docs/)** · [Watch the 30-second overview](https://youtu.be/ODv8zLot6Ss)
 
-*[Interactive HTML](docs/assets/overview-architecture.html) · [Watch Launch Video (YouTube)](https://youtu.be/ODv8zLot6Ss)*
+## What is in the box
 
-| Wireless HID (ATmega32U4 + BLE) | Stealth BLE (Open Source) |
-| :---: | :---: |
-| ![Wireless HID](docs/assets/wireless-hid-banner.jpg) | ![Stealth BLE](docs/assets/stealth-ble-banner.jpg) |
+- **Firmware** for the ATmega32U4, with six stored macros, command chaining, and an emergency stop.
+- **A web flasher** that checks SHA-256 and board type before it writes anything. Nothing to install.
+- **A Python SDK and command line** over Bluetooth or USB, plus a simulator that needs no hardware.
+- **An MCP server** with 13 tools for AI assistants, an approval policy, and an audit log that never stores typed text.
+- **Open hardware**: KiCad schematic, printable case in STL and STEP, and a parts list.
 
-## Contents
+## How it works
 
-- [Control PWA and Mobile App](#control-pwa-and-mobile-app-moved-to-rubberdeck)
-- [Repository Layout](#repository-layout)
-- [Quick Start](#quick-start)
-- [Protocol Summary (RubberOtter v1)](#protocol-summary-rubberotter-v1)
-- [Documentation](#documentation)
-- [License](#license)
+![Commands travel from RubberDeck, the Python SDK, or the MCP server to the Bluetooth bridge and ATmega32U4, which acts as a USB keyboard and mouse](docs/assets/overview-architecture.svg)
 
-## Control PWA and Mobile App (Moved to RubberDeck)
+[RubberDeck](https://github.com/AtaCanYmc/RubberDeck) is the companion app for browsers, Android, and iOS. [Open it here](https://atacanymc.github.io/RubberDeck/).
 
-The web control PWA and Capacitor 8 mobile apps (Android/iOS) have moved to the unified standalone repository **[RubberDeck](https://github.com/AtaCanYmc/RubberDeck)**, which controls both RubberOtter and [RubberOrca](https://github.com/AtaCanYmc/RubberOrca) from a single interface.
+## Quick start
 
-- Live Control PWA: https://atacanymc.github.io/RubberDeck/
-- Control PWA Repository: https://github.com/AtaCanYmc/RubberDeck
-- RubberOtter Caterina Web Serial Flasher: https://atacanymc.github.io/RubberOtter/
+**1. Build it.** You need a 5 V Pro Micro or a Leonardo, an HM-10 module, and two resistors. Follow [Getting Started](docs/getting-started.md) for the wiring.
 
-### RubberOtter vs. RubberOrca
+**2. Flash it** from Chrome, Edge, or Opera with the [web flasher](https://atacanymc.com.tr/RubberOtter/#wizard), or build from source:
+
+```bash
+cd firmware
+platformio run -e pro_micro_hid --target upload
+```
+
+**3. Install the tools.**
+
+```bash
+pip install rubberotter
+```
+
+Homebrew works too: `brew install AtaCanYmc/tap/rubberotter`.
+
+**4. Type something.** Run `rubberotter shell`, then enter:
+
+```text
+safety arm
+type "Hello from RubberOtter"
+```
+
+Or do the same from Python:
+
+```python
+from rubberotter import RubberOtter
+
+with RubberOtter() as otter:
+    otter.send("safety arm")
+    otter.type("Hello from RubberOtter")
+```
+
+No board yet? Replace `RubberOtter` with `VirtualRubberOtter`. It never touches your real keyboard.
+
+## Safety
+
+RubberOtter can type anything on the computer it is plugged into. Use it only on computers you own or have permission to control.
+
+> [!WARNING]
+> Stock HM-10 modules have no encryption or pairing, so anyone in range can send commands to an armed board. Outside a trusted space, build with `-D REQUIRE_PHYSICAL_CONFIRM=1` and fit the pin 3 confirm and pin 4 emergency stop buttons.
+
+Firmware releases include SHA-256 checksums, a Sigstore signature, and an SBOM. See the [security policy](SECURITY.md) for the threat model and how to report a vulnerability.
+
+## What has been tested
+
+| Check | Result | Where it ran |
+| :--- | :--- | :--- |
+| Flash, arm, disarm, and E-Stop commands over USB | 5 of 5 checks passed | Pro Micro, [13 December 2026](docs/hil-bench-2026-12-13.md) |
+| Safety status queries across three USB sessions | 300 of 300 answered | Pro Micro, [13 December 2026](docs/hil-bench-2026-12-13.md) |
+| Firmware builds for all six targets | Checked on every firmware change | GitHub Actions |
+| Python SDK on Linux, macOS, and Windows | Checked on every Python change | GitHub Actions |
+| Bluetooth link, physical buttons, vibration motor | Not recorded yet | Needs a bench test |
+| Long-duration and electrical (ESD) tests | Not recorded yet | Needs a bench test |
+
+The [roadmap](ROADMAP.md) lists what must be verified before a stable 2.0 release.
+
+## RubberOtter or RubberOrca?
+
+[RubberOrca](https://github.com/AtaCanYmc/RubberOrca) is the ESP32-S3 sibling. Choose it if you need Bluetooth pairing or longer commands. Choose RubberOtter if you want a cheap classic board that is easy to build and study.
 
 | Feature | RubberOtter (Classic ATmega32U4 Edition) | [RubberOrca](https://github.com/AtaCanYmc/RubberOrca) (ESP32-S3 Edition) |
 | :--- | :--- | :--- |
@@ -49,82 +99,30 @@ The web control PWA and Capacitor 8 mobile apps (Android/iOS) have moved to the 
 | **Macro Storage** | EEPROM (`m0`–`m5`) | NVS + LittleFS |
 | **Browser Flasher** | Caterina 1200 bps AVR109 (`site/`) | ESP32-S3 Web Serial |
 
-## Repository Layout
-
-| Directory | Scope | Primary Technologies | Documentation |
-| :--- | :--- | :--- | :--- |
-| [`firmware/`](firmware/) | Embedded C++ microcontroller firmware. | PlatformIO, Arduino, ATmega32U4, C++11 | [firmware/README.md](firmware/README.md) |
-| [`site/`](site/) | Standalone Caterina 1200 bps Web Serial Flasher. | Static HTML, CSS, Web Serial API | https://atacanymc.github.io/RubberOtter/ |
-| [`python/`](python/) | Client SDK, CLI, and MCP server (`rubberotter`). | Python 3.10+, Bleak, PySerial | [python/README.md](python/README.md) |
-| [`docs/`](docs/) | Architecture, hardware wiring, BOM, protocol, and MCP specs. | Technical specifications | [docs/hardware-bom.md](docs/hardware-bom.md) |
-| [`hardware/`](hardware/) | 3D-printable STLs, editable OpenSCAD enclosure, KiCad schematic, and versioned BOM CSV. | OpenSCAD, KiCad 8, PLA / PETG | [docs/hardware-revisions.md](docs/hardware-revisions.md) |
-| [`skills/`](skills/) | Repository-local AI coding agent skills (`SKILL.md`). | Agent Skills | [skills/README.md](skills/README.md) |
-| [`.github/`](.github/) | CI/CD workflows for firmware, flasher, HIL, and Python. | GitHub Actions, Release Please | [CONTRIBUTING.md](CONTRIBUTING.md) |
-
-## Quick Start
-
-### 1. Firmware (`firmware/`)
-
-```bash
-cd firmware
-platformio run -e pro_micro_hid
-platformio run -e pro_micro_hid --target upload
-platformio test -e native
-```
-
-Or flash directly from a Chromium-based browser using the Caterina 1200 bps Web Serial Flasher at https://atacanymc.github.io/RubberOtter/.
-
-### 2. Python SDK, CLI, and MCP Server (`python/`)
-
-Install via Homebrew (macOS / Linux):
-
-```bash
-brew install AtaCanYmc/tap/rubberotter
-```
-
-Or via PyPI:
-
-```bash
-pip install rubberotter
-```
-
-Prebuilt firmware `.hex` and Python wheel/sdist archives are also attached to [GitHub Releases](https://github.com/AtaCanYmc/RubberOtter/releases).
-
-Local development:
-
-```bash
-make install
-make test
-```
-
-## Protocol Summary (RubberOtter v1)
-
-- BLE 5.0 GATT Service: `0000ffe0-0000-1000-8000-00805f9b34fb`, Characteristic: `0000ffe1-0000-1000-8000-00805f9b34fb`
-- Framed packet: `[STX: 0x02] [VER: 0x01] [SEQ: 1B] [LEN_HI: 1B] [LEN_LO: 1B] [PAYLOAD: <= 384 B] [XOR: 1B] [ETX: 0x03]`
-- 6-byte ACK: `[0x02, 0x01, SEQ, OK, CODE, 0x03]` (`1`: invalid version/command, `2`: payload overflow, `3`: XOR mismatch, `4`: safety blocked)
-- Single-byte shortcuts: `0x11`..`0x85` and `&&` / `;` command chaining
-
 ## Documentation
 
-The [Bruno collection](bruno/README.md) covers the local Flask API, including authenticated health and status checks and individual device requests.
+| Topic | Read |
+| :--- | :--- |
+| Build | [Getting Started](docs/getting-started.md) · [Wiring](docs/hardware-wiring.md) · [Parts and enclosure](docs/hardware-bom.md) · [Hardware revisions](docs/hardware-revisions.md) |
+| Program | [Python SDK](docs/api-reference.md) · [MCP and AI tools](docs/MCP_AND_AI_TOOLS.md) · [Accessibility profiles](docs/accessibility-profiles.md) · [Local web API collection](bruno/README.md) |
+| Protocol | [Wire protocol](docs/protocol-spec.md) · [Architecture](docs/architecture.md) · [Compatibility](docs/ecosystem-compatibility.md) |
+| Verify | [Hardware testing](docs/hil-testing.md) · [Release evidence](docs/release-evidence.md) |
 
-- [System Architecture](docs/architecture.md)
-- [Protocol Specification (v1)](docs/protocol-spec.md)
-- [Python SDK API Reference](docs/api-reference.md)
-- [MCP & AI Agent Tools](docs/MCP_AND_AI_TOOLS.md)
-- [Accessibility Profiles](docs/accessibility-profiles.md)
-- [Hardware Wiring & Schematics](docs/hardware-wiring.md)
-- [Hardware BOM & 3D Enclosure](docs/hardware-bom.md)
-- [Hardware Revisions & Production QC](docs/hardware-revisions.md)
-- [HIL Testing Guide](docs/hil-testing.md)
-- [Release Evidence Baseline](docs/release-evidence.md)
-- [Ecosystem Compatibility Matrix](docs/ecosystem-compatibility.md)
-- [Agent Skills Catalog](skills/README.md)
-- [Engineering Roadmap](ROADMAP.md)
-- [Security Policy](SECURITY.md)
-- [GitHub Wiki](https://github.com/AtaCanYmc/RubberOtter/wiki)
-- [GitHub Discussions](https://github.com/AtaCanYmc/RubberOtter/discussions)
+## Repository layout
+
+| Directory | Contents |
+| :--- | :--- |
+| [`firmware/`](firmware/README.md) | PlatformIO firmware for the ATmega32U4 |
+| [`python/`](python/README.md) | `rubberotter` SDK, command line, and MCP server |
+| [`site/`](site/README.md) | Web flasher and simulator, plain HTML and JavaScript |
+| [`hardware/`](hardware/) | Enclosure, KiCad schematic, and parts list |
+| [`docs/`](docs/index.md) | Source of the documentation portal |
+| [`skills/`](skills/README.md) | Instructions for AI coding assistants working on this repository |
+
+## Contributing
+
+Run `make install`, then `make test` for the Python tests or `make test-all` for everything. Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request, and bring questions to [Discussions](https://github.com/AtaCanYmc/RubberOtter/discussions).
 
 ## License
 
-Licensed under the Apache License 2.0. See [LICENSE](LICENSE).
+[Apache License 2.0](LICENSE)

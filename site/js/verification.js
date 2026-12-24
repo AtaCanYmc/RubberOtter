@@ -7,7 +7,7 @@ export const ATMEGA32U4_MAX_FLASH = 28672; // 32 KB flash minus 4 KB Caterina bo
 
 export const BOARD_TARGETS = {
   pro_micro: {
-    label: "PRO MICRO (ATmega32U4)",
+    label: "Pro Micro",
     spec: "ATmega32U4 Pro Micro (5V / 16MHz · 57600)",
     primaryAsset: "firmware-pro_micro_hid.hex",
     caterinaBaud: 57600,
@@ -19,7 +19,7 @@ export const BOARD_TARGETS = {
     filenameMatches: (name) => /pro_micro/i.test(name) && !/esp32/i.test(name),
   },
   leonardo: {
-    label: "LEONARDO (ATmega32U4)",
+    label: "Leonardo",
     spec: "Arduino Leonardo (ATmega32U4 · 57600)",
     primaryAsset: "firmware-leonardo_hid.hex",
     caterinaBaud: 57600,
@@ -31,7 +31,7 @@ export const BOARD_TARGETS = {
     filenameMatches: (name) => /leonardo/i.test(name),
   },
   esp32: {
-    label: "PRO MICRO + ESP32 BRIDGE (ATmega32U4)",
+    label: "Pro Micro + ESP32 bridge",
     spec: "ATmega32U4 Pro Micro + ESP32 Bridge (57600 Caterina · 115200 UART)",
     primaryAsset: "firmware-pro_micro_hid_esp32.hex",
     caterinaBaud: 57600,

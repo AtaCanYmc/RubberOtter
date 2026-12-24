@@ -29,23 +29,10 @@ export function wireTablistKeyboard(container, onSelect, doc = document) {
   });
 }
 
-export function initHotspots({ doc = document, pcbCard, motionQuery }) {
+export function initHotspots({ doc = document } = {}) {
   const hotspotStatus = doc.getElementById("hotspotStatus");
   const hotspotDetail = doc.getElementById("hotspotDetail");
   const DEFAULT_HOTSPOT_DETAIL = "Hover or focus a hardware block to inspect signal path.";
-
-  if (pcbCard) {
-    pcbCard.addEventListener("mousemove", (e) => {
-      if (!motionQuery || !motionQuery.matches) return;
-      const rect = pcbCard.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      pcbCard.style.transform = `perspective(900px) rotateY(${x * 6}deg) rotateX(${-y * 6}deg)`;
-    });
-    pcbCard.addEventListener("mouseleave", () => {
-      pcbCard.style.transform = "";
-    });
-  }
 
   function showHotspot(el) {
     if (hotspotStatus) {
@@ -57,7 +44,7 @@ export function initHotspots({ doc = document, pcbCard, motionQuery }) {
 
   function resetHotspot() {
     if (hotspotStatus) {
-      setText(hotspotStatus, "INSPECT MODULE");
+      setText(hotspotStatus, "Select a part");
       hotspotStatus.style.color = "var(--muted)";
     }
     setText(hotspotDetail, DEFAULT_HOTSPOT_DETAIL);

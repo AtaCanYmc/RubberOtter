@@ -1,26 +1,43 @@
 site_name: RubberOtter Documentation
+site_description: Build, flash, and control an open-source ATmega32U4 wireless USB keyboard and mouse.
 site_url: https://atacanymc.com.tr/RubberOtter/docs/
 repo_url: https://github.com/AtaCanYmc/RubberOtter
 repo_name: AtaCanYmc/RubberOtter
+edit_uri: edit/main/docs/
 docs_dir: docs
 
 validation:
   links:
-    not_found: info
-    unrecognized_links: info
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
+hooks:
+  - scripts/mkdocs_hooks.py
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
+
+extra_css:
+  - stylesheets/extra.css
 
 theme:
   name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  font: false
   palette:
     - scheme: slate
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Switch to light mode
     - scheme: default
-      primary: teal
-      accent: teal
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-4
         name: Switch to dark mode
@@ -31,9 +48,12 @@ theme:
     - search.suggest
     - search.highlight
     - content.code.copy
+    - content.action.edit
+    - navigation.footer
 
 nav:
   - Overview: index.md
+  - Getting Started: getting-started.md
   - Architecture & Protocol:
       - System Architecture: architecture.md
       - Wire Protocol (v1): protocol-spec.md

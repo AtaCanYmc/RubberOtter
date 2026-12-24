@@ -1,8 +1,8 @@
-# Rubber Otter Model Context Protocol (MCP) & AI Agent Tools
+# MCP & AI Agent Tools
 
-Rubber Otter includes native support for the **Model Context Protocol (MCP)** and modern **AI Agent Frameworks** (LangChain, CrewAI, OpenAI Function Calling, Anthropic Claude Tools).
+RubberOtter includes native support for the **Model Context Protocol (MCP)** and modern **AI Agent Frameworks** (LangChain, CrewAI, OpenAI Function Calling, Anthropic Claude Tools).
 
-This allows any AI assistant, LLM desktop app, or autonomous agent to wirelessly control host PCs, type commands, manipulate cursor vectors, navigate presentations, lock workstations, and trigger hardware haptics via the Rubber Otter ATmega32U4 controller.
+This allows any AI assistant, LLM desktop app, or autonomous agent to wirelessly control host PCs, type commands, manipulate cursor vectors, navigate presentations, lock workstations, and trigger hardware haptics via the RubberOtter ATmega32U4 controller.
 
 ---
 
@@ -23,13 +23,13 @@ This allows any AI assistant, LLM desktop app, or autonomous agent to wirelessly
    {
      "mcpServers": {
        "rubberotter": {
-         "command": "python",
-         "args": ["-m", "rubberotter.mcp.server"]
+         "command": "rubberotter",
+         "args": ["mcp"]
        }
      }
    }
    ```
-3. Restart Claude Desktop. You will see the Rubber Otter hammer icon with 13 available tools!
+3. Restart Claude Desktop. The 13 RubberOtter tools appear in the tools menu.
 
 ### 2. Cursor / Windsurf / Antigravity Integration
 
@@ -37,11 +37,27 @@ Add the following to your `mcp.json` / MCP Server settings:
 ```json
 {
   "name": "rubberotter",
-  "command": "python",
-  "args": ["-m", "rubberotter.mcp.server"],
+  "command": "rubberotter",
+  "args": ["mcp"],
   "type": "stdio"
 }
 ```
+
+---
+
+## Approvals and Emergency Stop
+
+An assistant with these tools can type on a real computer, so the server asks before it acts.
+
+- **`confirm` (default):** `rubberotter_status` runs freely. Every other tool is refused unless the call includes `approved: true`, or an approval callback accepts it.
+- **`deny` and `allow_all`:** set with `RUBBEROTTER_MCP_APPROVAL_MODE`. Use `allow_all` only on a machine you can afford to lose.
+- **Emergency stop:** `rubberotter_estop` blocks later tool calls and sends `estop` to a connected board.
+- **Audit log:** set `RUBBEROTTER_AUDIT_LOG=/path/to/audit.jsonl` to record tool names and decisions. Typed text is never written to the log.
+
+> [!IMPORTANT]
+> The assistant writes the tool call, so it can set `approved: true` itself. Keep the tool confirmation prompt in your MCP client switched on.
+
+Approval in the MCP server is separate from the safety lock on the board. A locked board rejects input even after you approve a tool call.
 
 ---
 
@@ -62,12 +78,12 @@ All JSON-RPC 2.0 error responses include `error.data.error_code` and `error.data
 | `rubberotter_jiggler` | None | Toggles periodic mouse micro-movements against OS idle sleep. |
 | `rubberotter_vibrate` | `duration_ms` (int) | Triggers physical Pin 2 haptic vibration pulse on MCU hardware. |
 | `rubberotter_macro` | `macro_name` (str) | Executes predefined gaming or security macro sequence. |
-| `rubberotter_scan` | `timeout` (float) | Discovers nearby Rubber Otter BLE devices. |
+| `rubberotter_scan` | `timeout` (float) | Discovers nearby RubberOtter BLE devices. |
 | `rubberotter_status` | None | Returns live connection telemetry and packet counters. |
 
 ---
 
-## 🐍 Python AI Agent Integration (LangChain / OpenAI / Claude)
+## Python AI Agent Integration (LangChain / OpenAI / Claude)
 
 ### Direct Tool Registry Usage
 ```python
