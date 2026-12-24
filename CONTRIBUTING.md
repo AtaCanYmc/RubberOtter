@@ -75,3 +75,23 @@ make build-firmware
 3. Run `cd firmware && platformio run` when modifying C++ firmware files.
 4. Keep documentation free of placeholder values, dead URLs, and unverified claims.
 5. Open a pull request targeting `main` and confirm all GitHub Actions checks pass.
+
+## Auto-merge
+
+`.github/workflows/auto-merge.yml` turns on squash auto-merge for:
+
+- Dependabot minor and patch updates. Major updates wait for a maintainer.
+- Pull requests from a branch in this repository that carry the `automerge` label. Removing the label turns auto-merge off again.
+
+GitHub then merges once every check required by the `main` ruleset passes. Checks that are not in the ruleset, such as the site tests and Lighthouse, do not hold a merge back, so confirm those before adding the label. Release Please pull requests are never auto-merged, because merging one publishes a release.
+
+### Token setup (maintainers)
+
+The workflow uses a fine-grained personal access token stored as `AUTOMERGE_TOKEN`. Limit it to this repository, with read and write access to **Contents**, **Pull requests** and **Workflows**. Dependabot runs read a separate secret store, so save it in both:
+
+```bash
+gh secret set AUTOMERGE_TOKEN
+gh secret set AUTOMERGE_TOKEN --app dependabot
+```
+
+Without it, the workflow falls back to `GITHUB_TOKEN`, which has three limits: it cannot merge changes to workflow files, its merges do not start the release and deployment workflows, and pull requests that fall behind `main` have to be updated by hand.

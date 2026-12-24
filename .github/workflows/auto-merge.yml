@@ -1,0 +1,95 @@
+name: Auto-merge
+
+# Turns on GitHub's native squash auto-merge, which waits for the checks that
+# the `main` ruleset requires. It applies to:
+#   - Dependabot minor and patch updates
+#   - any pull request from this repository labelled `automerge`
+# Release Please pull requests are excluded: merging one publishes a release.
+#
+# This uses `pull_request`, because GitHub blocks `pull_request_target` on
+# public repositories by default. No job checks out or runs pull request code.
+#
+# AUTOMERGE_TOKEN is a fine-grained personal access token; see CONTRIBUTING.md.
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, labeled, unlabeled]
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  enable:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action != 'unlabeled' &&
+      !github.event.pull_request.draft &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      !startsWith(github.event.pull_request.head.ref, 'release-please--') &&
+      (github.event.pull_request.user.login == 'dependabot[bot]' ||
+       contains(github.event.pull_request.labels.*.name, 'automerge'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'automerge') }}
+    steps:
+      - name: Read Dependabot update type
+        id: metadata
+        if: env.LABELLED == 'false'
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      - name: Enable squash auto-merge
+        if: >-
+          env.LABELLED == 'true' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-patch'
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN || github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "$PR_URL"
+
+  disable:
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action == 'unlabeled' &&
+      github.event.label.name == 'automerge' &&
+      github.event.pull_request.auto_merge != null &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Disable auto-merge
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN || github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --disable-auto "$PR_URL"
+
+  # The ruleset requires branches to be up to date, so each merge would
+  # otherwise leave the remaining auto-merge pull requests stuck.
+  update-branches:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: auto-merge-update-branches
+    steps:
+      - name: Update waiting pull requests
+        env:
+          GH_TOKEN: ${{ secrets.AUTOMERGE_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            # Commits pushed with GITHUB_TOKEN do not start CI, so there is no fallback.
+            echo "::notice::AUTOMERGE_TOKEN is not set; branches were not updated."
+            exit 0
+          fi
+          numbers=$(gh pr list --base main --limit 100 --json number,autoMergeRequest \
+            --jq '.[] | select(.autoMergeRequest != null) | .number')
+          for number in $numbers; do
+            gh pr update-branch "$number" ||
+              echo "::warning::Could not update pull request $number; it may have conflicts."
+          done
