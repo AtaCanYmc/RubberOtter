@@ -83,7 +83,7 @@ make build-firmware
 - Dependabot minor and patch updates. Major updates wait for a maintainer.
 - Pull requests from a branch in this repository that carry the `automerge` label. Removing the label turns auto-merge off again.
 
-GitHub then merges once every check required by the `main` ruleset passes. Checks that are not in the ruleset, such as the site tests and Lighthouse, do not hold a merge back, so confirm those before adding the label. Release Please pull requests are never auto-merged, because merging one publishes a release.
+GitHub then merges once every check required by the `main` ruleset passes. Checks that are not in the ruleset do not hold a merge back, so confirm that every check passes before adding the label. Release Please pull requests are never auto-merged, because merging one publishes a release.
 
 ### Token setup (maintainers)
 

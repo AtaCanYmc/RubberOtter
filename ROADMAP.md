@@ -49,6 +49,7 @@ Defects found by comparing the Python package with the firmware source.
 
 **Merge safety**
 
+- [x] Run the site and Lighthouse checks on every pull request, and stop slow CI machines from failing Lighthouse at random
 - [ ] Require the site, Lighthouse, CodeQL, Windows, and Python 3.14 checks before a merge. They run today, but a failure does not block one.
 
 ## Hardware validation
