@@ -181,7 +181,7 @@ static uint8_t run_command(char *s, bool inMacro) {
   }
 
   if (strcmp(s, "release all") == 0) {
-    Keyboard.releaseAll();
+    release_all_keys();
     return 0;
   }
 

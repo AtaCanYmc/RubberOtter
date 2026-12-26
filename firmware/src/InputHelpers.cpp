@@ -163,7 +163,9 @@ static HwKey hw_key(uint8_t key) {
   }
 }
 
-void hold_modifiers(uint8_t mods) {
+static uint8_t heldMods = 0; // held by "hold" until released
+
+static void press_modifiers(uint8_t mods) {
   if (mods & KEYMOD_CTRL)
     Keyboard.press(KEY_LEFT_CTRL);
   if (mods & KEYMOD_SHIFT)
@@ -174,7 +176,13 @@ void hold_modifiers(uint8_t mods) {
     Keyboard.press(KEY_LEFT_GUI);
 }
 
+void hold_modifiers(uint8_t mods) {
+  heldMods |= mods;
+  press_modifiers(mods);
+}
+
 void release_modifiers(uint8_t mods) {
+  heldMods &= ~mods;
   if (mods & KEYMOD_CTRL)
     Keyboard.release(KEY_LEFT_CTRL);
   if (mods & KEYMOD_SHIFT)
@@ -185,9 +193,13 @@ void release_modifiers(uint8_t mods) {
     Keyboard.release(KEY_LEFT_GUI);
 }
 
-// Releases only its own keys, so modifiers from an earlier "hold" stay down.
+void release_all_keys() {
+  heldMods = 0;
+  Keyboard.releaseAll();
+}
+
 void press_keys(const KeyCombo &combo) {
-  hold_modifiers(combo.mods);
+  press_modifiers(combo.mods);
   if (combo.key >= SK_ENTER)
     Keyboard.press(hw_key(combo.key));
   else if (combo.key)
@@ -197,7 +209,9 @@ void press_keys(const KeyCombo &combo) {
     Keyboard.release(hw_key(combo.key));
   else if (combo.key)
     Keyboard.release((uint8_t)combo.key);
-  release_modifiers(combo.mods);
+  release_modifiers(combo.mods & ~heldMods);
+  // Releasing a shifted character such as '?' also lifts a held Shift.
+  press_modifiers(heldMods);
 }
 
 bool consumer_command(const char *cmd) {

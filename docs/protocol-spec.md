@@ -97,9 +97,9 @@ Firmware up to 1.8.0 does not split chains: it runs only the first command and c
 ### Key Names
 
 - **Modifiers:** `ctrl`, `shift`, `alt`, `gui` (aliases `win` and `cmd`).
-- **Other keys:** `enter`, `tab`, `backspace`, `esc`, `space`, `delete`, `insert`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `capslock`, `plus`, `f1` to `f12`, or a single printable character. `escape` and `return` also work.
+- **Other keys:** `enter`, `tab`, `backspace`, `esc`, `space`, `delete`, `insert`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `capslock`, `plus`, `semicolon`, `f1` to `f12`, or a single printable character. `escape` and `return` also work.
 - A combination has any number of modifiers and at most one other key. Names ignore case, so `CTRL C` presses Ctrl+C without Shift.
-- A number after a space is the hold time: `press gui 5` holds GUI for 5 ms. Use `+` for a digit key: `press gui+5`.
+- A number after a space is the hold time: `press gui 5` holds GUI for 5 ms. Use `+` for a digit key: `press gui+5`. Write `semicolon` for the `;` key, because `;` separates commands.
 - Characters are sent as US-layout key positions. On another host layout, a different character may appear.
 - Unknown names and combinations the device cannot press are rejected with `ACK code 1`.
 

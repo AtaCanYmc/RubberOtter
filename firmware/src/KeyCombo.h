@@ -75,6 +75,8 @@ inline uint8_t key_code_from_name(const char *name) {
     return ' ';
   if (strcmp_P(name, PSTR("plus")) == 0)
     return '+';
+  if (strcmp_P(name, PSTR("semicolon")) == 0) // a literal ";" ends the command
+    return ';';
   if (strcmp_P(name, PSTR("enter")) == 0 || strcmp_P(name, PSTR("return")) == 0)
     return SK_ENTER;
   if (strcmp_P(name, PSTR("tab")) == 0)

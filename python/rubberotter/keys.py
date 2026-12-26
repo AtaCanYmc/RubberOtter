@@ -23,6 +23,7 @@ NAMED_KEYS = {
     "escape": "esc",
     "space": " ",
     "plus": "+",
+    "semicolon": ";",
 }
 DEFAULT_HOLD_MS = 50
 MAX_HOLD_MS = 32767
@@ -98,7 +99,8 @@ def press_command(key: str) -> str:
         return lower
     if lower in _MEDIA_KEYS:
         return f"media {_MEDIA_KEYS[lower]}"
-    return f"press {name}"
+    # A literal ";" would end the command.
+    return f"press {name.replace(';', 'semicolon')}"
 
 
 def combo_command(*keys: str) -> str:

@@ -72,6 +72,7 @@ class TestAiTools(unittest.TestCase):
             ("type", {"text": 'say "hi"', "auto_enter": True}, ["type " + quote_text('say "hi"'), "enter"]),
             ("key_combo", {"key": "enter"}, ["enter"]),
             ("key_combo", {"key": "ctrl+c"}, ["press ctrl+c"]),
+            ("key_combo", {"key": "ctrl+;"}, ["press ctrl+semicolon"]),
             ("key_combo", {"key": "gui_l"}, ["press gui+l"]),
             ("key_combo", {"key": "right_arrow"}, ["press right"]),
             ("mouse_move", {"dx": 500, "dy": -30}, ["mouse move 127 -30"]),

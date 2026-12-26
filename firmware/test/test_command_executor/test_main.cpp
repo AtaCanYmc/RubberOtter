@@ -40,6 +40,7 @@ void press_keys(const KeyCombo &combo) {
 }
 void hold_modifiers(uint8_t mods) { g_held |= mods; }
 void release_modifiers(uint8_t mods) { g_held &= ~mods; }
+void release_all_keys() { g_held = 0; }
 bool consumer_command(const char *cmd) { return strcmp(cmd, "mute") == 0; }
 void mouse_move(int8_t dx, int8_t dy) {
   snprintf(g_mouse, sizeof(g_mouse), "move %d %d", dx, dy);
@@ -223,6 +224,7 @@ void test_press_runs_key_combinations(void) {
   expect_press("press alt + tab", KEYMOD_ALT, SK_TAB);
   expect_press("press ctrl+shift+esc", KEYMOD_CTRL | KEYMOD_SHIFT, SK_ESC);
   expect_press("press cmd+plus", KEYMOD_GUI, '+');
+  expect_press("press ctrl+semicolon", KEYMOD_CTRL, ';');
   expect_press("press f1", 0, SK_F1);
   expect_press("press f5", 0, SK_F1 + 4);
   expect_press("press alt+F12 120", KEYMOD_ALT, SK_F1 + 11, 120);
@@ -256,9 +258,8 @@ void test_hold_and_release_accept_only_modifiers(void) {
   TEST_ASSERT_EQUAL_HEX8(KEYMOD_CTRL, g_held);
   expect_ack("hold a", 1);
   expect_ack("release bogus", 1);
-  Keyboard.releaseAlls = 0;
   expect_ack("release all", 0);
-  TEST_ASSERT_EQUAL_INT(1, Keyboard.releaseAlls);
+  TEST_ASSERT_EQUAL_HEX8(0, g_held);
 }
 
 void test_media_reports_unknown_actions(void) {

@@ -81,12 +81,12 @@ static void handleSingleByteCommand(uint8_t cmd) {
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press('l');
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     Keyboard.press(KEY_LEFT_CTRL);
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press('q');
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     break;
   case 0x32: {
     // Jiggler toggle
@@ -100,23 +100,23 @@ static void handleSingleByteCommand(uint8_t cmd) {
     Keyboard.press(KEY_LEFT_SHIFT);
     Keyboard.press(KEY_ESC);
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press(KEY_LEFT_ALT);
     Keyboard.press(KEY_ESC);
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     break;
   case 0x34:
     // Windows: Win + D, macOS: Cmd + F3
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press('d');
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press(KEY_F3);
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     break;
   case 0x35: {
     char cmd[] = "vibrate 100";

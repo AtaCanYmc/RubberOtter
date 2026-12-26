@@ -10,6 +10,7 @@ void keyboard_type_text(const char *s);
 void press_keys(const KeyCombo &combo);
 void hold_modifiers(uint8_t mods);
 void release_modifiers(uint8_t mods);
+void release_all_keys();
 // Returns false if the action is unknown or this build has no media keys.
 bool consumer_command(const char *cmd);
 

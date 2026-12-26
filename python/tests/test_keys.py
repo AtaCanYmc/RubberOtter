@@ -26,6 +26,7 @@ class TestKeys(unittest.TestCase):
             "alt + tab": ({"alt"}, "tab", 50),
             "ctrl+shift+esc": ({"ctrl", "shift"}, "esc", 50),
             "cmd+plus": ({"gui"}, "+", 50),
+            "ctrl+semicolon": ({"ctrl"}, ";", 50),
             "f1": (set(), "f1", 50),
             "alt+F12 120": ({"alt"}, "f12", 120),
             "shift 50": ({"shift"}, None, 50),
@@ -48,6 +49,7 @@ class TestKeys(unittest.TestCase):
         self.assertEqual(press_command("Enter"), "enter")
         self.assertEqual(press_command("f5"), "press f5")
         self.assertEqual(press_command("MEDIA_PLAY_PAUSE"), "media play_pause")
+        self.assertEqual(press_command(";"), "press semicolon")
         self.assertEqual(combo_command("GUI", "space"), "press GUI+space")
         self.assertEqual(combo_command("press", "ctrl", "1"), "press ctrl+1")
         self.assertEqual(combo_command("press GUI space"), "press GUI space")
