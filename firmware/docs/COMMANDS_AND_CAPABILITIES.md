@@ -18,12 +18,12 @@ This document covers all firmware commands, payload structures, pin configuratio
 ### 1. `type "<text_payload>"`
 Parses string payload, unescapes `\n` (Return), `\t` (Tab), `\"` (Quote), `\\` (Backslash), and types characters using `Keyboard.write()`.
 
-### 2. `press <key>`
-Executes single keypress or combination.
-- **Navigation Keys**: `enter`, `tab`, `backspace`, `escape`, `space`, `delete`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`
+### 2. `press <keys> [ms]`
+Presses a key or a combination such as `ctrl+c` or `GUI space`. A number after a space is the hold time, so write `gui+5` for a digit key.
+- **Navigation Keys**: `enter`, `tab`, `backspace`, `escape`, `space`, `delete`, `insert`, `capslock`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`
 - **Function Keys**: `f1` through `f12`
 - **Modifiers**: `gui` / `cmd` / `win`, `ctrl`, `alt`, `shift`
-- **Media Keys**: `MEDIA_PLAY_PAUSE`, `MEDIA_NEXT_TRACK`, `MEDIA_PREV_TRACK`, `MEDIA_STOP`, `VOLUME_UP`, `VOLUME_DOWN`, `VOLUME_MUTE`
+- **Media Keys**: use `media <action>` with `play_pause`, `next`, `prev`, `volume_up`, `volume_down`, or `mute`. They need a `*_hid*` build.
 
 ### 3. `mouse <action>`
 Emulates USB HID Mouse.

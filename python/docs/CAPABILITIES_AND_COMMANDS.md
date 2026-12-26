@@ -70,16 +70,16 @@ type "<text_payload>"
 Belirtilen özel tuşa basıp bırakır.
 
 ```text
-press <key_name>
+press <key_name> [ms]
 ```
 
 **Desteklenen Tuşlar**:
-- **Gezinti & Kontrol**: `enter`, `tab`, `backspace`, `escape`, `space`, `delete`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `capslock`
+- **Gezinti & Kontrol**: `enter`, `tab`, `backspace`, `escape`, `space`, `delete`, `insert`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `capslock`
 - **Fonksiyon Tuşları**: `f1`, `f2`, `f3`, `f4`, `f5`, `f6`, `f7`, `f8`, `f9`, `f10`, `f11`, `f12`
 - **Değiştirici (Modifier) Tuşlar**: `gui` / `cmd` / `win`, `ctrl`, `alt`, `shift`
 
-### C. Tuş Kombinasyonu (`combo` / `press <keys>`)
-Aynı anda birden fazla tuşa basıp serbest bırakır.
+### C. Tuş Kombinasyonu (`press <keys>`)
+Aynı anda birden fazla tuşa basıp serbest bırakır. Tuşlar boşluk veya `+` ile ayrılır. Boşluktan sonra gelen sayı basılı tutma süresidir (ms); rakam tuşu için `press gui+5` yazın. 1.8.0 ve önceki firmware sürümleri yalnızca ilk tuşa basar.
 
 **Örnekler**:
 - `press GUI space` → macOS Spotlight Arama Pencerisini açar.
@@ -124,13 +124,15 @@ Bilgisayarın kilitlenmesini, ekran koruyucunun açılmasını veya Slack/Teams 
 
 Bilgisayardaki veya tabletteki medya yürütücüsünü ve ses seviyesini doğrudan kontrol eder.
 
+Medya tuşları yalnızca `*_hid*` firmware derlemelerinde çalışır; diğerleri komutu `ACK code 1` ile reddeder.
+
 ### Komutlar & Kısayollar
-- **Oynat / Duraklat**: `press MEDIA_PLAY_PAUSE`
-- **Sonraki Şarkı**: `press MEDIA_NEXT_TRACK`
-- **Önceki Şarkı**: `press MEDIA_PREV_TRACK`
-- **Sesi Artır**: `press VOLUME_UP`
-- **Sesi Azalt**: `press VOLUME_DOWN`
-- **Sesi Sessize Al (Mute)**: `press VOLUME_MUTE`
+- **Oynat / Duraklat**: `media play_pause`
+- **Sonraki Şarkı**: `media next`
+- **Önceki Şarkı**: `media prev`
+- **Sesi Artır**: `media volume_up`
+- **Sesi Azalt**: `media volume_down`
+- **Sesi Sessize Al (Mute)**: `media mute`
 
 ---
 
@@ -203,9 +205,9 @@ ble name "<new_name>"
 | **Mouse Jiggler** | `jiggler toggle` | `otter.jiggler_toggle()` | `rubberotter jiggler toggle` | `POST /api/jiggler` `{"action": "toggle"}` |
 | **Sol Tıklama** | `mouse click left` | `otter.mouse_click("left")` | `rubberotter send "mouse click left"` | `POST /api/mouse` `{"action": "click", "button": "left"}` |
 | **Fare Kaydırma** | `mouse scroll 1` | `otter.mouse_move(wheel=1)` | `rubberotter send "mouse scroll 1"` | `POST /api/mouse` `{"action": "wheel", "wheel": 1}` |
-| **Spotlight Açma** | `press GUI space` | `otter.combo("press GUI space")` | `rubberotter send "press GUI space"` | `POST /api/combo` `{"keys": ["GUI", "space"]}` |
-| **Ekran Kilitleme** | `press GUI l` | `otter.combo("press GUI l")` | `rubberotter send "press GUI l"` | `POST /api/combo` `{"keys": ["GUI", "l"]}` |
-| **Oynat / Duraklat** | `press MEDIA_PLAY_PAUSE` | `otter.press("MEDIA_PLAY_PAUSE")` | `rubberotter send "press MEDIA_PLAY_PAUSE"` | `POST /api/press` `{"key": "MEDIA_PLAY_PAUSE"}` |
+| **Spotlight Açma** | `press GUI space` | `otter.combo("GUI", "space")` | `rubberotter send "press GUI space"` | `POST /api/combo` `{"keys": ["GUI", "space"]}` |
+| **Ekran Kilitleme** | `press GUI l` | `otter.combo("GUI", "l")` | `rubberotter send "press GUI l"` | `POST /api/combo` `{"keys": ["GUI", "l"]}` |
+| **Oynat / Duraklat** | `media play_pause` | `otter.press("MEDIA_PLAY_PAUSE")` | `rubberotter send "media play_pause"` | `POST /api/press` `{"key": "MEDIA_PLAY_PAUSE"}` |
 | **Slayt Başlat (F5)**| `press f5` | `otter.press("f5")` | `rubberotter send "press f5"` | `POST /api/press` `{"key": "f5"}` |
 | **Makro Çalıştır** | `macro run m0` | `otter.macro_run("m0")` | `rubberotter macro run m0` | `POST /api/macro/run` `{"slot": "m0"}` |
 | **Makro Kaydet** | `macro define m0 { ... }` | `otter.macro_save("m0", "...")` | `rubberotter macro save m0 "..."` | `POST /api/macro/save` `{"slot": "m0", "body": "..."}` |

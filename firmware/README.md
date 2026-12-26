@@ -166,11 +166,11 @@ Commands are supplied as ASCII strings inside the framed packet payload. Multipl
 | `enter` | None | Presses and releases the Enter key. | `enter` |
 | `tab` | None | Presses and releases the Tab key. | `tab` |
 | `backspace` | None | Presses and releases the Backspace key. | `backspace` |
-| `press` | `<mod> <ms>` | Pulses a modifier key (`shift`, `ctrl`, `alt`, `gui`). | `press shift 50` |
-| `hold` | `<mod>` | Holds modifier down until explicit release. | `hold ctrl` |
-| `release` | `<mod>` | Releases currently held modifier key. | `release ctrl` |
+| `press` | `<keys> [ms]` | Presses a key or combination. See [key names](../docs/protocol-spec.md#key-names). | `press ctrl+c` |
+| `hold` | `<modifiers>` | Holds modifiers down until explicit release. | `hold ctrl+shift` |
+| `release` | `<modifiers>\|all` | Releases the given modifiers, or every key. | `release all` |
 | `vibrate` | `<ms>` | Pulses the vibration motor pin. | `vibrate 150` |
-| `media` | `<action>` | Triggers consumer media control keys. | `media volume_up` |
+| `media` | `<action>` | Presses `play_pause`, `next`, `prev`, `volume_up`, `volume_down`, or `mute` (`HID-Project` builds only). | `media volume_up` |
 | `mouse move` | `<dx> <dy>` | Injects relative cursor movement vector. | `mouse move 10 -5` |
 | `mouse click` | `<left\|right>` | Injects single mouse button click. | `mouse click left` |
 | `mouse scroll` | `<amount>` | Injects vertical wheel rotation. | `mouse scroll 2` |

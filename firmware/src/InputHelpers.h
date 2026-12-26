@@ -1,15 +1,18 @@
 #pragma once
 
+#include "KeyCombo.h"
 #include <Arduino.h>
 
 void sendHelp();
 void sendHelpFor(const char *cmd);
 
 void keyboard_type_text(const char *s);
-void press_modifier_by_name(const char *name, uint16_t ms);
-void hold_modifier(const char *name);
-void release_modifier(const char *name);
-void consumer_command(const char *cmd);
+void press_keys(const KeyCombo &combo);
+void hold_modifiers(uint8_t mods);
+void release_modifiers(uint8_t mods);
+void release_all_keys();
+// Returns false if the action is unknown or this build has no media keys.
+bool consumer_command(const char *cmd);
 
 // Mouse & Jiggler helpers
 void mouse_move(int8_t dx, int8_t dy);

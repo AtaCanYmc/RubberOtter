@@ -2,6 +2,7 @@
 #include "CommandExecutor.h"
 #include "FrameDecoder.h"
 #include "Hardware.h"
+#include "InputHelpers.h"
 #include "Protocol.h"
 #include "Safety.h"
 #include "Utils.h"
@@ -45,45 +46,24 @@ static void handleSingleByteCommand(uint8_t cmd) {
     return;
   }
   switch (cmd) {
-#ifdef USE_HID_PROJECT
   case 0x11:
-    Consumer.write(MEDIA_PLAY_PAUSE);
+    consumer_command("play_pause");
     break;
   case 0x12:
-    Consumer.write(MEDIA_NEXT);
+    consumer_command("next");
     break;
   case 0x13:
-    Consumer.write(MEDIA_PREVIOUS);
+    consumer_command("prev");
     break;
   case 0x14:
-    Consumer.write(MEDIA_VOLUME_UP);
+    consumer_command("volume_up");
     break;
   case 0x15:
-    Consumer.write(MEDIA_VOLUME_DOWN);
+    consumer_command("volume_down");
     break;
   case 0x16:
-    Consumer.write(MEDIA_VOLUME_MUTE);
+    consumer_command("mute");
     break;
-#else
-  case 0x11:
-    Keyboard.write(0xE8);
-    break; // Play/Pause
-  case 0x12:
-    Keyboard.write(0xEB);
-    break; // Next
-  case 0x13:
-    Keyboard.write(0xEC);
-    break; // Prev
-  case 0x14:
-    Keyboard.write(0xE9);
-    break; // Vol Up
-  case 0x15:
-    Keyboard.write(0xEA);
-    break; // Vol Down
-  case 0x16:
-    Keyboard.write(0xED);
-    break; // Mute
-#endif
   case 0x21:
     Keyboard.write(KEY_RIGHT_ARROW);
     break;
@@ -101,12 +81,12 @@ static void handleSingleByteCommand(uint8_t cmd) {
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press('l');
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     Keyboard.press(KEY_LEFT_CTRL);
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press('q');
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     break;
   case 0x32: {
     // Jiggler toggle
@@ -120,23 +100,23 @@ static void handleSingleByteCommand(uint8_t cmd) {
     Keyboard.press(KEY_LEFT_SHIFT);
     Keyboard.press(KEY_ESC);
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press(KEY_LEFT_ALT);
     Keyboard.press(KEY_ESC);
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     break;
   case 0x34:
     // Windows: Win + D, macOS: Cmd + F3
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press('d');
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     Keyboard.press(KEY_LEFT_GUI);
     Keyboard.press(KEY_F3);
     delay(40);
-    Keyboard.releaseAll();
+    release_all_keys();
     break;
   case 0x35: {
     char cmd[] = "vibrate 100";

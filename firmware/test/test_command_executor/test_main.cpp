@@ -21,6 +21,9 @@ HostMouse Mouse;
 static char g_typed[PAYLOAD_MAX + 1];
 static char g_mouse[32];
 static char g_name[PAYLOAD_MAX + 1];
+static KeyCombo g_pressed;
+static int g_presses;
+static uint8_t g_held;
 static int g_pollsUntilEstop; // 0 = the E-stop pin is never pressed
 
 void safety_release_all_hid() {}
@@ -31,10 +34,14 @@ void safety_poll() {
 void configureBleName(const char *name) { strcpy(g_name, name); }
 void sendHelp() {}
 void keyboard_type_text(const char *s) { strcat(g_typed, s); }
-void press_modifier_by_name(const char *, uint16_t) {}
-void hold_modifier(const char *) {}
-void release_modifier(const char *) {}
-void consumer_command(const char *) {}
+void press_keys(const KeyCombo &combo) {
+  g_pressed = combo;
+  ++g_presses;
+}
+void hold_modifiers(uint8_t mods) { g_held |= mods; }
+void release_modifiers(uint8_t mods) { g_held &= ~mods; }
+void release_all_keys() { g_held = 0; }
+bool consumer_command(const char *cmd) { return strcmp(cmd, "mute") == 0; }
 void mouse_move(int8_t dx, int8_t dy) {
   snprintf(g_mouse, sizeof(g_mouse), "move %d %d", dx, dy);
 }
@@ -52,6 +59,8 @@ void setUp(void) {
   Keyboard.writes = 0;
   g_typed[0] = '\0';
   g_mouse[0] = '\0';
+  g_presses = 0;
+  g_held = 0;
   g_pollsUntilEstop = 0;
   safety_init_state(false); // ARMED
 }
@@ -198,6 +207,66 @@ void test_mouse_command_names(void) {
   expect_ack("mouse wheel 1", 1);
 }
 
+static void expect_press(const char *cmd, uint8_t mods, uint8_t key,
+                         uint16_t ms = 50) {
+  g_presses = 0;
+  expect_ack(cmd, 0);
+  TEST_ASSERT_EQUAL_INT_MESSAGE(1, g_presses, cmd);
+  TEST_ASSERT_EQUAL_HEX8_MESSAGE(mods, g_pressed.mods, cmd);
+  TEST_ASSERT_EQUAL_UINT8_MESSAGE(key, g_pressed.key, cmd);
+  TEST_ASSERT_EQUAL_UINT16_MESSAGE(ms, g_pressed.ms, cmd);
+}
+
+void test_press_runs_key_combinations(void) {
+  expect_press("press GUI space", KEYMOD_GUI, ' ');
+  expect_press("press CTRL C", KEYMOD_CTRL, 'c');
+  expect_press("press ctrl+c", KEYMOD_CTRL, 'c');
+  expect_press("press alt + tab", KEYMOD_ALT, SK_TAB);
+  expect_press("press ctrl+shift+esc", KEYMOD_CTRL | KEYMOD_SHIFT, SK_ESC);
+  expect_press("press cmd+plus", KEYMOD_GUI, '+');
+  expect_press("press ctrl+semicolon", KEYMOD_CTRL, ';');
+  expect_press("press f1", 0, SK_F1);
+  expect_press("press f5", 0, SK_F1 + 4);
+  expect_press("press alt+F12 120", KEYMOD_ALT, SK_F1 + 11, 120);
+  expect_press("press right", 0, SK_RIGHT);
+}
+
+void test_press_separates_digit_keys_from_hold_time(void) {
+  expect_press("press shift 50", KEYMOD_SHIFT, 0, 50);
+  expect_press("press gui 5", KEYMOD_GUI, 0, 5);
+  expect_press("press gui+5", KEYMOD_GUI, '5');
+  expect_press("press gui+5 200", KEYMOD_GUI, '5', 200);
+  expect_press("press 5", 0, '5');
+}
+
+void test_press_rejects_what_it_cannot_do(void) {
+  const char *bad[] = {"press ",         "press bogus",       "press ctrl+bogus",
+                       "press ctrl+",    "press +c",          "press ctrl++c",
+                       "press a b",      "press ctrl 50 c",   "press ctrl 50+c",
+                       "press f0",       "press f13",         "press f1x",
+                       "press gui 40000", "press gui 9999999", "press gui -5",
+                       "press VOLUME_UP"};
+  for (const char *cmd : bad)
+    expect_ack(cmd, 1);
+  TEST_ASSERT_EQUAL_INT(0, g_presses);
+}
+
+void test_hold_and_release_accept_only_modifiers(void) {
+  expect_ack("hold ctrl+shift", 0);
+  TEST_ASSERT_EQUAL_HEX8(KEYMOD_CTRL | KEYMOD_SHIFT, g_held);
+  expect_ack("release shift", 0);
+  TEST_ASSERT_EQUAL_HEX8(KEYMOD_CTRL, g_held);
+  expect_ack("hold a", 1);
+  expect_ack("release bogus", 1);
+  expect_ack("release all", 0);
+  TEST_ASSERT_EQUAL_HEX8(0, g_held);
+}
+
+void test_media_reports_unknown_actions(void) {
+  expect_ack("media mute", 0);
+  expect_ack("media play", 1);
+}
+
 int main(void) {
   UNITY_BEGIN();
   RUN_TEST(test_macro_run_sends_one_ack_with_the_macro_result);
@@ -213,5 +282,10 @@ int main(void) {
   RUN_TEST(test_macros_store_and_run_chains);
   RUN_TEST(test_ble_name_is_parsed_and_capped);
   RUN_TEST(test_mouse_command_names);
+  RUN_TEST(test_press_runs_key_combinations);
+  RUN_TEST(test_press_separates_digit_keys_from_hold_time);
+  RUN_TEST(test_press_rejects_what_it_cannot_do);
+  RUN_TEST(test_hold_and_release_accept_only_modifiers);
+  RUN_TEST(test_media_reports_unknown_actions);
   return UNITY_END();
 }

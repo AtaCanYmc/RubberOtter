@@ -111,7 +111,7 @@ static unsigned long g_lastConfirmEdgeMs = 0;
 static bool g_prevConfirmPressed = false;
 
 void safety_release_all_hid() {
-  Keyboard.releaseAll();
+  release_all_keys();
   Mouse.release(MOUSE_LEFT);
   Mouse.release(MOUSE_RIGHT);
   Mouse.release(MOUSE_MIDDLE);

@@ -195,13 +195,15 @@ class RubberOtterMcpServer:
                 exec_args = {k: v for k, v in tool_args.items() if k != "approved"}
                 try:
                     result = self.registry.execute(tool_name, exec_args)
+                    failed = isinstance(result, dict) and result.get("success") is False
                     dt_ms = (time.perf_counter() - t0) * 1000.0
                     self.audit_logger.record(
                         tool_name=tool_name,
                         tier=tier,
-                        decision="allowed",
+                        decision="error" if failed else "allowed",
                         tool_args=tool_args,
                         duration_ms=dt_ms,
+                        error_code="ERR_DEVICE_REJECTED" if failed else None,
                     )
                     formatted_text = json.dumps(result, indent=2) if isinstance(result, (dict, list)) else str(result)
                     return self._success_response(msg_id, {
@@ -211,7 +213,7 @@ class RubberOtterMcpServer:
                                 "text": formatted_text
                             }
                         ],
-                        "isError": False
+                        "isError": failed
                     })
                 except Exception as ex:
                     dt_ms = (time.perf_counter() - t0) * 1000.0

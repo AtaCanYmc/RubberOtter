@@ -76,7 +76,19 @@ class TestMcpServer(unittest.TestCase):
         parsed_res = json.loads(content["text"])
         self.assertTrue(parsed_res["success"])
         self.assertEqual(parsed_res["duration_ms"], 200)
-        self.mock_client.vibrate.assert_called_once_with(200)
+        self.mock_client.send.assert_called_once_with("vibrate 200")
+
+    def test_mcp_tools_call_reports_device_rejection(self):
+        self.mock_client.send.return_value = {"success": False, "code": 4}
+        req = {
+            "jsonrpc": "2.0",
+            "id": 5,
+            "method": "tools/call",
+            "params": {"name": "rubberotter_key_combo", "arguments": {"key": "ctrl+c"}},
+        }
+        res = self._run_async(self.server.handle_request(req))
+        self.assertTrue(res["result"]["isError"])
+        self.assertIn("safety arm", res["result"]["content"][0]["text"])
 
     def test_mcp_tools_call_invalid_tool(self):
         req = {

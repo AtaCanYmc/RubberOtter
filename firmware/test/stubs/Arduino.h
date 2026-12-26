@@ -30,4 +30,5 @@ public:
 extern Stream Serial;
 
 inline void delay(unsigned long) {}
+inline unsigned long millis() { return 0; }
 inline void digitalWrite(uint8_t, uint8_t) {}

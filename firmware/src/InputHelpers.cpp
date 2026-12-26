@@ -10,26 +10,6 @@
 #include <ctype.h>
 #include <string.h>
 
-// Fallback Media Key Definitions
-#ifndef KEY_MEDIA_PLAY_PAUSE
-#define KEY_MEDIA_PLAY_PAUSE 0xE8
-#endif
-#ifndef KEY_MEDIA_VOLUME_UP
-#define KEY_MEDIA_VOLUME_UP 0xE9
-#endif
-#ifndef KEY_MEDIA_VOLUME_DOWN
-#define KEY_MEDIA_VOLUME_DOWN 0xEA
-#endif
-#ifndef KEY_MEDIA_NEXT_TRACK
-#define KEY_MEDIA_NEXT_TRACK 0xEB
-#endif
-#ifndef KEY_MEDIA_PREVIOUS_TRACK
-#define KEY_MEDIA_PREVIOUS_TRACK 0xEC
-#endif
-#ifndef KEY_MEDIA_MUTE
-#define KEY_MEDIA_MUTE 0xED
-#endif
-
 static bool jigglerActiveState = false;
 static unsigned long lastJiggleMillis = 0;
 const unsigned long JIGGLE_INTERVAL_MS =
@@ -58,16 +38,17 @@ void sendHelp() {
   if (BLE_SERIAL)
     BLE_SERIAL->println(F("  enter, tab, backspace   - simple keys"));
 
-  Serial.println(F("  press <mod> <ms>        - press modifier for ms (shift, "
-                   "ctrl, alt, gui, right, left, f5)"));
+  Serial.println(F("  press <keys> [ms]       - press keys together, "
+                   "e.g. ctrl+c, gui+space, f5"));
   if (BLE_SERIAL)
-    BLE_SERIAL->println(F("  press <mod> <ms>        - press modifier for ms "
-                          "(shift, ctrl, alt, gui, right, left, f5)"));
+    BLE_SERIAL->println(F("  press <keys> [ms]       - press keys together, "
+                          "e.g. ctrl+c, gui+space, f5"));
 
-  Serial.println(F("  hold <mod> / release <mod> - hold or release modifier"));
+  Serial.println(F("  hold <mod> / release <mod>|all - hold or release "
+                   "ctrl, shift, alt, gui"));
   if (BLE_SERIAL)
-    BLE_SERIAL->println(
-        F("  hold <mod> / release <mod> - hold or release modifier"));
+    BLE_SERIAL->println(F("  hold <mod> / release <mod>|all - hold or release "
+                          "ctrl, shift, alt, gui"));
 
   Serial.println(F("  vibrate N               - vibrate motor for N ms"));
   if (BLE_SERIAL)
@@ -139,79 +120,101 @@ void keyboard_type_text(const char *s) {
   }
 }
 
-void press_modifier_by_name(const char *name, uint16_t ms) {
-  if (!name)
-    return;
-  if (strcmp(name, "shift") == 0) {
-    Keyboard.press(KEY_LEFT_SHIFT);
-    delay(ms);
-    Keyboard.release(KEY_LEFT_SHIFT);
-  } else if (strcmp(name, "ctrl") == 0) {
-    Keyboard.press(KEY_LEFT_CTRL);
-    delay(ms);
-    Keyboard.release(KEY_LEFT_CTRL);
-  } else if (strcmp(name, "alt") == 0) {
-    Keyboard.press(KEY_LEFT_ALT);
-    delay(ms);
-    Keyboard.release(KEY_LEFT_ALT);
-  } else if (strcmp(name, "gui") == 0 || strcmp(name, "win") == 0) {
-    Keyboard.press(KEY_LEFT_GUI);
-    delay(ms);
-    Keyboard.release(KEY_LEFT_GUI);
-  } else if (strcmp(name, "right") == 0) {
-    Keyboard.write(KEY_RIGHT_ARROW);
-  } else if (strcmp(name, "left") == 0) {
-    Keyboard.write(KEY_LEFT_ARROW);
-  } else if (strcmp(name, "f5") == 0) {
-    Keyboard.write(KEY_F5);
-  } else if (strcmp(name, "gui l") == 0 || strcmp(name, "win l") == 0) {
-    Keyboard.press(KEY_LEFT_GUI);
-    Keyboard.press('l');
-    delay(ms);
-    Keyboard.releaseAll();
-  } else if (strcmp(name, "gui d") == 0 || strcmp(name, "win d") == 0) {
-    Keyboard.press(KEY_LEFT_GUI);
-    Keyboard.press('d');
-    delay(ms);
-    Keyboard.releaseAll();
-  } else if (strcmp(name, "ctrl shift esc") == 0) {
-    Keyboard.press(KEY_LEFT_CTRL);
-    Keyboard.press(KEY_LEFT_SHIFT);
-    Keyboard.press(KEY_ESC);
-    delay(ms);
-    Keyboard.releaseAll();
+#ifdef USE_HID_PROJECT
+typedef KeyboardKeycode HwKey;
+#else
+typedef uint8_t HwKey;
+#endif
+
+static HwKey hw_key(uint8_t key) {
+  switch (key) {
+  case SK_ENTER:
+    return KEY_RETURN;
+  case SK_TAB:
+    return KEY_TAB;
+  case SK_BACKSPACE:
+    return KEY_BACKSPACE;
+  case SK_ESC:
+    return KEY_ESC;
+  case SK_DELETE:
+    return KEY_DELETE;
+  case SK_INSERT:
+    return KEY_INSERT;
+  case SK_HOME:
+    return KEY_HOME;
+  case SK_END:
+    return KEY_END;
+  case SK_PAGE_UP:
+    return KEY_PAGE_UP;
+  case SK_PAGE_DOWN:
+    return KEY_PAGE_DOWN;
+  case SK_UP:
+    return KEY_UP_ARROW;
+  case SK_DOWN:
+    return KEY_DOWN_ARROW;
+  case SK_LEFT:
+    return KEY_LEFT_ARROW;
+  case SK_RIGHT:
+    return KEY_RIGHT_ARROW;
+  case SK_CAPS_LOCK:
+    return KEY_CAPS_LOCK;
+  default: // F1 to F12 are consecutive in both keyboard libraries
+    return (HwKey)(KEY_F1 + (key - SK_F1));
   }
 }
 
-void hold_modifier(const char *name) {
-  if (!name)
-    return;
-  if (strcmp(name, "shift") == 0)
-    Keyboard.press(KEY_LEFT_SHIFT);
-  else if (strcmp(name, "ctrl") == 0)
+static uint8_t heldMods = 0; // held by "hold" until released
+
+static void press_modifiers(uint8_t mods) {
+  if (mods & KEYMOD_CTRL)
     Keyboard.press(KEY_LEFT_CTRL);
-  else if (strcmp(name, "alt") == 0)
+  if (mods & KEYMOD_SHIFT)
+    Keyboard.press(KEY_LEFT_SHIFT);
+  if (mods & KEYMOD_ALT)
     Keyboard.press(KEY_LEFT_ALT);
-  else if (strcmp(name, "gui") == 0 || strcmp(name, "win") == 0)
+  if (mods & KEYMOD_GUI)
     Keyboard.press(KEY_LEFT_GUI);
 }
 
-void release_modifier(const char *name) {
-  if (!name)
-    return;
-  if (strcmp(name, "shift") == 0)
-    Keyboard.release(KEY_LEFT_SHIFT);
-  else if (strcmp(name, "ctrl") == 0)
+void hold_modifiers(uint8_t mods) {
+  heldMods |= mods;
+  press_modifiers(mods);
+}
+
+void release_modifiers(uint8_t mods) {
+  heldMods &= ~mods;
+  if (mods & KEYMOD_CTRL)
     Keyboard.release(KEY_LEFT_CTRL);
-  else if (strcmp(name, "alt") == 0)
+  if (mods & KEYMOD_SHIFT)
+    Keyboard.release(KEY_LEFT_SHIFT);
+  if (mods & KEYMOD_ALT)
     Keyboard.release(KEY_LEFT_ALT);
-  else if (strcmp(name, "gui") == 0 || strcmp(name, "win") == 0)
+  if (mods & KEYMOD_GUI)
     Keyboard.release(KEY_LEFT_GUI);
 }
 
-void consumer_command(const char *cmd) {
-  if (!cmd)
-    return;
+void release_all_keys() {
+  heldMods = 0;
+  Keyboard.releaseAll();
+}
+
+void press_keys(const KeyCombo &combo) {
+  press_modifiers(combo.mods);
+  if (combo.key >= SK_ENTER)
+    Keyboard.press(hw_key(combo.key));
+  else if (combo.key)
+    Keyboard.press((uint8_t)combo.key);
+  delay(combo.ms);
+  if (combo.key >= SK_ENTER)
+    Keyboard.release(hw_key(combo.key));
+  else if (combo.key)
+    Keyboard.release((uint8_t)combo.key);
+  release_modifiers(combo.mods & ~heldMods);
+  // Releasing a shifted character such as '?' also lifts a held Shift.
+  press_modifiers(heldMods);
+}
+
+bool consumer_command(const char *cmd) {
 #ifdef USE_HID_PROJECT
   if (strcmp(cmd, "volume_up") == 0)
     Consumer.write(MEDIA_VOLUME_UP);
@@ -223,19 +226,15 @@ void consumer_command(const char *cmd) {
     Consumer.write(MEDIA_NEXT);
   else if (strcmp(cmd, "prev") == 0)
     Consumer.write(MEDIA_PREVIOUS);
-#else
-  if (strcmp(cmd, "volume_up") == 0)
-    Keyboard.write(KEY_MEDIA_VOLUME_UP);
-  else if (strcmp(cmd, "volume_down") == 0)
-    Keyboard.write(KEY_MEDIA_VOLUME_DOWN);
-  else if (strcmp(cmd, "play_pause") == 0)
-    Keyboard.write(KEY_MEDIA_PLAY_PAUSE);
-  else if (strcmp(cmd, "next") == 0)
-    Keyboard.write(KEY_MEDIA_NEXT_TRACK);
-  else if (strcmp(cmd, "prev") == 0)
-    Keyboard.write(KEY_MEDIA_PREVIOUS_TRACK);
   else if (strcmp(cmd, "mute") == 0)
-    Keyboard.write(KEY_MEDIA_MUTE);
+    Consumer.write(MEDIA_VOLUME_MUTE);
+  else
+    return false;
+  return true;
+#else
+  // The Arduino Keyboard library has no media keys.
+  (void)cmd;
+  return false;
 #endif
 }
 
