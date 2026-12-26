@@ -171,6 +171,9 @@ void packetParser_poll() {
     FrameDecodeEvent evt = frame_decoder_feed(&g_decoder, b);
     if (evt == FD_EVENT_SINGLE_BYTE) {
       handleSingleByteCommand(g_decoder.singleByteCmd);
+    } else if (evt == FD_EVENT_MOUSE_MOVE) {
+      if (safety_is_armed())
+        mouse_move(g_decoder.mouseDx, g_decoder.mouseDy);
     } else if (evt == FD_EVENT_FRAME_ERR) {
       sendAck(g_decoder.seqNum, false, g_decoder.errorCode);
     } else if (evt == FD_EVENT_FRAME_OK) {

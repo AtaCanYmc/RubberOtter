@@ -14,6 +14,8 @@ enum FrameDecodeState : uint8_t {
   FD_READ_PAYLOAD = 2,
   FD_READ_CHECK = 3,
   FD_WAIT_ETX = 4,
+  FD_READ_MOUSE_DX = 5,
+  FD_READ_MOUSE_DY = 6,
 };
 
 enum FrameDecodeEvent : uint8_t {
@@ -21,6 +23,7 @@ enum FrameDecodeEvent : uint8_t {
   FD_EVENT_SINGLE_BYTE = 1,
   FD_EVENT_FRAME_OK = 2,
   FD_EVENT_FRAME_ERR = 3,
+  FD_EVENT_MOUSE_MOVE = 4,
 };
 
 struct FrameDecoder {
@@ -32,6 +35,8 @@ struct FrameDecoder {
   uint8_t seqNum;
   uint8_t errorCode;
   uint8_t singleByteCmd;
+  int8_t mouseDx;
+  int8_t mouseDy;
   uint8_t payloadBuf[PAYLOAD_MAX + 1];
 };
 
@@ -43,6 +48,8 @@ inline void frame_decoder_init(FrameDecoder *d) {
   d->seqNum = 0;
   d->errorCode = 0;
   d->singleByteCmd = 0;
+  d->mouseDx = 0;
+  d->mouseDy = 0;
   d->payloadBuf[0] = '\0';
 }
 
@@ -54,11 +61,24 @@ inline FrameDecodeEvent frame_decoder_feed(FrameDecoder *d, uint8_t b) {
       d->payloadLen = 0;
       d->payloadIdx = 0;
       d->state = FD_READ_HDR;
+    } else if (b == MOUSE_MOVE_PACKET) {
+      // The next two bytes are distances, never commands.
+      d->state = FD_READ_MOUSE_DX;
     } else if (b >= 0x10 && b <= 0x8F) {
       d->singleByteCmd = b;
       return FD_EVENT_SINGLE_BYTE;
     }
     break;
+
+  case FD_READ_MOUSE_DX:
+    d->mouseDx = static_cast<int8_t>(b);
+    d->state = FD_READ_MOUSE_DY;
+    break;
+
+  case FD_READ_MOUSE_DY:
+    d->mouseDy = static_cast<int8_t>(b);
+    d->state = FD_WAIT_STX;
+    return FD_EVENT_MOUSE_MOVE;
 
   case FD_READ_HDR:
     d->headerBuf[d->hdrIdx++] = b;
