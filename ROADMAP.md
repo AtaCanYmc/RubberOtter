@@ -22,7 +22,7 @@ Merged on `main` and waiting in the [release pull request](https://github.com/At
 - [x] Chained commands run in order, and mouse commands and `macro run` replies match the firmware ([#84](https://github.com/AtaCanYmc/RubberOtter/pull/84))
 - [x] README, documentation portal, and website rewritten ([#80](https://github.com/AtaCanYmc/RubberOtter/pull/80))
 - [x] The broken local dashboard page removed. The REST API stays, and [RubberDeck](https://github.com/AtaCanYmc/RubberDeck) is the control app ([#85](https://github.com/AtaCanYmc/RubberOtter/pull/85))
-- [x] RubberDeck's trackpad moves the pointer. Earlier firmware ran the drag distances as commands, such as locking the screen.
+- [x] RubberDeck's trackpad moves the pointer. Earlier firmware ran the drag distances as commands, such as locking the screen ([#90](https://github.com/AtaCanYmc/RubberOtter/pull/90)).
 
 Still to do on a flashed board:
 
