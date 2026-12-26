@@ -7,7 +7,7 @@ Last reviewed: 27 December 2026. For exact release contents, see the [changelog]
 | Stage | Goal | Status |
 | :--- | :--- | :--- |
 | [1.9.0](#190-commands-that-match-the-firmware) | The CLI, SDK, and docs match what the firmware does | Code merged, board check open |
-| [Next](#next-key-combinations-and-ai-tools) | Key combinations and AI tools work on a real device | Not started |
+| [Next](#next-key-combinations-and-ai-tools) | Key combinations and AI tools work on a real device | Code written, board check open |
 | [Hardware validation](#hardware-validation) | Recorded bench evidence for every supported setup | First board recorded |
 | [2.0.0](#200-stable-release) | Stable release with compatibility guarantees | Blocked by the stages above |
 
@@ -31,20 +31,21 @@ Still to do on a flashed board:
 
 ## Next: key combinations and AI tools
 
-Known defects, found by comparing the Python package with the firmware source.
+Defects found by comparing the Python package with the firmware source.
 
 **Key combinations**
 
-- [ ] Support combinations such as Ctrl+C, Alt+Tab, and GUI+Space in the firmware. Today `press` handles a single modifier and a few named keys. It ignores the second key but still acknowledges the command, although the docs and SDK show combinations as working.
-- [ ] Reject key names the firmware does not know, instead of acknowledging them
-- [ ] Make the simulator accept and reject the same key commands as the firmware
+- [x] Support combinations such as Ctrl+C, Alt+Tab, and GUI+Space in the firmware ([#88](https://github.com/AtaCanYmc/RubberOtter/pull/88))
+- [x] Reject key names the firmware does not know, instead of acknowledging them ([#88](https://github.com/AtaCanYmc/RubberOtter/pull/88))
+- [x] Make the simulator accept and reject the same key commands as the firmware ([#88](https://github.com/AtaCanYmc/RubberOtter/pull/88))
+- [ ] Press a combination, a function key, and a media key on a flashed board
 
 **AI and MCP tools**
 
-- [ ] Repair the media, presenter, lock, and macro tools, which call client methods that do not exist
-- [ ] Send key combinations as key presses. The key combination tool currently types an unrecognized combination, such as `ctrl+c`, as text.
-- [ ] Report a failure when the device rejects a command. Tools currently report success even when the board is locked.
-- [ ] Test every tool against the simulator so that these gaps cannot return
+- [x] Repair the media, presenter, lock, and macro tools ([#88](https://github.com/AtaCanYmc/RubberOtter/pull/88))
+- [x] Send key combinations as key presses, never as text ([#88](https://github.com/AtaCanYmc/RubberOtter/pull/88))
+- [x] Report a failure when the device rejects a command ([#88](https://github.com/AtaCanYmc/RubberOtter/pull/88))
+- [x] Test the device tools against the simulator ([#88](https://github.com/AtaCanYmc/RubberOtter/pull/88))
 
 **Merge safety**
 
