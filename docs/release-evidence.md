@@ -72,7 +72,7 @@ CI budgets: **RAM ≤ 85.0%** (`2,560 B` total), **Flash ≤ 95.0%** (`28,672 B`
 | HIL smoke suite (`--simulate` & `--require-physical-confirm`) | **CI / Simulator Verified** | Isolated `VirtualRubberOtter` (zero OS HID injection) |
 | Browser Web Serial flasher verification (`site/`) | **CI / Local Verified** | 8/8 Node tests (SHA-256, Intel HEX, board mismatch, AVR109 ACK) |
 | Physical ATmega32U4 Rev 1.2 bench HIL & Pin 3/4 button test | **Partly recorded** | USB smoke checks and 300 status queries passed on one Pro Micro ([bench record](hil-bench-2026-12-13.md)). Pin 3 / Pin 4 buttons remain open. |
-| Long-duration hardware soak & ESD/USB electrical bench test | **Pending Physical Bench** | Tracked in [ROADMAP.md](../ROADMAP.md) under P2 Productization |
+| Long-duration hardware soak & ESD/USB electrical bench test | **Pending Physical Bench** | Tracked under Hardware validation in [ROADMAP.md](../ROADMAP.md#hardware-validation) |
 
 ---
 
