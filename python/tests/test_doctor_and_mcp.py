@@ -204,7 +204,7 @@ class TestMcpServerAndPolicy(unittest.TestCase):
                 )
             )
             self.assertFalse(resp["result"]["isError"])
-            mock_client.vibrate.assert_called_once_with(40)
+            mock_client.send.assert_called_once_with("vibrate 40")
             with open(log_path, encoding="utf-8") as fh:
                 entry = json.loads(fh.read().strip())
             self.assertNotIn("approved", entry["arg_keys"])

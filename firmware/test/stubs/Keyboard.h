@@ -8,7 +8,9 @@
 
 struct HostKeyboard {
   int writes = 0;
+  int releaseAlls = 0;
   void write(uint8_t) { ++writes; }
+  void releaseAll() { ++releaseAlls; }
 };
 
 extern HostKeyboard Keyboard;

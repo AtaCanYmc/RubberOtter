@@ -28,7 +28,7 @@ Asynchronous Python Client wrapper for Rubber Otter MCU device.
 - `__init__(self, port: str | None = None, ble_address: str | None = None, ble_target: str = 'Otter', baud: int = 9600, timeout: float = 3.0, retries: int = 2, use_ble: bool = True, raw: bool = False, no_ack: bool = False)` — Initialize self.  See help(type(self)) for accurate signature.
 - `auto_detect_ble(target_name: str = 'Otter') -> str | None`
 - `auto_detect_port() -> str | None`
-- `combo(self, *keys: str) -> dict[str, typing.Any]` — Presses a key combination (e.g. combo('press GUI space')).
+- `combo(self, *keys: str) -> dict[str, typing.Any]` — Presses keys together (e.g. combo('GUI', 'space') or combo('GUI space')).
 - `connect(self)`
 - `delay(self, ms: int) -> dict[str, typing.Any]` — Delays execution on microcontroller by specified milliseconds.
 - `disconnect(self)`
@@ -42,7 +42,7 @@ Asynchronous Python Client wrapper for Rubber Otter MCU device.
 - `mouse_click(self, button: str = 'left') -> dict[str, typing.Any]` — Clicks mouse button ('left', 'right', 'middle').
 - `mouse_move(self, dx: int = 0, dy: int = 0, wheel: int = 0) -> dict[str, typing.Any]` — Moves mouse cursor relative (dx, dy) or scrolls mouse wheel.
 - `mouse_scroll(self, amount: int) -> dict[str, typing.Any]` — Scrolls mouse wheel (positive = up, negative = down).
-- `press(self, key: str) -> dict[str, typing.Any]` — Presses a single key (e.g. enter, tab, backspace, gui).
+- `press(self, key: str) -> dict[str, typing.Any]` — Presses a key, a combination such as 'ctrl+c', or a media key such as 'VOLUME_UP'.
 - `send(self, cmd_str: str, seq: int | None = None, raw: bool | None = None, no_ack: bool | None = None) -> dict[str, typing.Any]`
 - `send_async(self, cmd_str: str, seq: int | None = None, raw: bool | None = None, no_ack: bool | None = None) -> dict[str, typing.Any]` — Asynchronously executes command on thread loop.
 - `set_ble_name(self, name: str) -> dict[str, typing.Any]` — Configures advertised Bluetooth name on HM-10 module.
@@ -67,7 +67,7 @@ Primary Synchronous Python Client for Rubber Otter MCU device.
 - `__init__(self, port: str | None = None, ble_address: str | None = None, ble_target: str = 'Otter', baud: int = 9600, timeout: float = 3.0, retries: int = 2, use_ble: bool = True, raw: bool = False, no_ack: bool = False)` — Initialize self.  See help(type(self)) for accurate signature.
 - `auto_detect_ble(target_name: str = 'Otter') -> str | None`
 - `auto_detect_port() -> str | None`
-- `combo(self, *keys: str) -> dict[str, typing.Any]` — Presses a key combination (e.g. combo('press GUI space')).
+- `combo(self, *keys: str) -> dict[str, typing.Any]` — Presses keys together (e.g. combo('GUI', 'space') or combo('GUI space')).
 - `connect(self)`
 - `delay(self, ms: int) -> dict[str, typing.Any]` — Delays execution on microcontroller by specified milliseconds.
 - `disconnect(self)`
@@ -80,7 +80,7 @@ Primary Synchronous Python Client for Rubber Otter MCU device.
 - `mouse_click(self, button: str = 'left') -> dict[str, typing.Any]` — Clicks mouse button ('left', 'right', 'middle').
 - `mouse_move(self, dx: int = 0, dy: int = 0, wheel: int = 0) -> dict[str, typing.Any]` — Moves mouse cursor relative (dx, dy) or scrolls mouse wheel.
 - `mouse_scroll(self, amount: int) -> dict[str, typing.Any]` — Scrolls mouse wheel (positive = up, negative = down).
-- `press(self, key: str) -> dict[str, typing.Any]` — Presses a single key (e.g. enter, tab, backspace, gui).
+- `press(self, key: str) -> dict[str, typing.Any]` — Presses a key, a combination such as 'ctrl+c', or a media key such as 'VOLUME_UP'.
 - `send(self, cmd_str: str, seq: int | None = None, raw: bool | None = None, no_ack: bool | None = None) -> dict[str, typing.Any]`
 - `set_ble_name(self, name: str) -> dict[str, typing.Any]` — Configures advertised Bluetooth name on HM-10 module.
 - `type(self, text: str) -> dict[str, typing.Any]` — Types specified text string using USB HID Keyboard.

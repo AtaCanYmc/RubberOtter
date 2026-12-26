@@ -78,10 +78,10 @@ Firmware up to 1.8.0 does not split chains: it runs only the first command and c
 | Command Syntax | Arguments / Options | Description |
 | :--- | :--- | :--- |
 | `type "<string>"` | Text string (supports `\n`, `\t`, `\"`, `\\`) | Types text via USB HID Keyboard |
-| `press <key>` | `enter`, `tab`, `esc`, `gui`, `ctrl`, `f1`-`f12` | Single key tap |
-| `hold <key>` | Modifier key name | Presses and holds a key |
-| `release <key>` / `all` | Key name or `all` | Releases held key(s) |
-| `combo <keys...>` | Space-delimited key list (e.g., `gui r`) | Executes a multi-key simultaneous shortcut |
+| `press <keys> [ms]` | Key names joined with `+` or spaces, e.g. `f5`, `ctrl+c`, `GUI space` | Presses the keys together for `ms` milliseconds (default 50). See [Key Names](#key-names) |
+| `hold <modifiers>` | `ctrl`, `shift`, `alt`, `gui` | Holds one or more modifiers until they are released |
+| `release <modifiers>` / `release all` | Modifiers or `all` | Releases the given modifiers, or every key |
+| `media <action>` | `play_pause`, `next`, `prev`, `volume_up`, `volume_down`, `mute` | Presses a media key. Only `*_hid*` firmware builds have media keys; other builds reject the command with `ACK code 1` |
 | `delay <ms>` | Milliseconds (1 to 65535) | Pauses execution on MCU |
 | `vibrate <ms>` | Milliseconds (10 to 1000) | Triggers haptic vibration pulse |
 | `mouse click <btn>` | `left`, `right`, `middle` | Virtual mouse click |
@@ -94,11 +94,22 @@ Firmware up to 1.8.0 does not split chains: it runs only the first command and c
 | `safety arm` / `safety disarm` | None | Arms HID execution (rejected with `ACK code 4` when `REQUIRE_PHYSICAL_CONFIRM=1` or `ESTOPPED`) or returns device to passive safe state |
 | `estop` / `safety reset` | None | Latches emergency stop (releases all HID keys) or clears software latch to `PASSIVE` (rejected with `ACK code 4` if latched by physical Pin 4 or when `REQUIRE_PHYSICAL_CONFIRM=1`) |
 
+### Key Names
+
+- **Modifiers:** `ctrl`, `shift`, `alt`, `gui` (aliases `win` and `cmd`).
+- **Other keys:** `enter`, `tab`, `backspace`, `esc`, `space`, `delete`, `insert`, `up`, `down`, `left`, `right`, `home`, `end`, `pageup`, `pagedown`, `capslock`, `plus`, `f1` to `f12`, or a single printable character. `escape` and `return` also work.
+- A combination has any number of modifiers and at most one other key. Names ignore case, so `CTRL C` presses Ctrl+C without Shift.
+- A number after a space is the hold time: `press gui 5` holds GUI for 5 ms. Use `+` for a digit key: `press gui+5`.
+- Characters are sent as US-layout key positions. On another host layout, a different character may appear.
+- Unknown names and combinations the device cannot press are rejected with `ACK code 1`.
+
+Firmware up to 1.8.0 presses only the first name of a combination and acknowledges unknown keys without pressing anything. Update the firmware before relying on combinations.
+
 ---
 
 ## 4. Single-Byte Quick Action Codes
 
-For instant latency without frame overhead (used by Web PWA trackpad, media, and presentation buttons):
+For instant latency without frame overhead (used by Web PWA trackpad, media, and presentation buttons). Media codes need a `*_hid*` firmware build:
 
 | Category | Action | Hex Code | Host Execution |
 | :--- | :--- | :--- | :--- |

@@ -17,6 +17,7 @@ from flask import Flask, jsonify, request
 
 from ..client import MACRO_LIST_UNSUPPORTED, RubberOtter, RubberOtterConnectionError
 from ..diagnostics import DeviceHealthTracker, collect_health_report
+from ..keys import combo_command, press_command
 from ..protocol import PAYLOAD_MAX, quote_text
 from ..scanner import scan_all
 
@@ -340,7 +341,7 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
         data = _get_json_object()
         key = _require_str(data, "key", default="enter", max_bytes=32)
         return _send_checked(
-            key,
+            press_command(key),
             raw=_require_optional_bool(data, "raw"),
             no_ack=_require_optional_bool(data, "no_ack"),
         )
@@ -352,14 +353,12 @@ def create_app(api_token: str | None = None, require_confirmation: bool = True) 
         if isinstance(keys, list):
             if not keys or not all(isinstance(k, str) and k.strip() for k in keys):
                 raise RequestValidationError("Field 'keys' must be a non-empty list of strings")
-            combo_str = " ".join(keys)
+            combo_str = combo_command(*keys)
         elif isinstance(keys, str) and keys.strip():
-            combo_str = keys.strip()
+            combo_str = combo_command(keys)
         else:
             raise RequestValidationError("Field 'keys' must be a non-empty list of strings or string")
 
-        if not combo_str.startswith("press"):
-            combo_str = f"press {combo_str}"
         return _send_checked(
             combo_str,
             raw=_require_optional_bool(data, "raw"),

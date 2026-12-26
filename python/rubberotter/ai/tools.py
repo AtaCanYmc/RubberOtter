@@ -11,13 +11,36 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from rubberotter.client import RubberOtter
-from rubberotter.protocol import (
-    KEY_ENTER,
-    KEY_F5,
-    KEY_GUI_L,
-    KEY_LEFT_ARROW,
-    KEY_RIGHT_ARROW,
-)
+from rubberotter.keys import normalize_combo, press_command
+from rubberotter.protocol import quote_text
+
+ACK_ERRORS = {
+    1: "The device rejected the command as invalid or unsupported.",
+    2: "The command is too long for the device.",
+    3: "The command was damaged in transit.",
+    4: "The device is locked or stopped. A person must arm it with 'safety arm' or the pin 3 button.",
+}
+MEDIA_COMMANDS = {
+    "play_pause": "media play_pause",
+    "next": "media next",
+    "prev": "media prev",
+    "vol_up": "media volume_up",
+    "vol_down": "media volume_down",
+    "mute": "media mute",
+}
+PRESENTER_COMMANDS = {
+    "next_slide": "press right",
+    "prev_slide": "press left",
+    "fullscreen": "press f5",
+    "black_screen": 'type "b"',
+}
+LOCK_COMMANDS = {"windows": "press gui+l", "linux": "press gui+l", "macos": "press ctrl+gui+q"}
+MACRO_COMMANDS = {
+    **{f"m{i}": f"macro run m{i}" for i in range(6)},
+    "task_mgr": "press ctrl+shift+esc",
+    "show_desktop": "press gui+d",
+    "cs_buy": 'type "b" && delay 120 && type "4" && delay 120 && type "2"',
+}
 
 
 @dataclass
@@ -124,11 +147,11 @@ class RubberOtterToolRegistry:
         # 2. Key Combo / Shortcut
         self.register(ToolDefinition(
             name="rubberotter_key_combo",
-            description="Sends specialized key combinations or single keys (e.g. enter, tab, escape, backspace, gui_l, ctrl_c).",
+            description="Presses a single key or a key combination (e.g. enter, escape, ctrl+c, alt+tab, gui+space).",
             parameters={
                 "key": {
                     "type": "string",
-                    "description": "The target key name (e.g. 'enter', 'tab', 'escape', 'space', 'backspace', 'gui_l', 'right_arrow', 'left_arrow', 'f5')."
+                    "description": "Modifiers (ctrl, shift, alt, gui) and at most one other key, joined with '+': a character, enter, tab, space, backspace, esc, delete, insert, home, end, pageup, pagedown, up, down, left, right, capslock, plus, or f1 to f12. 'gui' is the Windows or Command key."
                 }
             },
             required=["key"],
@@ -222,10 +245,17 @@ class RubberOtterToolRegistry:
         # 8. Security & Screen Lock
         self.register(ToolDefinition(
             name="rubberotter_lock",
-            description="Instantly locks the workstation screen (Windows + L on PC, Ctrl + Cmd + Q on Mac).",
-            parameters={},
+            description="Presses the screen lock shortcut of the target computer (Win+L, or Ctrl+Cmd+Q on macOS). It cannot confirm that the screen locked.",
+            parameters={
+                "platform": {
+                    "type": "string",
+                    "enum": ["windows", "linux", "macos"],
+                    "description": "Operating system of the target computer (default: 'windows').",
+                    "default": "windows"
+                }
+            },
             required=[],
-            handler=lambda: self._tool_lock()
+            handler=lambda platform="windows": self._tool_lock(platform)
         ))
 
         # 9. Mouse Jiggler
@@ -255,11 +285,12 @@ class RubberOtterToolRegistry:
         # 11. Execute Macro
         self.register(ToolDefinition(
             name="rubberotter_macro",
-            description="Executes a predefined macro or game buy chain on the hardware.",
+            description="Runs a macro stored on the device (m0 to m5) or a built-in shortcut.",
             parameters={
                 "macro_name": {
                     "type": "string",
-                    "description": "Name or hex code of the macro (e.g. 'cs_buy', 'task_mgr', 'show_desktop', '0x41')."
+                    "enum": ["m0", "m1", "m2", "m3", "m4", "m5", "task_mgr", "show_desktop", "cs_buy"],
+                    "description": "A stored macro slot, or 'task_mgr' (Ctrl+Shift+Esc on Windows), 'show_desktop' (Win+D on Windows) or 'cs_buy' (types b, 4, 2)."
                 }
             },
             required=["macro_name"],
@@ -292,162 +323,96 @@ class RubberOtterToolRegistry:
 
     # --- Tool Execution Handlers ---
 
+    def _run(self, *commands: str, action: str, message: str, **details: Any) -> dict[str, Any]:
+        """Send commands in order and report success only if the device accepted all of them."""
+        for command in commands:
+            reply = self.client.send(command)
+            if not reply.get("success"):
+                code = reply.get("code")
+                error = reply.get("error") or ACK_ERRORS.get(code, f"Device returned ACK code {code}.")
+                return {"success": False, "action": action, **details, "code": code, "error": error}
+        return {"success": True, "action": action, **details, "message": message}
+
     def _tool_type(self, text: str, auto_enter: bool = False) -> dict[str, Any]:
-        self.client.type(text)
+        commands = [f"type {quote_text(text)}"]
         if auto_enter:
-            self.client.press_key(KEY_ENTER)
-        return {
-            "success": True,
-            "action": "type",
-            "characters_sent": len(text),
-            "auto_enter": auto_enter,
-            "message": f"Successfully typed {len(text)} characters to target PC."
-        }
+            commands.append("enter")
+        return self._run(
+            *commands,
+            action="type",
+            message=f"Typed {len(text)} characters.",
+            characters=len(text),
+            auto_enter=auto_enter,
+        )
 
     def _tool_key_combo(self, key: str) -> dict[str, Any]:
-        key_map = {
-            "enter": KEY_ENTER,
-            "return": KEY_ENTER,
-            "gui_l": KEY_GUI_L,
-            "win": KEY_GUI_L,
-            "cmd": KEY_GUI_L,
-            "right_arrow": KEY_RIGHT_ARROW,
-            "left_arrow": KEY_LEFT_ARROW,
-            "f5": KEY_F5,
-        }
-        k = key.lower().strip()
-        code = key_map.get(k)
-        if code is not None:
-            self.client.press_key(code)
-        else:
-            self.client.type(key)
-        return {
-            "success": True,
-            "action": "key_combo",
-            "key": key,
-            "message": f"Successfully sent key '{key}' to target PC."
-        }
+        combo = normalize_combo(key)
+        if combo is None:
+            raise ValueError(f"Unsupported key or combination: {key}")
+        return self._run(press_command(combo), action="key_combo", message=f"Pressed {combo}.", key=combo)
 
     def _tool_mouse_move(self, dx: int, dy: int) -> dict[str, Any]:
-        dx_clamped = max(-127, min(127, int(dx)))
-        dy_clamped = max(-127, min(127, int(dy)))
-        self.client.mouse_move(dx_clamped, dy_clamped)
-        return {
-            "success": True,
-            "action": "mouse_move",
-            "dx": dx_clamped,
-            "dy": dy_clamped,
-            "message": f"Mouse moved relative dx={dx_clamped}, dy={dy_clamped}."
-        }
+        dx = max(-127, min(127, int(dx)))
+        dy = max(-127, min(127, int(dy)))
+        return self._run(
+            f"mouse move {dx} {dy}", action="mouse_move", message=f"Moved the mouse by {dx}, {dy}.", dx=dx, dy=dy
+        )
 
     def _tool_mouse_click(self, button: str = "left") -> dict[str, Any]:
         btn = button.lower()
-        self.client.mouse_click(btn)
-        return {
-            "success": True,
-            "action": "mouse_click",
-            "button": btn,
-            "message": f"Executed {btn} mouse click."
-        }
+        if btn not in {"left", "right", "middle"}:
+            raise ValueError(f"Unknown mouse button: {button}")
+        return self._run(f"mouse click {btn}", action="mouse_click", message=f"Clicked the {btn} button.", button=btn)
 
     def _tool_mouse_scroll(self, direction: str, steps: int = 1) -> dict[str, Any]:
         d = direction.lower()
+        if d not in {"up", "down"}:
+            raise ValueError(f"Unknown scroll direction: {direction}")
         count = max(1, min(20, int(steps)))
-        self.client.mouse_scroll(-count if d == "down" else count)
-        return {
-            "success": True,
-            "action": "mouse_scroll",
-            "direction": d,
-            "steps": count,
-            "message": f"Scrolled mouse wheel {d} by {count} steps."
-        }
+        return self._run(
+            f"mouse scroll {-count if d == 'down' else count}",
+            action="mouse_scroll",
+            message=f"Scrolled {d} by {count} steps.",
+            direction=d,
+            steps=count,
+        )
 
     def _tool_media(self, action: str) -> dict[str, Any]:
-        act = action.lower()
-        if act == "play_pause":
-            self.client.media_play_pause()
-        elif act == "next":
-            self.client.media_next_track()
-        elif act == "prev":
-            self.client.media_prev_track()
-        elif act == "vol_up":
-            self.client.media_vol_up()
-        elif act == "vol_down":
-            self.client.media_vol_down()
-        elif act == "mute":
-            self.client.media_mute()
-        else:
+        command = MEDIA_COMMANDS.get(action.lower())
+        if command is None:
             raise ValueError(f"Unknown media action: {action}")
-        return {
-            "success": True,
-            "action": "media",
-            "media_command": act,
-            "message": f"Executed media command: {act}."
-        }
+        return self._run(command, action="media", message=f"Sent media command: {action}.", media_command=action.lower())
 
     def _tool_presenter(self, action: str) -> dict[str, Any]:
-        act = action.lower()
-        if act == "next_slide":
-            self.client.pres_next_slide()
-        elif act == "prev_slide":
-            self.client.pres_prev_slide()
-        elif act == "fullscreen":
-            self.client.pres_fullscreen()
-        elif act == "black_screen":
-            self.client.pres_blank_screen()
-        else:
+        command = PRESENTER_COMMANDS.get(action.lower())
+        if command is None:
             raise ValueError(f"Unknown presenter action: {action}")
-        return {
-            "success": True,
-            "action": "presenter",
-            "presenter_command": act,
-            "message": f"Executed presenter command: {act}."
-        }
+        return self._run(
+            command, action="presenter", message=f"Sent presenter command: {action}.", presenter_command=action.lower()
+        )
 
-    def _tool_lock(self) -> dict[str, Any]:
-        self.client.sec_lock()
-        return {
-            "success": True,
-            "action": "lock",
-            "message": "Sent workstation lock command."
-        }
+    def _tool_lock(self, platform: str = "windows") -> dict[str, Any]:
+        command = LOCK_COMMANDS.get(platform.lower())
+        if command is None:
+            raise ValueError(f"Unknown platform: {platform}")
+        return self._run(command, action="lock", message="Sent the screen lock shortcut.", platform=platform.lower())
 
     def _tool_jiggler(self) -> dict[str, Any]:
-        self.client.jiggler_toggle()
-        return {
-            "success": True,
-            "action": "jiggler_toggle",
-            "message": "Toggled non-blocking periodic mouse jiggler."
-        }
+        return self._run("jiggler toggle", action="jiggler_toggle", message="Toggled the mouse jiggler.")
 
     def _tool_vibrate(self, duration_ms: int = 100) -> dict[str, Any]:
-        self.client.vibrate(duration_ms)
-        return {
-            "success": True,
-            "action": "vibrate",
-            "duration_ms": duration_ms,
-            "message": f"Triggered {duration_ms}ms hardware vibration pulse."
-        }
+        return self._run(
+            f"vibrate {duration_ms}",
+            action="vibrate",
+            message=f"Sent a {duration_ms} ms vibration.",
+            duration_ms=duration_ms,
+        )
 
     def _tool_macro(self, macro_name: str) -> dict[str, Any]:
-        m = macro_name.lower().strip()
-        if m in ("cs_buy", "cs", "0x41"):
-            self.client.game_cs_buy()
-        elif m in ("task_mgr", "task_manager", "0x33"):
-            self.client.sec_task_mgr()
-        elif m in ("show_desktop", "desktop", "0x34"):
-            self.client.sec_show_desktop()
-        elif m.startswith("0x"):
-            val = int(m, 16)
-            self.client.send_byte(val)
-        else:
+        command = MACRO_COMMANDS.get(macro_name.lower().strip())
+        if command is None:
             raise ValueError(f"Unknown macro: {macro_name}")
-        return {
-            "success": True,
-            "action": "macro",
-            "macro": macro_name,
-            "message": f"Executed macro '{macro_name}'."
-        }
+        return self._run(command, action="macro", message=f"Ran macro '{macro_name}'.", macro=macro_name)
 
     def _tool_scan(self, timeout: float = 3.0) -> dict[str, Any]:
         from rubberotter.scanner import scan_ble_devices
@@ -470,10 +435,9 @@ class RubberOtterToolRegistry:
     def _tool_status(self) -> dict[str, Any]:
         client = self.client
         is_conn = bool(client.is_connected)
-        port = str(client.port) if client.port is not None else None
         return {
             "connected": is_conn,
-            "port": port,
+            "port": str(client.connection_target) if is_conn else None,
             "protocol_mode": "framed_ascii",
             "device_type": "ATmega32U4 BLE HID",
             "status": "ready" if is_conn else "standby"

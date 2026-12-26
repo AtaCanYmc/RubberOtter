@@ -95,7 +95,7 @@ otter.delay(500)
 ```
 
 #### `press(key: str) -> dict`
-Presses a single key (e.g., `"enter"`, `"tab"`, `"backspace"`, `"escape"`, `"space"`, `"up"`, `"down"`, `"left"`, `"right"`, `"f5"`, `"MEDIA_PLAY_PAUSE"`).
+Presses a key, a combination such as `"ctrl+c"`, or a media key (e.g., `"enter"`, `"tab"`, `"backspace"`, `"escape"`, `"space"`, `"up"`, `"down"`, `"left"`, `"right"`, `"f5"`, `"MEDIA_PLAY_PAUSE"`).
 
 ```python
 otter.press("enter")
@@ -105,13 +105,13 @@ otter.press("VOLUME_UP")          # Increase Volume
 ```
 
 #### `combo(*keys: str) -> dict`
-Triggers a key combination sequence.
+Presses keys together. Unknown keys are rejected with ACK code 1. Combinations need firmware newer than 1.8.0; see [key names](https://github.com/AtaCanYmc/RubberOtter/blob/main/docs/protocol-spec.md#key-names).
 
 ```python
-otter.combo("press GUI space")    # Open macOS Spotlight
-otter.combo("press GUI l")        # Lock Screen
-otter.combo("press ALT TAB")      # Window Switcher
-otter.combo("press CTRL c")       # Cancel Terminal Command
+otter.combo("GUI", "space")    # Open macOS Spotlight
+otter.combo("GUI", "l")        # Lock Screen
+otter.combo("ALT", "TAB")      # Window Switcher
+otter.combo("CTRL", "c")       # Cancel Terminal Command
 ```
 
 #### `mouse_click(button: str = "left") -> dict`

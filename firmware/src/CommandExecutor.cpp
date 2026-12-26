@@ -2,6 +2,7 @@
 #include "Hardware.h"
 #include "InputHelpers.h"
 #include "JigglerCommand.h"
+#include "KeyCombo.h"
 #include "MacroStore.h"
 #include "Safety.h"
 #include "Utils.h"
@@ -162,40 +163,33 @@ static uint8_t run_command(char *s, bool inMacro) {
     return 0;
   }
 
-  // Modifiers: press, hold, release
+  // Keys: press <combo> [ms], hold <modifiers>, release <modifiers>|all
   if (strncmp(s, "press ", 6) == 0) {
-    char *p = s + 6;
-    char mod[16];
-    size_t mi = 0;
-    while (*p && !isspace((unsigned char)*p) && mi < sizeof(mod) - 1)
-      mod[mi++] = *p++;
-    mod[mi] = '\0';
-    uint16_t ms = 50;
-    if (*p)
-      ms = parse_int(p);
-    press_modifier_by_name(mod, ms);
+    KeyCombo combo;
+    if (!key_combo_parse(s + 6, &combo))
+      return 1;
+    press_keys(combo);
     return 0;
   }
 
   if (strncmp(s, "hold ", 5) == 0) {
-    char *p = s + 5;
-    char mod[16];
-    size_t mi = 0;
-    while (*p && !isspace((unsigned char)*p) && mi < sizeof(mod) - 1)
-      mod[mi++] = *p++;
-    mod[mi] = '\0';
-    hold_modifier(mod);
+    KeyCombo combo;
+    if (!key_combo_parse(s + 5, &combo) || combo.key)
+      return 1;
+    hold_modifiers(combo.mods);
+    return 0;
+  }
+
+  if (strcmp(s, "release all") == 0) {
+    Keyboard.releaseAll();
     return 0;
   }
 
   if (strncmp(s, "release ", 8) == 0) {
-    char *p = s + 8;
-    char mod[16];
-    size_t mi = 0;
-    while (*p && !isspace((unsigned char)*p) && mi < sizeof(mod) - 1)
-      mod[mi++] = *p++;
-    mod[mi] = '\0';
-    release_modifier(mod);
+    KeyCombo combo;
+    if (!key_combo_parse(s + 8, &combo) || combo.key)
+      return 1;
+    release_modifiers(combo.mods);
     return 0;
   }
 
@@ -208,8 +202,7 @@ static uint8_t run_command(char *s, bool inMacro) {
 
   // Media Commands
   if (strncmp(s, "media ", 6) == 0) {
-    consumer_command(s + 6);
-    return 0;
+    return consumer_command(s + 6) ? 0 : 1;
   }
 
   // Mouse Move: mouse move <dx> <dy>

@@ -8,8 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from .keys import combo_command, parse_combo, press_command
 from .protocol import ETX, PAYLOAD_MAX, STX, VERSION, build_frame, parse_ack, quote_text
 
+VALID_MEDIA_ACTIONS = frozenset({"volume_up", "volume_down", "play_pause", "next", "prev", "mute"})
 VALID_MACRO_SLOTS = frozenset({f"m{i}" for i in range(6)})
 
 
@@ -86,6 +88,10 @@ class VirtualRubberOtter:
         self.jiggler_active = False
         self.event_log.append({"type": "physical_estop"})
         return self.safety_state
+
+    @property
+    def is_connected(self) -> bool:
+        return self._connected
 
     def connect(self) -> None:
         self._connected = True
@@ -202,8 +208,21 @@ class VirtualRubberOtter:
             self.event_log.append({"type": "key", "key": cmd})
             return True, 0
 
-        if cmd.startswith(("press ", "hold ", "release ")):
+        if cmd == "release all":
             self.event_log.append({"type": "modifier", "cmd": cmd})
+            return True, 0
+
+        if cmd.startswith(("press ", "hold ", "release ")):
+            action, keys = cmd.split(" ", 1)
+            combo = parse_combo(keys)
+            if combo is None or (action != "press" and combo.key is not None):
+                return False, 1
+            if action == "press":
+                self.event_log.append(
+                    {"type": "press", "modifiers": sorted(combo.modifiers), "key": combo.key, "ms": combo.ms}
+                )
+            else:
+                self.event_log.append({"type": "modifier", "cmd": cmd})
             return True, 0
 
         if cmd.startswith("delay "):
@@ -225,7 +244,10 @@ class VirtualRubberOtter:
             return True, 0
 
         if cmd.startswith("media "):
-            self.event_log.append({"type": "media", "action": cmd[6:].strip()})
+            action = cmd[6:]
+            if action not in VALID_MEDIA_ACTIONS:
+                return False, 1
+            self.event_log.append({"type": "media", "action": action})
             return True, 0
 
         if cmd.startswith(("mouse move ", "mouse click ", "mouse scroll ")):
@@ -302,10 +324,10 @@ class VirtualRubberOtter:
         return self.send(f"type {quote_text(text)}")
 
     def press(self, key: str) -> dict[str, Any]:
-        return self.send(key)
+        return self.send(press_command(key))
 
     def combo(self, *keys: str) -> dict[str, Any]:
-        return self.send(f"press {' '.join(keys)}")
+        return self.send(combo_command(*keys))
 
     def mouse_click(self, button: str = "left") -> dict[str, Any]:
         return self.send(f"mouse click {button}")

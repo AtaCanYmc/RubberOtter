@@ -96,7 +96,7 @@ BUILTIN_PROFILES: dict[str, AccessibilityProfile] = {
         shortcuts={
             "next_focus": ["tab"],
             "activate": ["enter"],
-            "media_toggle": ["media play"],
+            "media_toggle": ["media play_pause"],
         },
     ),
 }

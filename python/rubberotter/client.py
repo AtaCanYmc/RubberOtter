@@ -7,6 +7,7 @@ import asyncio
 import time
 from typing import Any
 
+from .keys import combo_command, press_command
 from .protocol import build_frame, parse_ack, quote_text
 from .scanner import (
     _run_async,
@@ -327,6 +328,13 @@ class RubberOtter:
     def connection_type(self) -> str:
         return "ble" if self.use_ble else "serial"
 
+    @property
+    def is_connected(self) -> bool:
+        """Whether the BLE or USB serial link is currently open."""
+        if isinstance(self._transport, BLERubberOtter):
+            return bool(getattr(self._transport._client, "is_connected", False))
+        return bool(getattr(self._transport._serial, "is_open", False))
+
     @staticmethod
     def auto_detect_port() -> str | None:
         return SerialRubberOtter.auto_detect_port()
@@ -363,15 +371,12 @@ class RubberOtter:
         return self.send(f"delay {ms}")
 
     def press(self, key: str) -> dict[str, Any]:
-        """Presses a single key (e.g. enter, tab, backspace, gui)."""
-        return self.send(key)
+        """Presses a key, a combination such as 'ctrl+c', or a media key such as 'VOLUME_UP'."""
+        return self.send(press_command(key))
 
     def combo(self, *keys: str) -> dict[str, Any]:
-        """Presses a key combination (e.g. combo('press GUI space'))."""
-        combo_str = " ".join(keys)
-        if not combo_str.startswith("press"):
-            combo_str = f"press {combo_str}"
-        return self.send(combo_str)
+        """Presses keys together (e.g. combo('GUI', 'space') or combo('GUI space'))."""
+        return self.send(combo_command(*keys))
 
     def mouse_click(self, button: str = "left") -> dict[str, Any]:
         """Clicks mouse button ('left', 'right', 'middle')."""

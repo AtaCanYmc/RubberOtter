@@ -1,11 +1,13 @@
 """Tests for Rubber Otter AI Tool Registry and Schema Exporters."""
 
+import re
 import unittest
 from unittest.mock import MagicMock, patch
 
 from rubberotter.ai.tools import RubberOtterToolRegistry
 from rubberotter.client import RubberOtter
-from rubberotter.protocol import KEY_ENTER, KEY_F5
+from rubberotter.protocol import quote_text
+from rubberotter.simulator import VirtualRubberOtter
 
 
 class TestAiTools(unittest.TestCase):
@@ -56,77 +58,95 @@ class TestAiTools(unittest.TestCase):
         self.assertEqual(anthropic_schema["name"], "rubberotter_mouse_move")
         self.assertIn("input_schema", anthropic_schema)
 
-    def test_execute_type(self):
-        res = self.registry.execute("rubberotter_type", {"text": "hello world", "auto_enter": True})
-        self.assertTrue(res["success"])
-        self.mock_client.type.assert_called_once_with("hello world")
-        self.mock_client.press_key.assert_called_once_with(KEY_ENTER)
+    def _commands(self, tool, args):
+        """Run a tool against an armed simulator and return the commands it sent."""
+        sim = VirtualRubberOtter(safe_mode_default=False)
+        sim.macro_define("m0", "enter")
+        with patch.object(sim, "send", wraps=sim.send) as send:
+            result = RubberOtterToolRegistry(client=sim).execute(tool, args)
+        self.assertTrue(result["success"], result)
+        return [c.args[0] for c in send.call_args_list]
 
-    def test_execute_key_combo(self):
-        res = self.registry.execute("rubberotter_key_combo", {"key": "f5"})
-        self.assertTrue(res["success"])
-        self.mock_client.press_key.assert_called_once_with(KEY_F5)
+    def test_every_tool_sends_commands_the_device_accepts(self):
+        cases = [
+            ("type", {"text": 'say "hi"', "auto_enter": True}, ["type " + quote_text('say "hi"'), "enter"]),
+            ("key_combo", {"key": "enter"}, ["enter"]),
+            ("key_combo", {"key": "ctrl+c"}, ["press ctrl+c"]),
+            ("key_combo", {"key": "gui_l"}, ["press gui+l"]),
+            ("key_combo", {"key": "right_arrow"}, ["press right"]),
+            ("mouse_move", {"dx": 500, "dy": -30}, ["mouse move 127 -30"]),
+            ("mouse_click", {"button": "middle"}, ["mouse click middle"]),
+            ("mouse_scroll", {"direction": "down", "steps": 3}, ["mouse scroll -3"]),
+            ("lock", {}, ["press gui+l"]),
+            ("lock", {"platform": "macos"}, ["press ctrl+gui+q"]),
+            ("jiggler", {}, ["jiggler toggle"]),
+            ("vibrate", {"duration_ms": 250}, ["vibrate 250"]),
+            ("macro", {"macro_name": "m0"}, ["macro run m0"]),
+        ]
+        for tool, args, commands in cases:
+            with self.subTest(tool=tool, args=args):
+                self.assertEqual(self._commands(f"rubberotter_{tool}", args), commands)
 
-    def test_execute_mouse_move(self):
-        res = self.registry.execute("rubberotter_mouse_move", {"dx": 50, "dy": -30})
-        self.assertTrue(res["success"])
-        self.mock_client.mouse_move.assert_called_once_with(50, -30)
+    def test_every_advertised_choice_works(self):
+        for tool, param in [("media", "action"), ("presenter", "action"), ("lock", "platform"), ("macro", "macro_name")]:
+            schema = self.registry.get_tool(f"rubberotter_{tool}").parameters[param]
+            for choice in schema["enum"]:
+                if re.fullmatch("m[1-5]", choice):
+                    continue  # empty slots are rejected by design
+                with self.subTest(tool=tool, choice=choice):
+                    self.assertTrue(self._commands(f"rubberotter_{tool}", {param: choice}))
 
-    def test_execute_mouse_click(self):
-        res = self.registry.execute("rubberotter_mouse_click", {"button": "right"})
-        self.assertTrue(res["success"])
-        self.mock_client.mouse_click.assert_called_once_with("right")
+    def test_locked_device_is_reported_as_failure(self):
+        sim = VirtualRubberOtter()
+        registry = RubberOtterToolRegistry(client=sim)
+        calls = {
+            "type": {"text": "a"}, "key_combo": {"key": "ctrl+c"}, "mouse_move": {"dx": 1, "dy": 1},
+            "mouse_click": {}, "mouse_scroll": {"direction": "up"}, "media": {"action": "mute"},
+            "presenter": {"action": "next_slide"}, "lock": {}, "macro": {"macro_name": "task_mgr"},
+        }
+        for tool, args in calls.items():
+            with self.subTest(tool=tool):
+                result = registry.execute(f"rubberotter_{tool}", args)
+                self.assertFalse(result["success"])
+                self.assertEqual(result["code"], 4)
+                self.assertIn("safety arm", result["error"])
 
-    def test_execute_mouse_scroll(self):
-        res = self.registry.execute("rubberotter_mouse_scroll", {"direction": "down", "steps": 3})
-        self.assertTrue(res["success"])
-        self.mock_client.mouse_scroll.assert_called_once_with(-3)
+    def test_type_stops_when_the_text_is_rejected(self):
+        client = MagicMock()
+        client.send.return_value = {"success": False, "error": "Timeout"}
+        result = RubberOtterToolRegistry(client=client).execute("rubberotter_type", {"text": "a", "auto_enter": True})
+        self.assertEqual(result["error"], "Timeout")
+        client.send.assert_called_once()
 
-    def test_mouse_tools_work_with_real_client(self):
+    def test_unsupported_values_are_never_sent(self):
+        for tool, args in [
+            ("key_combo", {"key": "ctrl+bogus"}),
+            ("key_combo", {"key": "hello"}),
+            ("media", {"action": "stop"}),
+            ("presenter", {"action": "bogus"}),
+            ("lock", {"platform": "bogus"}),
+            ("macro", {"macro_name": "0x41"}),
+            ("mouse_click", {"button": "bogus"}),
+            ("mouse_scroll", {"direction": "bogus"}),
+        ]:
+            with self.subTest(tool=tool), self.assertRaises(ValueError):
+                self.registry.execute(f"rubberotter_{tool}", args)
+        self.mock_client.send.assert_not_called()
+
+    def test_tools_and_status_work_with_real_client(self):
         otter = RubberOtter(port="/dev/test_port")
         registry = RubberOtterToolRegistry(client=otter)
         with patch.object(otter._transport, "send", return_value={"success": True}) as mock_send:
-            registry.execute("rubberotter_mouse_click", {"button": "middle"})
-            registry.execute("rubberotter_mouse_scroll", {"direction": "up", "steps": 2})
-        self.assertEqual(
-            [c.args[0] for c in mock_send.call_args_list], ["mouse click middle", "mouse scroll 2"]
-        )
+            self.assertTrue(registry.execute("rubberotter_media", {"action": "vol_up"})["success"])
+        self.assertEqual(mock_send.call_args.args[0], "media volume_up")
 
-    def test_execute_media(self):
-        res = self.registry.execute("rubberotter_media", {"action": "vol_up"})
-        self.assertTrue(res["success"])
-        self.mock_client.media_vol_up.assert_called_once()
-
-    def test_execute_presenter(self):
-        res = self.registry.execute("rubberotter_presenter", {"action": "next_slide"})
-        self.assertTrue(res["success"])
-        self.mock_client.pres_next_slide.assert_called_once()
-
-    def test_execute_lock_and_jiggler(self):
-        res_lock = self.registry.execute("rubberotter_lock", {})
-        self.assertTrue(res_lock["success"])
-        self.mock_client.sec_lock.assert_called_once()
-
-        res_jig = self.registry.execute("rubberotter_jiggler", {})
-        self.assertTrue(res_jig["success"])
-        self.mock_client.jiggler_toggle.assert_called_once()
-
-    def test_execute_vibrate(self):
-        res = self.registry.execute("rubberotter_vibrate", {"duration_ms": 250})
-        self.assertTrue(res["success"])
-        self.mock_client.vibrate.assert_called_once_with(250)
-
-    def test_execute_macro(self):
-        res = self.registry.execute("rubberotter_macro", {"macro_name": "cs_buy"})
-        self.assertTrue(res["success"])
-        self.mock_client.game_cs_buy.assert_called_once()
-
-    def test_execute_status(self):
-        self.mock_client.is_connected = True
-        self.mock_client.port = "/dev/cu.usbmodem1101"
-        res = self.registry.execute("rubberotter_status", {})
-        self.assertTrue(res["connected"])
-        self.assertEqual(res["port"], "/dev/cu.usbmodem1101")
+        status = registry.execute("rubberotter_status", {})
+        self.assertFalse(status["connected"])
+        self.assertIsNone(status["port"])
+        otter._transport._serial = MagicMock(is_open=True)
+        status = registry.execute("rubberotter_status", {})
+        self.assertTrue(status["connected"])
+        self.assertEqual(status["port"], "/dev/test_port")
 
     def test_unknown_tool_raises_error(self):
         with self.assertRaises(ValueError):

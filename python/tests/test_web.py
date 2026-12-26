@@ -116,6 +116,9 @@ class TestWebAPI(unittest.TestCase):
         # Test /api/combo
         res = self.client.post("/api/combo", json={"keys": ["press", "GUI", "space"]}, headers=self.confirm_headers)
         self.assertEqual(res.status_code, 200)
+        mock_send.assert_called_with("press GUI+space", raw=None, no_ack=None)
+        self.client.post("/api/press", json={"key": "VOLUME_UP"}, headers=self.confirm_headers)
+        mock_send.assert_called_with("media volume_up", raw=None, no_ack=None)
 
         # Test /api/mouse
         res = self.client.post(
