@@ -7,12 +7,9 @@ on:
       - 'site/**'
       - '.lighthouserc.json'
       - '.github/workflows/ci-site.yml'
+  # No path filter: a required check that never starts blocks the pull request.
   pull_request:
     branches: [ main, master ]
-    paths:
-      - 'site/**'
-      - '.lighthouserc.json'
-      - '.github/workflows/ci-site.yml'
   workflow_dispatch:
 
 permissions:
@@ -38,5 +35,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
+      # Runner stalls lower single performance scores at random, so .lighthouserc.json
+      # judges the best of five runs. A slower page scores lower in all of them.
       - name: Run Lighthouse CI against static site/
         run: npx --yes @lhci/cli@0.15.x autorun
