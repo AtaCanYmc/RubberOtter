@@ -109,7 +109,9 @@ Firmware up to 1.8.0 presses only the first name of a combination and acknowledg
 
 ## 4. Single-Byte Quick Action Codes
 
-For instant latency without frame overhead (used by Web PWA trackpad, media, and presentation buttons). Media codes need a `*_hid*` firmware build:
+For instant latency without frame overhead (used by Web PWA trackpad, media, and presentation buttons). Media codes need a `*_hid*` firmware build.
+
+Firmware up to 1.8.0 does not support `0x80`: it ignores that byte and runs `dX` and `dY` as commands of their own. A drag of 49 pixels (`0x31`) locks the screen. Do not send `0x80` to an armed board, or use the RubberDeck trackpad with it, until its firmware is updated.
 
 | Category | Action | Hex Code | Host Execution |
 | :--- | :--- | :--- | :--- |
