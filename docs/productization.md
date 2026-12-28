@@ -23,6 +23,14 @@ This is the acceptance plan for a stable release candidate. Record the candidate
 
 The [Pro Micro USB bench record](hil-bench-2026-12-13.md) documents the device-specific preflight and candidate build identity.
 
+## ADR 0002 · Defer ESP32 bridge authenticated sessions past 2.0.0
+
+**Decision.** Do not add an application-layer authenticated session with replay protection to `2.0.0`. Keep `2.0.0` strictly on wire protocol v1 across RubberOtter, RubberOrca, and RubberDeck, and revisit bridge session authentication as a post-2.0.0 (`2.x` or protocol v2) effort.
+
+**Context.** RubberOtter's `pro_micro_hid_esp32` target configures the ATmega32U4 for `115200` baud hardware UART (`Serial1`), and this repository does not ship ESP32 bridge firmware. An application-layer authenticated session with replay protection would require new bridge firmware plus coordinated protocol and client changes across RubberOtter's Python SDK and RubberDeck. Meanwhile, `2.0.0` is scoped as a compatibility and evidence release rather than a feature release.
+
+**Consequence.** For `2.0.0`, operators in untrusted RF environments rely on existing controls: compile ATmega32U4 firmware with `-D REQUIRE_PHYSICAL_CONFIRM=1` (Pin 3 physical confirm and Pin 4 physical E-Stop), enable BLE link-layer passkey bonding on the ESP32 bridge (transparent to v1 framing), or use [RubberOrca](https://github.com/AtaCanYmc/RubberOrca) for native ESP32-S3 BLE passkey pairing. Any future authenticated bridge protocol must keep v1 wire compatibility or negotiate a new frame version without breaking existing v1 clients.
+
 ## Public API deprecation policy
 
 The public surfaces are SDK exports listed in the [API reference](api-reference.md), documented CLI commands and structured outputs, and the documented wire framing and ACK contract. Announce replacement APIs in the release notes and migration guide. For an ordinary deprecation, preserve the existing behavior for at least two stable minor releases before removing it in a major release. If an urgent safety fix requires an earlier behavior change, document the affected versions, reason, and available migration or downgrade path in the release notes.
