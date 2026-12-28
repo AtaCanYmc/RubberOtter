@@ -76,7 +76,7 @@ This work needs a physical board and cannot be closed by CI or the simulator. Th
 - [ ] Close the hardware validation list for every configuration the release claims to support
 - [ ] Test the accessibility profiles with the people they are meant for
 - [ ] Verify RubberDeck and RubberOrca compatibility over real connections. CI already checks the shared message format offline.
-- [ ] Decide whether ESP32 bridges get an authenticated session with replay protection in 2.0.0 or later. It needs matching changes in the bridge firmware and clients.
+- [x] Decide whether ESP32 bridges get an authenticated session with replay protection in 2.0.0 or later: deferred past 2.0.0 in [ADR 0002](docs/productization.md#adr-0002-defer-esp32-bridge-authenticated-sessions-past-200)
 - [ ] Run a release candidate through every gate and record the sign-off
 
 ---
