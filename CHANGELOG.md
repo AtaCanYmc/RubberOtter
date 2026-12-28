@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.1](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.9.0...rubber-otter-v1.9.1) (2026-12-28)
+
+
+### Documentation
+
+* update roadmap for 1.9.0, merge safety, and ADR 0002 ([#94](https://github.com/AtaCanYmc/RubberOtter/issues/94)) ([4f3bf79](https://github.com/AtaCanYmc/RubberOtter/commit/4f3bf7968188f1589e15b87a82faff4c66068338))
+
 ## [1.9.0](https://github.com/AtaCanYmc/RubberOtter/compare/rubber-otter-v1.8.0...rubber-otter-v1.9.0) (2026-12-26)
 
 
