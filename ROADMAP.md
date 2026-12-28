@@ -2,11 +2,11 @@
 
 What RubberOtter is working on, in order, and what has to be true before it is called stable. There are no dates: work moves on when its evidence is recorded, not when a deadline passes.
 
-Last reviewed: 27 December 2026. For exact release contents, see the [changelog](CHANGELOG.md) and [GitHub Releases](https://github.com/AtaCanYmc/RubberOtter/releases).
+Last reviewed: 29 December 2026. For exact release contents, see the [changelog](CHANGELOG.md) and [GitHub Releases](https://github.com/AtaCanYmc/RubberOtter/releases).
 
 | Stage | Goal | Status |
 | :--- | :--- | :--- |
-| [1.9.0](#190-commands-that-match-the-firmware) | The CLI, SDK, and docs match what the firmware does | Code merged, board check open |
+| [1.9.0](#190-commands-that-match-the-firmware) | The CLI, SDK, and docs match what the firmware does | Released, board check open |
 | [Next](#next-key-combinations-and-ai-tools) | Key combinations and AI tools work on a real device | Code written, board check open |
 | [Hardware validation](#hardware-validation) | Recorded bench evidence for every supported setup | First board recorded |
 | [2.0.0](#200-stable-release) | Stable release with compatibility guarantees | Blocked by the stages above |
@@ -15,7 +15,7 @@ Last reviewed: 27 December 2026. For exact release contents, see the [changelog]
 
 ## 1.9.0: commands that match the firmware
 
-Merged on `main` and waiting in the [release pull request](https://github.com/AtaCanYmc/RubberOtter/pull/82):
+Released in [1.9.0](https://github.com/AtaCanYmc/RubberOtter/releases/tag/rubber-otter-v1.9.0) ([#82](https://github.com/AtaCanYmc/RubberOtter/pull/82)):
 
 - [x] Shared CLI options work before or after the subcommand, and `--simulate` never opens a device ([#81](https://github.com/AtaCanYmc/RubberOtter/pull/81))
 - [x] `jiggler start` and `jiggler stop` change the device state, and `macro list` reports that the firmware does not support it ([#83](https://github.com/AtaCanYmc/RubberOtter/pull/83))
@@ -52,7 +52,7 @@ Defects found by comparing the Python package with the firmware source.
 **Merge safety**
 
 - [x] Run the site and Lighthouse checks on every pull request, and stop slow CI machines from failing Lighthouse at random
-- [ ] Require the site, Lighthouse, CodeQL, Windows, and Python 3.14 checks before a merge. They run today, but a failure does not block one.
+- [x] Require the site, Lighthouse, CodeQL, Windows, and Python 3.14 checks before a merge in the `main` ruleset
 
 ## Hardware validation
 
@@ -85,6 +85,7 @@ This work needs a physical board and cannot be closed by CI or the simulator. Th
 
 | Release | Highlights |
 | :--- | :--- |
+| 1.9.0 | CLI, SDK, simulator, and AI tools aligned with firmware; key combinations; trackpad packet fix; site, docs, and roadmap rewrite |
 | 1.8.0 | Rev 1.2 enclosure with STEP and STL files, interactive 3D viewer, Turkish website, first physical bench record, 2.0 acceptance plan |
 | 1.7.0 | Guided setup and firmware verification on the website, documentation portal, physical-only confirmation option, fuzz and property tests, strict typing, reproducible firmware builds |
 | 1.6.0 | Editable enclosure and KiCad schematic, accessibility profiles, device simulator, hardware test harness, Windows CI, signed firmware for six targets with an SBOM |
